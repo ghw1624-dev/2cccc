@@ -11,14 +11,21 @@
 [ext_resource type="PackedScene" uid="uid://ljvy16kikvov" path="res://rats!.tscn" id="5_6rxw4"]
 [ext_resource type="Texture2D" uid="uid://bc7ci5uo8uv88" path="res://asat/쥐king/쥐왕이동1.png" id="6_4yhg1"]
 [ext_resource type="Texture2D" uid="uid://nevm2hdgpkab" path="res://asat/쥐king/쥐왕이동2.png" id="7_jypbm"]
-[ext_resource type="Texture2D" uid="uid://ceoxdru1jke" path="res://asat/쥐king/쥐왕p1.png" id="8_ah7t3"]
+[ext_resource type="Texture2D" uid="uid://mis61ack8iv8" path="res://asat/쥐king/쥐왕p1.png" id="8_ah7t3"]
 [ext_resource type="Texture2D" uid="uid://cvfuwchxpwlqw" path="res://asat/쥐king/쥐왕이동3.png" id="8_ksowb"]
 [ext_resource type="Texture2D" uid="uid://5tpa1wfit2ah" path="res://asat/쥐king/쥐왕이동4.png" id="9_4hnc5"]
-[ext_resource type="Texture2D" uid="uid://0x1t7ta8cr34" path="res://asat/쥐king/쥐왕p2.png" id="9_gybq2"]
+[ext_resource type="Texture2D" uid="uid://dt67ioi573ihi" path="res://asat/쥐king/쥐왕p2.png" id="9_gybq2"]
 [ext_resource type="Texture2D" uid="uid://b42fgedut8my4" path="res://asat/쥐king/쥐왕이동5.png" id="10_c2i4t"]
-[ext_resource type="Texture2D" uid="uid://b3ph23m6vx5hh" path="res://asat/쥐king/쥐왕p3.png" id="10_lsp1f"]
-[ext_resource type="Texture2D" uid="uid://i4bcv5omq6ls" path="res://asat/쥐king/쥐왕p4.png" id="11_6rxw4"]
+[ext_resource type="Texture2D" uid="uid://bxalaxo4topqh" path="res://asat/쥐king/쥐왕p3.png" id="10_lsp1f"]
+[ext_resource type="Texture2D" uid="uid://dgqwxfg5ufc6y" path="res://asat/쥐king/쥐왕p4.png" id="11_6rxw4"]
 [ext_resource type="Texture2D" uid="uid://7i844le2n0vu" path="res://asat/쥐king/쥐왕이동6.png" id="11_gpskr"]
+[ext_resource type="Texture2D" uid="uid://b7dqkrdq85i45" path="res://asat/쥐king/꼬리치기_쥐왕1.png" id="20_f2kut"]
+[ext_resource type="Texture2D" uid="uid://bmxyhp17hhk3q" path="res://asat/쥐king/꼬리치기_쥐왕2.png" id="21_pw7sc"]
+[ext_resource type="Texture2D" uid="uid://cncvq2ly4k6nc" path="res://asat/쥐king/꼬리치기_쥐왕3.png" id="22_30r6t"]
+[ext_resource type="Texture2D" uid="uid://bv3g4ecmig8vy" path="res://asat/쥐king/꼬리치기_쥐왕4.png" id="23_5s5mj"]
+[ext_resource type="Texture2D" uid="uid://bpxyo0agr7rf2" path="res://asat/쥐king/꼬리치기_쥐왕5.png" id="24_f6cc5"]
+[ext_resource type="Texture2D" uid="uid://cc60mbhjjg5ht" path="res://asat/쥐king/꼬리치기_쥐왕6.png" id="25_n0jfq"]
+[ext_resource type="Texture2D" uid="uid://burflpiacyreh" path="res://asat/쥐king/꼬리치기_쥐왕7.png" id="26_4wlwb"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_4kxuq"]
 animations = [{
@@ -113,6 +120,32 @@ animations = [{
 "loop": 0,
 "name": &"s_attack",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 2.3,
+"texture": ExtResource("20_f2kut")
+}, {
+"duration": 1.9,
+"texture": ExtResource("21_pw7sc")
+}, {
+"duration": 1.4,
+"texture": ExtResource("22_30r6t")
+}, {
+"duration": 3.0,
+"texture": ExtResource("23_5s5mj")
+}, {
+"duration": 1.4,
+"texture": ExtResource("24_f6cc5")
+}, {
+"duration": 1.9,
+"texture": ExtResource("25_n0jfq")
+}, {
+"duration": 2.7,
+"texture": ExtResource("26_4wlwb")
+}],
+"loop": 1,
+"name": &"tail_attack",
+"speed": 13.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4kxuq"]
@@ -142,7 +175,9 @@ ranged_min_distance = 1000.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1895004115]
 sprite_frames = SubResource("SpriteFrames_4kxuq")
-animation = &"s_attack"
+animation = &"ranged_attack"
+frame = 3
+frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1061880903]
 position = Vector2(-44, 22)

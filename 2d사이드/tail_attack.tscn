@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://t2beq06hx2d6"]
+
+[ext_resource type="Texture2D" uid="uid://bs48gp7jjufjj" path="res://asat/쥐king/꼬리치기1.png" id="1_homwt"]
+[ext_resource type="Texture2D" uid="uid://irlge63xq1mm" path="res://asat/쥐king/꼬리치기2.png" id="2_4n673"]
+[ext_resource type="Texture2D" uid="uid://c1jaiag0pa11b" path="res://asat/쥐king/꼬리치기3.png" id="3_t2iab"]
+[ext_resource type="Texture2D" uid="uid://bmoakkwq3t7t5" path="res://asat/쥐king/꼬리치기4.png" id="4_oyqyp"]
+[ext_resource type="Texture2D" uid="uid://cnjtbj5h65m8m" path="res://asat/쥐king/꼬리치기5.png" id="5_4ge4o"]
+[ext_resource type="Texture2D" uid="uid://dsgus3a7olrkl" path="res://asat/쥐king/꼬리치기6.png" id="6_lv47q"]
+[ext_resource type="Texture2D" uid="uid://chq3o67kqhs1i" path="res://asat/쥐king/꼬리치기7.png" id="7_qra0o"]
+[ext_resource type="Texture2D" uid="uid://g30vtktt6a8a" path="res://asat/쥐king/꼬리치기8.png" id="8_7jrkb"]
+[ext_resource type="Texture2D" uid="uid://wryd5mjul33b" path="res://asat/쥐king/꼬리치기9.png" id="9_kggj0"]
+[ext_resource type="Texture2D" uid="uid://c7nlropj8kh5s" path="res://asat/쥐king/꼬리치기10.png" id="10_0yv0d"]
+[ext_resource type="Texture2D" uid="uid://di46bwek262hn" path="res://asat/쥐king/꼬리치기11.png" id="11_k6nvb"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_homwt")
+}, {
+"duration": 1.7,
+"texture": ExtResource("2_4n673")
+}, {
+"duration": 1.3,
+"texture": ExtResource("3_t2iab")
+}, {
+"duration": 1.8,
+"texture": ExtResource("4_oyqyp")
+}, {
+"duration": 2.3,
+"texture": ExtResource("5_4ge4o")
+}, {
+"duration": 0.9,
+"texture": ExtResource("6_lv47q")
+}, {
+"duration": 1.6,
+"texture": ExtResource("7_qra0o")
+}, {
+"duration": 2.0,
+"texture": ExtResource("8_7jrkb")
+}, {
+"duration": 2.2,
+"texture": ExtResource("9_kggj0")
+}, {
+"duration": 2.5,
+"texture": ExtResource("10_0yv0d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_k6nvb")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 12.0
+}]
+
+[node name="tail_attack" type="Node2D" unique_id=288029729]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1423295477]
+sprite_frames = SubResource("SpriteFrames_jneew")
+frame_progress = 0.7059119
