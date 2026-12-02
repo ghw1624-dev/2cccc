@@ -7,6 +7,8 @@ extends CharacterBody2D
 #   [근접] 콤보 공격 : 2초 대기모션 → 플레이어 쪽으로 대쉬하며 3번 베기(0.5초 간격)
 #   [원거리] S!      : 콤보 공격 직후 1번 사용. 무기를 휘두르면 크고 빠른 땅 솟아오름 투사체가 플레이어 쪽으로 달려감
 #   [원거리] 일반    : 플레이어가 ranged_min_distance 이상 멀리 있으면 다가가지 않고 사용 (S!보다 작고 느린 투사체)
+#   [근접] 꼬리 회전 : 원거리 공격(일반/S!)을 2번 한 뒤 사용. 회전 → 꼬리로 횡 휩쓸기(피해 10) → 0.5초 뒤 내려찍기(피해 30)
+#                      내려찍기는 화면을 강하게 흔들고, 맞은 플레이어는 약하게 뜨며 1초간 못 움직임
 #   S!가 끝나면 카운터가 초기화되어 다시 기본 공격부터
 # 참격과 투사체는 플레이어의 take_damage()로 피해를 줍니다.
 #
@@ -24,8 +26,8 @@ extends CharacterBody2D
 #       그래서 _ready()에서 다시 connect 하지 않습니다.
 
 enum State { IDLE, ATTACK, DEAD }
-enum AttackKind { BASIC, COMBO, RANGED, S_RANGED }
-enum AttackPhase { WINDUP, DASH, GAP, CAST, RECOVER }
+enum AttackKind { BASIC, COMBO, RANGED, S_RANGED, TAIL }
+enum AttackPhase { WINDUP, DASH, GAP, CAST, TAIL_SWEEP, TAIL_SLAM, RECOVER }
 
 @export var idle_animation: StringName = &"idle"
 @export var run_animation: StringName = &"run"                  # 이동할 때 재생
@@ -70,6 +72,27 @@ signal engaged  # 플레이어를 처음 감지했을 때 한 번 발생 (보스
 @export var combo_slash_count: int = 3          # 콤보 공격에서 베는 횟수
 @export var combo_gap: float = 0.5              # 콤보에서 베기와 베기 사이 간격(초)
 
+# ---------- 꼬리 회전 공격 (원거리 공격을 ranged_before_tail번 한 뒤 사용) ----------
+@export var tail_enabled: bool = true
+@export var ranged_before_tail: int = 2          # 원거리 공격(일반/S!)을 이만큼 하면 다음 공격은 꼬리 공격
+@export var tail_range: float = 250.0            # 꼬리 공격은 이 거리 안까지 다가간 뒤 시작
+@export var tail_spin_animation: StringName = &"tail_spin"      # 회전하는 준비 모션 (없으면 attack_ready)
+@export var tail_sweep_animation: StringName = &"tail_sweep"    # 꼬리로 횡으로 휩쓸기 (없으면 attack)
+@export var tail_slam_animation: StringName = &"tail_slam"      # 꼬리로 내려찍기 (없으면 attack)
+@export var tail_sweep_effect: PackedScene       # 횡 휩쓸기 이펙트 씬 (skill_effect.gd + 애니메이션 + Hitbox)
+@export var tail_slam_effect: PackedScene        # 내려찍기 이펙트 씬 (skill_effect.gd + 애니메이션 + Hitbox)
+@export var tail_windup_time: float = 0.6        # 회전 준비 시간(초)
+@export var tail_sweep_damage: float = 10.0      # 횡 휩쓸기 피해
+@export var tail_sweep_duration: float = 0.4     # 횡 휩쓸기 모션 시간(초)
+@export var tail_slam_delay: float = 0.5         # 휩쓸기가 끝난 뒤 내려찍기까지 간격(초)
+@export var tail_slam_damage: float = 30.0       # 내려찍기 피해
+@export var tail_slam_hit_delay: float = 0.25    # 내려찍기 모션이 시작되고 실제로 땅을 찍는 순간까지(초)
+@export var tail_slam_duration: float = 0.7      # 내려찍기 모션 전체 시간(초)
+@export var tail_slam_shake_strength: float = 16.0  # 내려찍을 때 화면 흔들림 세기(px) - 강하게
+@export var tail_slam_shake_duration: float = 0.4   # 화면 흔들림 시간(초)
+@export var tail_slam_launch: float = 250.0      # 맞은 플레이어가 위로 뜨는 속도 (약하게)
+@export var tail_slam_stun: float = 1.0          # 맞은 플레이어가 못 움직이는 시간(초)
+
 # ---------- 원거리 공격 / S! ----------
 @export var ranged_projectile: PackedScene      # 일반 원거리 투사체 씬 (ground_wave.gd 를 붙인 씬)
 @export var s_projectile: PackedScene           # S! 투사체 씬 (ground_wave.gd, 일반보다 크고 빠르게 설정한 별도 씬)
@@ -103,6 +126,8 @@ var dash_total: float = 0.1       # 이번 대쉬가 지속되는 전체 시간(
 var cast_elapsed: float = 0.0     # 원거리 공격에서 휘두르기를 시작한 뒤 지난 시간
 var cast_spawned: bool = false    # 이번 원거리 공격에서 투사체를 이미 만들었는지
 var basic_count: int = 0          # 지금까지 연속으로 한 기본 공격 횟수 (콤보 후 0으로 초기화)
+var ranged_count: int = 0         # 지금까지 한 원거리 공격 횟수 (꼬리 공격 후 0으로 초기화)
+var tail_pending: bool = false    # 다음 공격이 꼬리 공격인지
 var s_attack_pending: bool = false  # 다음 공격이 S!인지
 var health: float = 0.0
 var is_engaged: bool = false      # 플레이어를 한 번이라도 감지했는지 (체력바 표시용)
@@ -170,6 +195,17 @@ func _physics_process(delta: float) -> void:
 	if can_attack and s_attack_pending:
 		velocity.x = 0.0
 		_start_attack(AttackKind.S_RANGED)
+	elif tail_pending:
+		# 꼬리 공격 예약 중: 원거리 대신 가까이 다가가서 꼬리 공격
+		if dist > tail_range:
+			velocity.x = signf(dx) * move_speed * _speed_multiplier()
+			_play_or(run_animation, idle_animation)
+		else:
+			velocity.x = 0.0
+			if can_attack:
+				_start_attack(AttackKind.TAIL)
+			else:
+				_play(idle_animation)
 	elif dist >= ranged_min_distance:
 		# 멀리 있으면 다가가지 않고 원거리 공격 (쿨타임 중에는 그 자리에서 대기)
 		velocity.x = 0.0
@@ -206,8 +242,13 @@ func _start_attack(kind: AttackKind) -> void:
 			phase_time_left = ranged_windup_time
 		AttackKind.S_RANGED:
 			phase_time_left = s_windup_time
+		AttackKind.TAIL:
+			phase_time_left = tail_windup_time
 	velocity.x = 0.0
-	_play_or(windup_animation, idle_animation)
+	if kind == AttackKind.TAIL:
+		_play_or(tail_spin_animation, windup_animation)  # 회전하는 준비 모션
+	else:
+		_play_or(windup_animation, idle_animation)
 
 
 func _is_ranged_attack() -> bool:
@@ -222,7 +263,9 @@ func _attack_state(delta: float) -> void:
 			velocity.x = 0.0
 			_face_target()
 			if phase_time_left <= 0.0:
-				if _is_ranged_attack():
+				if attack_kind == AttackKind.TAIL:
+					_start_tail_sweep()
+				elif _is_ranged_attack():
 					_start_cast()
 				else:
 					_start_dash()
@@ -245,7 +288,10 @@ func _attack_state(delta: float) -> void:
 			velocity.x = 0.0
 			_face_target()
 			if phase_time_left <= 0.0:
-				_start_dash()
+				if attack_kind == AttackKind.TAIL:
+					_start_tail_slam()  # 꼬리 공격: 휩쓸기 후 간격이 지나면 내려찍기
+				else:
+					_start_dash()
 		AttackPhase.CAST:
 			# 무기를 휘두르는 모션: spawn_delay가 지나면 투사체 생성
 			velocity.x = 0.0
@@ -258,6 +304,27 @@ func _attack_state(delta: float) -> void:
 				if not cast_spawned:
 					cast_spawned = true
 					_spawn_ground_wave()
+				attack_phase = AttackPhase.RECOVER
+				phase_time_left = recover_time
+				_play(idle_animation)
+		AttackPhase.TAIL_SWEEP:
+			# 꼬리로 횡 휩쓸기 모션이 끝나면 내려찍기 전 간격(tail_slam_delay)을 기다림
+			velocity.x = 0.0
+			if phase_time_left <= 0.0:
+				attack_phase = AttackPhase.GAP
+				phase_time_left = tail_slam_delay
+				_play_or(tail_spin_animation, windup_animation)  # 내려찍기를 준비하는 자세
+		AttackPhase.TAIL_SLAM:
+			# 내려찍기 모션: 땅을 찍는 순간(tail_slam_hit_delay)에 판정, 화면 흔들림이 나옴
+			velocity.x = 0.0
+			cast_elapsed += delta
+			if not cast_spawned and cast_elapsed >= tail_slam_hit_delay:
+				cast_spawned = true
+				_slam_impact()
+			if phase_time_left <= 0.0:
+				if not cast_spawned:
+					cast_spawned = true
+					_slam_impact()
 				attack_phase = AttackPhase.RECOVER
 				phase_time_left = recover_time
 				_play(idle_animation)
@@ -309,10 +376,66 @@ func _finish_attack() -> void:
 				s_attack_pending = true  # 콤보 직후에는 S! 사용
 		AttackKind.S_RANGED:
 			s_attack_pending = false  # S!가 끝나면 다시 기본 공격부터
+			_count_ranged_attack()  # S!도 원거리 공격이라 꼬리 공격 카운터에 포함
 		AttackKind.RANGED:
-			pass  # 일반 원거리는 공격 순서(카운터)에 영향을 주지 않음
+			_count_ranged_attack()  # 일반 원거리는 기본/콤보 순서에는 영향이 없고 꼬리 공격 카운터만 증가
+		AttackKind.TAIL:
+			ranged_count = 0  # 꼬리 공격이 끝나면 카운터 초기화
+			tail_pending = false
 	attack_cooldown_left = attack_cooldown
 	state = State.IDLE
+
+
+# 원거리 공격 횟수를 세고, ranged_before_tail번 채우면 다음 공격을 꼬리 공격으로 예약
+func _count_ranged_attack() -> void:
+	ranged_count += 1
+	if tail_enabled and ranged_count >= ranged_before_tail:
+		tail_pending = true
+
+
+# 꼬리 공격 1단계: 회전한 뒤 꼬리로 횡으로 한 번 휩쓸기 (피해 tail_sweep_damage)
+func _start_tail_sweep() -> void:
+	attack_phase = AttackPhase.TAIL_SWEEP
+	phase_time_left = tail_sweep_duration
+	_face_target()
+	_play_restart(tail_sweep_animation if anim.sprite_frames.has_animation(tail_sweep_animation) else attack_animation)
+	_spawn_tail_effect(tail_sweep_effect, tail_sweep_damage, {})
+
+
+# 꼬리 공격 2단계: 꼬리로 내려찍기. 땅을 찍는 순간 _slam_impact()가 판정과 연출을 만듦
+func _start_tail_slam() -> void:
+	attack_phase = AttackPhase.TAIL_SLAM
+	phase_time_left = tail_slam_duration
+	cast_elapsed = 0.0
+	cast_spawned = false
+	_face_target()
+	_play_restart(tail_slam_animation if anim.sprite_frames.has_animation(tail_slam_animation) else attack_animation)
+
+
+# 내려찍는 순간: 판정 생성(맞으면 위로 뜨고 잠깐 못 움직임) + 강한 화면 흔들림과 게임패드 진동
+func _slam_impact() -> void:
+	_spawn_tail_effect(tail_slam_effect, tail_slam_damage, {"launch": tail_slam_launch, "stun": tail_slam_stun})
+	var cam := get_viewport().get_camera_2d()
+	if cam != null and cam.has_method("shake"):
+		cam.shake(tail_slam_shake_strength, tail_slam_shake_duration)
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(device, 0.6, 1.0, 0.3)
+
+
+# 꼬리 공격 이펙트 씬 생성. reaction 은 맞은 플레이어에게 줄 반응({"launch": ..., "stun": ...})
+func _spawn_tail_effect(scene: PackedScene, damage: float, reaction: Dictionary) -> void:
+	if scene == null:
+		return  # 이펙트 씬이 아직 없으면 모션과 화면 흔들림만 실행
+	var effect := scene.instantiate()
+	if "damage" in effect:
+		effect.damage = damage
+	if "target_group" in effect:
+		effect.target_group = player_group
+	if "on_hit_reaction" in effect:
+		effect.on_hit_reaction = reaction
+	add_child(effect)
+	if effect is Node2D:
+		effect.scale.x *= _facing_dir()
 
 
 # 참격 이펙트 씬을 보스의 자식으로 생성 (대쉬하는 동안 보스를 따라다니고, 바라보는 방향에 맞춰 좌우 반전)

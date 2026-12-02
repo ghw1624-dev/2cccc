@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://cfk6kreiepwtr"]
+
+[ext_resource type="Texture2D" uid="uid://bs48gp7jjufjj" path="res://asat/쥐king/꼬리치기1.png" id="1_mmqnx"]
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_phcx7"]
+[ext_resource type="Texture2D" uid="uid://irlge63xq1mm" path="res://asat/쥐king/꼬리치기2.png" id="2_phcx7"]
+[ext_resource type="Texture2D" uid="uid://c1jaiag0pa11b" path="res://asat/쥐king/꼬리치기3.png" id="3_i1jwe"]
+[ext_resource type="Texture2D" uid="uid://bmoakkwq3t7t5" path="res://asat/쥐king/꼬리치기4.png" id="4_qc2ax"]
+[ext_resource type="Texture2D" uid="uid://cnjtbj5h65m8m" path="res://asat/쥐king/꼬리치기5.png" id="5_hcdln"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4kxuq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_mmqnx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_phcx7")
+}, {
+"duration": 1.3,
+"texture": ExtResource("3_i1jwe")
+}, {
+"duration": 1.6,
+"texture": ExtResource("4_qc2ax")
+}, {
+"duration": 2.2,
+"texture": ExtResource("5_hcdln")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 11.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4kxuq"]
+size = Vector2(2050, 364.25)
+
+[node name="tail_sweep" type="Node2D" unique_id=1668799167]
+script = ExtResource("1_phcx7")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1268402290]
+position = Vector2(829.00006, 39.999985)
+scale = Vector2(2.4228518, 1.1435547)
+sprite_frames = SubResource("SpriteFrames_4kxuq")
+frame = 1
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1404564484]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=662147815]
+position = Vector2(861, 139)
+shape = SubResource("RectangleShape2D_4kxuq")

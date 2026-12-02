@@ -105,6 +105,7 @@ signal health_changed(current: float, maximum: float)
 
 # ---------- 피격 (피해를 받을 때) : 효과음 + 화면 흔들림 + 게임패드 진동 ----------
 @export var damage_number_offset: Vector2 = Vector2(0, -90)  # 피해 숫자가 뜨는 위치 (캐릭터 위치 기준)
+@export var stun_animation: StringName = &"hurt"  # 기절해서 못 움직일 때 재생 (없으면 무시)
 @export var death_sound: AudioStream               # 체력이 0이 될 때 효과음 (wav / ogg / mp3)
 @export var death_sound_volume_db: float = 0.0     # 효과음 크기
 @export var death_animation: StringName = &"die"   # 쓰러지는 애니메이션 (없으면 바로 사라지기 시작함)
@@ -164,6 +165,7 @@ var ultimate_cooldown_left: float = 0.0
 
 var stacks: int = 0
 var stack_timer: float = 0.0
+var stun_time_left: float = 0.0        # 기절(못 움직임) 남은 시간
 var attack_elements: Array = []        # 아이템으로 부여된 공격 속성 목록 (ItemManager가 채움)
 var item_damage_multiplier: float = 1.0  # 아이템으로 늘어난 공격력 배율
 var _hit_flash: HitFlash = null          # 피격 시 하얗게 번쩍이는 효과
@@ -390,6 +392,20 @@ func _play_sound_detached(stream: AudioStream, volume_db: float = 0.0) -> void:
 	sfx.finished.connect(sfx.queue_free)
 
 
+# 보스 공격에 맞았을 때의 반응: launch = 위로 뜨는 속도, stun = 못 움직이는 시간(초). 방어 중이면 막아냄
+func apply_hit_reaction(reaction: Dictionary) -> void:
+	if state == State.DEAD or state == State.GUARD:
+		return
+	var launch: float = float(reaction.get("launch", 0.0))
+	var stun: float = float(reaction.get("stun", 0.0))
+	if launch > 0.0:
+		velocity.y = -launch
+	if stun > 0.0:
+		stun_time_left = maxf(stun_time_left, stun)
+		state = State.NORMAL  # 하던 동작(공격, 스킬 등)이 끊김
+		_clear_effect()
+
+
 # 체력 회복 (아이템 등에서 호출). 체력바가 같이 갱신되고 초록색 +숫자가 뜸
 func heal(amount: float) -> void:
 	health = clamp(health + amount, 0.0, max_health)
@@ -452,6 +468,16 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		if not is_on_floor():
 			velocity.y += gravity * delta
+		move_and_slide()
+		return
+
+	# 기절 중: 입력을 받지 않고 중력과 관성만 받음 (보스 꼬리 내려찍기에 맞았을 때 등)
+	if stun_time_left > 0.0:
+		stun_time_left -= delta
+		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		if not is_on_floor():
+			velocity.y += gravity * delta
+		_play_anim(stun_animation)
 		move_and_slide()
 		return
 
