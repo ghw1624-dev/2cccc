@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c75f6lxbo1rbv"]
+
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_co2hj"]
+
+[resource]
+script = ExtResource("1_co2hj")
+id = &"나이키 축구화"
+description = "축구화다. 이동속도가 60% 상승한다."
+move_speed_bonus_percent = 60.0
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

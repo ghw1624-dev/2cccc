@@ -10,10 +10,13 @@ extends CharacterBody2D
 #   S!가 끝나면 카운터가 초기화되어 다시 기본 공격부터
 # 참격과 투사체는 플레이어의 take_damage()로 피해를 줍니다.
 #
+# 상태효과(독, 화상, 감전, 빙결 등)는 StatusEffects 노드(status_effect_manager.gd)가 관리합니다.
+#
 # 씬 구조 (이름을 맞춰주세요):
 # Boss (CharacterBody2D)  <- 이 스크립트
 # ├─ CollisionShape2D
 # ├─ AnimatedSprite2D     <- idle / run / attack_ready / attack / ranged_attack / s_attack 애니메이션이 있는 노드
+# ├─ StatusEffects (Node) <- status_effect_manager.gd (상태효과를 받으려면 필요)
 # └─ DetectionArea (Area2D)
 #    └─ CollisionShape2D  <- 감지 범위(원형 추천). 원거리 공격을 쓰려면 ranged_min_distance보다 넓어야 함
 #
@@ -39,11 +42,14 @@ enum AttackPhase { WINDUP, DASH, GAP, CAST, RECOVER }
 @export var boss_name: String = "보스"          # 체력바에 표시되는 이름 (인스펙터에서 자유롭게 변경)
 @export var max_health: float = 500.0
 @export var die_animation: StringName = &"die"  # 죽을 때 재생 (없으면 바로 사라짐)
+@export var hit_flash_duration: float = 0.12   # 피해를 받을 때 하얗게 번쩍이는 시간(초)
+@export var hit_shake_strength: float = 4.0    # 보스를 공격해서 맞출 때 화면 흔들림 세기(px). 0이면 끔
+@export var hit_shake_duration: float = 0.12   # 화면 흔들림 시간(초)
+@export var hit_vibration_enabled: bool = true # 보스를 맞출 때 게임패드를 약하게 진동
+@export var damage_number_offset: Vector2 = Vector2(0, -100)  # 피해 숫자가 뜨는 위치 (보스 위치 기준)
 signal health_changed(current: float, maximum: float)
-@export var poison_effect: PackedScene         # 독 피해가 들어갈 때마다 나오는 이펙트 (직접 그린 애니메이션, skill_effect.gd 를 붙인 씬)
 signal died
 signal engaged  # 플레이어를 처음 감지했을 때 한 번 발생 (보스 체력바가 이때 나타남)
-signal poison_ticked(damage: float, stacks: int)  # 독 피해가 들어갈 때마다 발생
 
 # ---------- 공격 공통 ----------
 @export var slash_effect: PackedScene           # 참격 이펙트 씬 (skill_effect.gd 를 붙인 씬). 대쉬를 시작할 때마다 생성됨
@@ -83,6 +89,7 @@ signal poison_ticked(damage: float, stacks: int)  # 독 피해가 들어갈 때�
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var detection_area: Area2D = $DetectionArea
+@onready var status: Node = get_node_or_null("StatusEffects")  # 상태효과 매니저 (없으면 상태효과를 받지 않음)
 
 var targets: Array[Node2D] = []
 var state: State = State.IDLE
@@ -99,11 +106,8 @@ var basic_count: int = 0          # 지금까지 연속으로 한 기본 공격 
 var s_attack_pending: bool = false  # 다음 공격이 S!인지
 var health: float = 0.0
 var is_engaged: bool = false      # 플레이어를 한 번이라도 감지했는지 (체력바 표시용)
-var poison_stacks: int = 0
-var poison_time_left: float = 0.0
-var poison_tick_left: float = 0.0
-var poison_tick_interval: float = 0.5
-var poison_damage_per_stack: float = 2.0
+var _hit_flash: HitFlash = null   # 피격 시 하얗게 번쩍이는 효과
+var _anim_paused: bool = false    # 감전/빙결 때문에 애니메이션을 멈춘 상태인지
 
 
 func _ready() -> void:
@@ -111,6 +115,9 @@ func _ready() -> void:
 	add_to_group("boss")  # 보스 체력바(boss_health_bar.gd)가 이 그룹으로 보스를 찾음
 	health = max_health
 	health_changed.emit(health, max_health)
+	_hit_flash = HitFlash.new()
+	add_child(_hit_flash)
+	_hit_flash.setup(anim)
 	_play(idle_animation)
 
 
@@ -118,13 +125,24 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
 	attack_cooldown_left = max(attack_cooldown_left - delta, 0.0)
-	_process_poison(delta)
 
 	# 죽은 뒤에는 움직이지 않음
 	if state == State.DEAD:
 		velocity.x = 0.0
 		move_and_slide()
 		return
+
+	# 감전/빙결 등으로 행동 불가면 그 자리에 멈춤 (애니메이션도 일시정지). 풀리면 하던 동작을 이어서 함
+	if status != null and status.is_stunned():
+		velocity.x = 0.0
+		if not _anim_paused:
+			_anim_paused = true
+			anim.pause()
+		move_and_slide()
+		return
+	elif _anim_paused:
+		_anim_paused = false
+		anim.play()
 
 	# 공격 중에는 공격 패턴이 움직임을 전부 결정함
 	if state == State.ATTACK:
@@ -160,7 +178,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_play(idle_animation)
 	elif dist > attack_range:
-		velocity.x = signf(dx) * move_speed
+		velocity.x = signf(dx) * move_speed * _speed_multiplier()  # 둔화 효과가 있으면 느려짐
 		_play_or(run_animation, idle_animation)
 	else:
 		velocity.x = 0.0
@@ -338,21 +356,64 @@ func _spawn_ground_wave() -> void:
 		wave.global_position = global_position + Vector2(projectile_spawn_offset.x * dir, projectile_spawn_offset.y)
 
 
-# 피해를 받음 (플레이어의 공격 이펙트/투사체가 호출). 체력이 바뀌면 health_changed로 체력바가 갱신됨
-func take_damage(amount: float) -> void:
+# ---------- 피해 / 상태효과 ----------
+# 피해를 받음 (플레이어의 공격 이펙트/투사체, 상태효과의 지속 피해가 호출). 체력이 바뀌면 health_changed로 체력바가 갱신됨
+# kind: 피해 종류 (&"normal", &"poison", &"burn" 등). 피해 숫자의 색을 정하는 데 쓰임
+func take_damage(amount: float, kind: StringName = &"normal") -> void:
 	if state == State.DEAD:
 		return
 	health = clamp(health - amount, 0.0, max_health)
 	health_changed.emit(health, max_health)
+	_show_damage_number(amount, kind)
+	_on_hit_feedback(kind)
 	if health <= 0.0:
 		_die()
+
+
+# 상태효과를 받음 (독, 화상, 감전, 빙결 등). 실제 처리는 StatusEffects 노드가 함
+# 예) body.apply_status(&"poison", {"damage": 2.0, "duration": 20.0, "max_stacks": 3})
+func apply_status(effect_id: StringName, params: Dictionary = {}) -> void:
+	if state == State.DEAD:
+		return
+	if status == null:
+		push_warning("StatusEffects 노드가 없어요. 보스 씬에 Node(이름: StatusEffects)를 추가하고 status_effect_manager.gd 를 붙이세요.")
+		return
+	status.apply(effect_id, params)
+
+
+func _speed_multiplier() -> float:
+	return status.speed_multiplier() if status != null else 1.0
+
+
+# 맞았을 때 연출: 하얗게 번쩍임 + 약한 화면 흔들림 + 게임패드 진동
+# 독 같은 지속 피해는 0.5초마다 들어오므로 연출에서 제외하고, 직접 공격(normal)에만 적용
+func _on_hit_feedback(kind: StringName) -> void:
+	if kind != &"normal":
+		return
+	if _hit_flash != null:
+		_hit_flash.flash(hit_flash_duration)
+	if hit_shake_strength > 0.0:
+		var cam := get_viewport().get_camera_2d()
+		if cam != null and cam.has_method("shake"):
+			cam.shake(hit_shake_strength, hit_shake_duration)
+	if hit_vibration_enabled:
+		for device in Input.get_connected_joypads():
+			Input.start_joy_vibration(device, 0.2, 0.3, 0.1)
+
+
+# 피해 숫자 표시 (DamageNumbers 오토로드가 없으면 건너뜀)
+func _show_damage_number(amount: float, kind: StringName) -> void:
+	var dn := get_node_or_null("/root/DamageNumbers")
+	if dn != null:
+		dn.spawn(amount, global_position + damage_number_offset, kind)
 
 
 func _die() -> void:
 	state = State.DEAD
 	velocity.x = 0.0
 	targets.clear()
-	poison_stacks = 0
+	if status != null:
+		status.clear_all()
 	detection_area.set_deferred("monitoring", false)
 	set_deferred("collision_layer", 0)  # 죽은 뒤에는 더 이상 공격에 맞지 않음
 	died.emit()
@@ -362,43 +423,6 @@ func _die() -> void:
 		anim.animation_finished.connect(queue_free, CONNECT_ONE_SHOT)
 	else:
 		queue_free()
-
-
-# 독 효과를 받음 (궁극기 투사체가 맞을 때 호출). 맞을 때마다 스택이 쌓이고 지속시간이 갱신됨
-func apply_poison(damage_per_stack: float, duration: float, tick_interval: float, max_stacks: int) -> void:
-	if state == State.DEAD:
-		return
-	var was_poisoned: bool = poison_stacks > 0
-	poison_damage_per_stack = damage_per_stack
-	poison_tick_interval = max(tick_interval, 0.05)
-	poison_stacks = mini(poison_stacks + 1, max_stacks)
-	poison_time_left = duration
-	if not was_poisoned:
-		poison_tick_left = poison_tick_interval  # 처음 걸렸을 때만 틱 타이머를 시작
-
-
-# 독 피해: tick_interval마다 (스택 수 × 스택당 피해) 만큼 들어감. 예) 1스택 2 → 2스택 4 → 3스택 6
-func _process_poison(delta: float) -> void:
-	if poison_stacks <= 0 or state == State.DEAD:
-		return
-	poison_time_left -= delta
-	poison_tick_left -= delta
-	while poison_tick_left <= 0.0 and state != State.DEAD:
-		poison_tick_left += poison_tick_interval
-		var tick_damage: float = poison_stacks * poison_damage_per_stack
-		take_damage(tick_damage)
-		poison_ticked.emit(tick_damage, poison_stacks)
-		_spawn_poison_effect()
-	if poison_time_left <= 0.0:
-		poison_stacks = 0
-
-
-# 독 피해가 들어갈 때마다 독 이펙트(직접 그린 애니메이션)를 보스에게 생성
-func _spawn_poison_effect() -> void:
-	if poison_effect == null or state == State.DEAD:
-		return
-	var effect := poison_effect.instantiate()
-	add_child(effect)
 
 
 # ---------- 방향 / 대상 ----------

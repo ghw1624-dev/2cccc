@@ -1,0 +1,243 @@
+extends Node
+# 아이템 매니저 (Godot 4.x): 시작할 때 가져갈 아이템(최대 4개)을 관리하고, 플레이어에게 효과를 적용합니다.
+#
+# 사용법: 프로젝트 설정 > 오토로드 에서 이 스크립트를 "ItemManager" 이름으로 등록하세요.
+#   - res://items/ 폴더의 ItemData(.tres)를 시작할 때 자동으로 모두 불러옵니다. (item_data.gd 참고)
+#   - 선택 화면에서 ItemManager.equip(아이템id) / unequip(아이템id) 로 고르면 되고(item_select_panel.gd 가 해 줘요),
+#     오토로드라서 메인 씬으로 넘어가도 선택이 유지됩니다.
+#   - 메인 씬에서 캐릭터(misa.gd)가 생성될 때 apply_loadout_to() 로 아이템 효과가 적용됩니다.
+#       패시브(STAT)   → 최대 체력, 공격력, 이동속도 증가
+#       속성(ELEMENT)  → 플레이어 공격에 상태효과 부여
+#       조건(TRIGGER)  → 조건을 만족하면 특수공격 발동 (체력 이하 / 패링 성공 / N번 공격마다)
+#       사용형         → 1, 2, 3, 4 키로 슬롯 1~4번 아이템 사용
+
+signal loadout_changed                       # 가져갈 아이템이 바뀔 때
+signal item_used(slot: int, item: ItemData)  # 사용형 아이템을 썼을 때
+signal trigger_fired(item: ItemData)         # 조건 발동 아이템이 발동했을 때 (효과음/UI 연결용)
+
+const MAX_ITEMS: int = 4                     # 가져갈 수 있는 아이템 수
+const ITEM_DIR: String = "res://items/"
+const SLOT_KEYS = [KEY_1, KEY_2, KEY_3, KEY_4]
+
+var all_items: Dictionary = {}               # id -> ItemData (불러온 모든 아이템)
+var loadout: Array[StringName] = []          # 지금 가져가기로 고른 아이템 id (슬롯 순서)
+
+var _uses_left: Dictionary = {}
+var _cooldown_left: Dictionary = {}
+var _triggers: Array[Dictionary] = []        # 조건 발동 아이템의 진행 상태 {item, cooldown_left, counter}
+var _player: Node = null
+
+
+func _ready() -> void:
+	for i in MAX_ITEMS:
+		_ensure_key("item%d" % (i + 1), SLOT_KEYS[i])
+	_load_items()
+
+
+func _process(delta: float) -> void:
+	for id in _cooldown_left.keys():
+		_cooldown_left[id] = maxf(float(_cooldown_left[id]) - delta, 0.0)
+	for t in _triggers:
+		t["cooldown_left"] = maxf(float(t["cooldown_left"]) - delta, 0.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	for i in MAX_ITEMS:
+		if event.is_action_pressed("item%d" % (i + 1)):
+			use_slot(i)
+			return
+
+
+# ---------- 선택 ----------
+func equip(id: StringName) -> bool:
+	if not all_items.has(id) or is_equipped(id) or loadout.size() >= MAX_ITEMS:
+		return false
+	loadout.append(id)
+	_uses_left[id] = all_items[id].max_uses
+	_cooldown_left[id] = 0.0
+	loadout_changed.emit()
+	return true
+
+
+func unequip(id: StringName) -> void:
+	if loadout.has(id):
+		loadout.erase(id)
+		loadout_changed.emit()
+
+
+# 이미 고른 아이템이면 빼고, 아니면 고름 (선택 화면 버튼용)
+func toggle(id: StringName) -> bool:
+	if is_equipped(id):
+		unequip(id)
+		return false
+	return equip(id)
+
+
+func clear_loadout() -> void:
+	loadout.clear()
+	loadout_changed.emit()
+
+
+func is_equipped(id: StringName) -> bool:
+	return loadout.has(id)
+
+
+func get_item(id: StringName) -> ItemData:
+	return all_items.get(id) as ItemData
+
+
+# 슬롯(0~3)의 아이템. 비어 있으면 null
+func get_slot_item(slot: int) -> ItemData:
+	if slot < 0 or slot >= loadout.size():
+		return null
+	return get_item(loadout[slot])
+
+
+func uses_left(id: StringName) -> int:
+	return int(_uses_left.get(id, 0))
+
+
+func cooldown_left(id: StringName) -> float:
+	return float(_cooldown_left.get(id, 0.0))
+
+
+# 새 판을 시작할 때 호출: 고른 아이템의 사용 횟수와 쿨타임을 처음 상태로
+func reset_run_state() -> void:
+	for id in loadout:
+		_uses_left[id] = all_items[id].max_uses
+		_cooldown_left[id] = 0.0
+
+
+# ---------- 플레이어에게 적용 ----------
+# 플레이어(misa.gd)가 생성될 때 호출됨. 고른 아이템의 패시브/속성/조건 발동을 설정함
+func apply_loadout_to(player: Node) -> void:
+	_player = player
+	_triggers.clear()
+
+	var bonus_health: float = 0.0
+	var damage_percent: float = 0.0
+	var speed_percent: float = 0.0
+	var elements: Array = []
+	for id in loadout:
+		var item: ItemData = get_item(id)
+		if item == null:
+			continue
+		match item.kind:
+			ItemData.Kind.STAT:
+				bonus_health += item.bonus_max_health
+				damage_percent += item.damage_bonus_percent
+				speed_percent += item.move_speed_bonus_percent
+			ItemData.Kind.ELEMENT:
+				elements.append({"id": item.element_status, "params": item.element_params, "chance": item.element_chance})
+			ItemData.Kind.TRIGGER:
+				_triggers.append({"item": item, "cooldown_left": 0.0, "counter": 0})
+
+	if player.has_method("apply_item_modifiers"):
+		player.apply_item_modifiers(bonus_health, damage_percent, speed_percent)
+	if player.has_method("set_attack_elements"):
+		player.set_attack_elements(elements)
+
+	# 조건 발동에 필요한 플레이어의 신호 연결
+	if player.has_signal("health_changed") and not player.is_connected("health_changed", _on_player_health_changed):
+		player.connect("health_changed", _on_player_health_changed)
+	if player.has_signal("parried") and not player.is_connected("parried", _on_player_parried):
+		player.connect("parried", _on_player_parried)
+	if player.has_signal("attacked") and not player.is_connected("attacked", _on_player_attacked):
+		player.connect("attacked", _on_player_attacked)
+
+	reset_run_state()
+
+
+# ---------- 조건 발동 ----------
+func _on_player_health_changed(current: float, maximum: float) -> void:
+	if maximum <= 0.0 or current <= 0.0:
+		return
+	for t in _triggers:
+		var item: ItemData = t["item"]
+		if item.trigger == ItemData.TriggerCondition.HEALTH_BELOW and current / maximum <= item.trigger_value:
+			_try_fire(t)
+
+
+func _on_player_parried() -> void:
+	for t in _triggers:
+		var item: ItemData = t["item"]
+		if item.trigger == ItemData.TriggerCondition.ON_PARRY:
+			_try_fire(t)
+
+
+func _on_player_attacked() -> void:
+	for t in _triggers:
+		var item: ItemData = t["item"]
+		if item.trigger == ItemData.TriggerCondition.EVERY_N_ATTACKS:
+			t["counter"] = int(t["counter"]) + 1
+			if int(t["counter"]) >= int(item.trigger_value):
+				t["counter"] = 0
+				_try_fire(t)
+
+
+# 쿨타임이 끝났으면 특수공격 발동
+func _try_fire(t: Dictionary) -> void:
+	if float(t["cooldown_left"]) > 0.0 or not is_instance_valid(_player):
+		return
+	var item: ItemData = t["item"]
+	if _player.has_method("spawn_item_special"):
+		_player.spawn_item_special(item.special_scene, item.special_damage)
+	t["cooldown_left"] = item.trigger_cooldown
+	trigger_fired.emit(item)
+
+
+# ---------- 사용형 아이템 ----------
+func use_slot(slot: int) -> bool:
+	var item := get_slot_item(slot)
+	if item == null or item.kind != ItemData.Kind.CONSUMABLE:
+		return false
+	var id: StringName = loadout[slot]
+	if uses_left(id) <= 0 or cooldown_left(id) > 0.0:
+		return false
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null or not _apply_consumable(item, player):
+		return false
+	_uses_left[id] = uses_left(id) - 1
+	_cooldown_left[id] = item.cooldown
+	item_used.emit(slot, item)
+	return true
+
+
+func _apply_consumable(item: ItemData, player: Node) -> bool:
+	match item.consumable_effect:
+		ItemData.ConsumableEffect.HEAL:
+			if player.has_method("heal"):
+				player.heal(item.amount)
+				return true
+		ItemData.ConsumableEffect.ADD_STACK:
+			if player.has_method("add_stack"):
+				player.add_stack(int(item.amount))
+				return true
+	return false
+
+
+# ---------- 내부 ----------
+func _load_items() -> void:
+	var dir := DirAccess.open(ITEM_DIR)
+	if dir == null:
+		push_warning("아이템 폴더 '%s'를 찾을 수 없어요. 폴더를 만들고 ItemData(.tres)를 넣어주세요." % ITEM_DIR)
+		return
+	for file_name in dir.get_files():
+		var f: String = file_name.trim_suffix(".remap")  # 게임을 내보낸 뒤에는 .remap이 붙어요
+		if not f.ends_with(".tres"):
+			continue
+		var res := load(ITEM_DIR + f)
+		if res is ItemData:
+			var key: StringName = res.id if res.id != &"" else StringName(f.get_basename())
+			all_items[key] = res
+
+
+func _ensure_key(action: StringName, key: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey and ev.physical_keycode == key:
+			return
+	var new_ev := InputEventKey.new()
+	new_ev.physical_keycode = key
+	InputMap.action_add_event(action, new_ev)

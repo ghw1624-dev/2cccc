@@ -38,6 +38,7 @@
 [ext_resource type="AudioStream" uid="uid://2k42w184duvf" path="res://coghezzi-holy-healing-spell-2-mystic-forest-magic-595325.mp3" id="13_mfq4b"]
 [ext_resource type="Texture2D" uid="uid://buftcm42m6qrn" path="res://misa/미사-점프.png" id="13_txdjd"]
 [ext_resource type="AudioStream" uid="uid://dfn2yisamlwix" path="res://universfield-sci-fi-blaster-shot-229313.mp3" id="14_y0reb"]
+[ext_resource type="AudioStream" uid="uid://cjwnsja72eqnn" path="res://alphix-game-over-417465.mp3" id="16_qnifa"]
 [ext_resource type="Texture2D" uid="uid://fe25mxeiqify" path="res://misa/미사-궁.png" id="23_31wdr"]
 [ext_resource type="Texture2D" uid="uid://l0byfdsrg6oy" path="res://misa/미사스택1-1.png" id="31_5stkr"]
 [ext_resource type="Texture2D" uid="uid://byf25jlwytpds" path="res://misa/미사스택1-2.png" id="32_qxbac"]
@@ -289,6 +290,7 @@ ultimate_ready_sound = ExtResource("13_mfq4b")
 ultimate_ready_sound_volume_db = 10.0
 ultimate_fire_sound = ExtResource("14_y0reb")
 ultimate_fire_sound_volume_db = 12.0
+death_sound = ExtResource("16_qnifa")
 hit_sound = ExtResource("10_64u5y")
 hit_sound_volume_db = -4.0
 parry_window = 0.4

@@ -25,6 +25,7 @@ extends Node2D
 @onready var hitbox: Area2D = get_node_or_null("Hitbox") as Area2D
 @onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
+var on_hit_status: Array = []  # 맞은 대상에게 걸 상태효과 [{"id": &"burn", "params": {}, "chance": 1.0}] (아이템 속성 부여용, 캐릭터가 채워줌)
 var _hit_targets: Array = []  # 맞춘 대상 목록. 여러 이펙트가 같은 목록을 공유하면(예: 땅 솟아오름 투사체) 대상당 한 번만 피해
 var _anim_name: StringName = &""
 
@@ -94,6 +95,15 @@ func _on_frame_changed() -> void:
 	hitbox.set_deferred("monitoring", _is_hit_frame(sprite.frame))
 
 
+# 아이템으로 부여된 속성(상태효과)을 확률적으로 걸기
+func _apply_hit_status(body: Node) -> void:
+	if not body.has_method("apply_status"):
+		return
+	for s in on_hit_status:
+		if randf() <= float(s.get("chance", 1.0)):
+			body.apply_status(s["id"], s.get("params", {}))
+
+
 func _on_hitbox_body_entered(body: Node2D) -> void:
 	if not body.is_in_group(target_group):
 		return
@@ -103,3 +113,4 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 	# 대상이 take_damage(amount) 함수를 가지고 있을 때 피해를 줌
 	if body.has_method("take_damage"):
 		body.take_damage(damage)
+	_apply_hit_status(body)

@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://bpxyo0agr7rf2" path="res://asat/쥐king/꼬리치기_쥐왕5.png" id="24_f6cc5"]
 [ext_resource type="Texture2D" uid="uid://cc60mbhjjg5ht" path="res://asat/쥐king/꼬리치기_쥐왕6.png" id="25_n0jfq"]
 [ext_resource type="Texture2D" uid="uid://burflpiacyreh" path="res://asat/쥐king/꼬리치기_쥐왕7.png" id="26_4wlwb"]
+[ext_resource type="Script" uid="uid://c5vvwo5rgyffg" path="res://Status effect manager.gd" id="26_f2kut"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_4kxuq"]
 animations = [{
@@ -160,7 +161,6 @@ collision_layer = 4
 script = ExtResource("1_wj24k")
 move_speed = 600.0
 max_health = 1300.0
-poison_effect = ExtResource("2_ksowb")
 slash_effect = ExtResource("2_jypbm")
 attack_range = 700.0
 attack_vertical_tolerance = 300.0
@@ -189,6 +189,10 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1370567678]
 position = Vector2(-39, 60)
 shape = SubResource("CircleShape2D_4kxuq")
+
+[node name="StatusEffects" type="Node2D" parent="." unique_id=1385241354]
+script = ExtResource("26_f2kut")
+poison_effect = ExtResource("2_ksowb")
 
 [connection signal="body_entered" from="DetectionArea" to="." method="_on_detection_area_body_entered"]
 [connection signal="body_exited" from="DetectionArea" to="." method="_on_detection_area_body_exited"]

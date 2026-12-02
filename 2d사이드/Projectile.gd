@@ -16,7 +16,7 @@ extends Area2D
 @export var destroy_on_world: bool = true      # 벽/바닥에 닿으면 사라짐
 @export var projectile_animation: StringName = &"default"
 
-# 독 효과: 맞은 대상에게 독 스택을 쌓음 (대상에 apply_poison() 함수가 있어야 함)
+# 독 효과: 맞은 대상에게 독 스택을 쌓음 (대상에 apply_status() 함수가 있어야 함)
 @export var poison_enabled: bool = true
 @export var poison_damage_per_stack: float = 2.0  # 스택 1개당 틱 피해 (스택이 쌓일수록 2 → 4 → 6)
 @export var poison_tick_interval: float = 0.5     # 독 피해가 들어가는 간격(초)
@@ -36,6 +36,7 @@ extends Area2D
 @export var trail_shrink: bool = true          # 입자가 점점 작아지게 할지
 @export var trail_size: float = 1.0            # 잔상 입자 크기 배율
 
+var on_hit_status: Array = []  # 맞은 대상에게 걸 상태효과 (아이템 속성 부여용, 캐릭터가 채워줌)
 var direction: Vector2 = Vector2.RIGHT         # 캐릭터 스크립트가 발사할 때 덮어씀
 
 @onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
@@ -69,8 +70,18 @@ func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group(target_group):
 		if body.has_method("take_damage"):
 			body.take_damage(damage)
-		if poison_enabled and body.has_method("apply_poison"):
-			body.apply_poison(poison_damage_per_stack, poison_duration, poison_tick_interval, poison_max_stacks)
+		if poison_enabled and body.has_method("apply_status"):
+			# 상태효과 매니저를 통해 독을 검 (스택, 지속시간, 틱 간격은 아래 값을 사용)
+			body.apply_status(&"poison", {
+				"damage": poison_damage_per_stack,
+				"duration": poison_duration,
+				"tick": poison_tick_interval,
+				"max_stacks": poison_max_stacks,
+			})
+		if body.has_method("apply_status"):
+			for s in on_hit_status:  # 아이템으로 부여된 속성
+				if randf() <= float(s.get("chance", 1.0)):
+					body.apply_status(s["id"], s.get("params", {}))
 		if destroy_on_hit:
 			_destroy()
 	elif destroy_on_world:

@@ -18,6 +18,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameState="*uid://petnpsrqxq5s"
+DamageNumbers="*uid://ct7jtjf7k8d3w"
+ItemManager="*uid://dsw7tvmpfuvkv"
 
 [display]
 

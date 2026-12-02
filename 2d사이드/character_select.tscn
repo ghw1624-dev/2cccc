@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://brahhlygmr0ui" path="res://character_select.gd" id="1_tddig"]
 [ext_resource type="Texture2D" uid="uid://bxyuqgr4eubs5" path="res://icon.svg" id="2_5duen"]
 [ext_resource type="Texture2D" uid="uid://c4m8cdvgvaewy" path="res://asat/배경/1000002899.png" id="3_6yhuy"]
+[ext_resource type="Script" uid="uid://q44nl8foy6xl" path="res://item_select_panel.gd" id="4_aoibv"]
 
 [node name="CharacterSelect" type="Control" unique_id=368007883]
 layout_mode = 3
@@ -51,3 +52,10 @@ modulate = Color(0.7792914, 0.7792914, 0.7792913, 1)
 z_index = -5
 position = Vector2(950, 500)
 texture = ExtResource("3_6yhuy")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=63039787]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("4_aoibv")
+start_button_path = NodePath("../StartButton")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cwnsy7qe2rlrf"]
+
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_4qegy"]
+[ext_resource type="Texture2D" uid="uid://dkx2sh16hcg6t" path="res://asat/무제32_20251126144310.png" id="1_mmpqk"]
+
+[resource]
+script = ExtResource("1_4qegy")
+id = &"화염도끼"
+description = "불이 있는 도끼다. 화상효과를 부여한다."
+icon = ExtResource("1_mmpqk")
+kind = 1
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

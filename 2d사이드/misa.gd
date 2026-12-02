@@ -10,6 +10,7 @@ enum State {
 	ATTACK, SKILL1, SKILL2,
 	AIR_ATTACK, AIR_SKILL1,
 	ULT_READY, ULT_FIRE,
+	DEAD,
 }
 
 # ---------- 이동 ----------
@@ -103,6 +104,12 @@ signal health_changed(current: float, maximum: float)
 @export var guard_sound_volume_db: float = 0.0
 
 # ---------- 피격 (피해를 받을 때) : 효과음 + 화면 흔들림 + 게임패드 진동 ----------
+@export var damage_number_offset: Vector2 = Vector2(0, -90)  # 피해 숫자가 뜨는 위치 (캐릭터 위치 기준)
+@export var death_sound: AudioStream               # 체력이 0이 될 때 효과음 (wav / ogg / mp3)
+@export var death_sound_volume_db: float = 0.0     # 효과음 크기
+@export var death_animation: StringName = &"die"   # 쓰러지는 애니메이션 (없으면 바로 사라지기 시작함)
+@export var death_fade_time: float = 0.6           # 서서히 사라지는 데 걸리는 시간(초)
+@export var hit_flash_duration: float = 0.12        # 피해를 받을 때 하얗게 번쩍이는 시간(초)
 @export var hit_sound: AudioStream                 # 피해를 받을 때 효과음 (wav / ogg / mp3)
 @export var hit_sound_volume_db: float = 0.0       # 효과음 크기 (0이 기본, 작게 하려면 음수)
 @export var hit_shake_strength: float = 8.0        # 화면 흔들림 세기(px). 0이면 끔
@@ -113,6 +120,8 @@ signal health_changed(current: float, maximum: float)
 @export var hit_vibration_duration: float = 0.25   # 진동 시간(초)
 
 # ---------- 방어 / 패링 (F) ----------
+@export var attack_move_speed_ratio: float = 0.3  # 땅에서 기본공격하는 동안 이동 속도 (1 = 평소와 같음, 0 = 못 움직임)
+@export var guard_move_speed_ratio: float = 0.3   # 방어하는 동안 이동 속도
 @export var guard_damage_reduction: float = 0.7   # 방어 중 받는 피해 감소율 (0.7 = 70% 감소)
 @export var parry_window: float = 0.2             # 방어를 누른 직후 이 시간(초) 안에 맞으면 패링 성공 (피해 0, 스택 획득)
 @export var parry_knockback_speed: float = 350.0  # 패링 성공 시 뒤로 밀려나는 속도 (밀리는 거리는 이 값과 Friction으로 결정됨)
@@ -120,6 +129,8 @@ signal health_changed(current: float, maximum: float)
 @export var parry_sound: AudioStream             # 패링 성공 효과음 (wav / ogg / mp3)
 @export var parry_sound_volume_db: float = 0.0   # 효과음 크기 (0이 기본, 작게 하려면 음수)
 signal parried
+signal died  # 체력이 0이 되어 쓰러졌을 때 발생 (게임오버 화면 등을 연결할 자리)
+signal attacked  # 기본 공격을 할 때마다 발생 (아이템의 "N번 공격마다" 조건용)
 
 # ---------- 스택 : 스킬2 사용 / 패링 성공 / 일정 시간마다 쌓임 (최대 3) ----------
 @export var max_stacks: int = 3
@@ -153,6 +164,10 @@ var ultimate_cooldown_left: float = 0.0
 
 var stacks: int = 0
 var stack_timer: float = 0.0
+var attack_elements: Array = []        # 아이템으로 부여된 공격 속성 목록 (ItemManager가 채움)
+var item_damage_multiplier: float = 1.0  # 아이템으로 늘어난 공격력 배율
+var _hit_flash: HitFlash = null          # 피격 시 하얗게 번쩍이는 효과
+var item_speed_multiplier: float = 1.0   # 아이템으로 늘어난 이동속도 배율
 var guard_time: float = 0.0  # 방어를 시작한 뒤 지난 시간 (패링 판정용)
 var _skill1_free_cast: bool = false  # 스택으로 쿨타임 없이 쓴 스킬1인지
 var _ult_free_cast: bool = false     # 스택으로 쿨타임 없이 쓴 궁극기인지
@@ -171,6 +186,10 @@ func _ready() -> void:
 		stack_sprite.animation_finished.connect(_on_stack_anim_finished)
 	_update_stack_visual()  # 시작할 때는 스택이 0이라 표시를 숨김
 	health = max_health
+	_apply_item_loadout()  # 시작 때 고른 아이템 효과 적용
+	_hit_flash = HitFlash.new()
+	add_child(_hit_flash)
+	_hit_flash.setup(sprite)
 	health_changed.emit(health, max_health)
 
 
@@ -270,6 +289,8 @@ func _begin_ultimate_cast() -> void:
 
 # 피해를 받았을 때: 효과음 + 화면 흔들림 + 게임패드 진동
 func _on_hurt() -> void:
+	if _hit_flash != null:
+		_hit_flash.flash(hit_flash_duration)  # 잠깐 하얗게 번쩍임
 	_play_sound(hit_sound, hit_sound_volume_db)
 	if hit_shake_strength > 0.0:
 		var cam := get_viewport().get_camera_2d()
@@ -305,6 +326,84 @@ func _play_parry_sound() -> void:
 	player.finished.connect(player.queue_free)
 
 
+# ---------- 아이템 (ItemManager가 호출) ----------
+func _apply_item_loadout() -> void:
+	var im := get_node_or_null("/root/ItemManager")
+	if im != null:
+		im.apply_loadout_to(self)
+
+
+# 패시브 능력치: 최대 체력 증가, 공격력/이동속도 % 증가
+func apply_item_modifiers(bonus_max_health: float, damage_percent: float, speed_percent: float) -> void:
+	max_health += bonus_max_health
+	health = max_health
+	item_damage_multiplier = 1.0 + damage_percent / 100.0
+	item_speed_multiplier = 1.0 + speed_percent / 100.0
+	health_changed.emit(health, max_health)
+
+
+# 공격에 속성 부여: [{"id": &"burn", "params": {...}, "chance": 0.3}, ...]
+func set_attack_elements(elements: Array) -> void:
+	attack_elements = elements
+
+
+# 조건 발동 특수공격: 플레이어 위치에 이펙트 씬(skill_effect.gd)을 생성
+func spawn_item_special(scene: PackedScene, damage: float) -> void:
+	_spawn_effect(scene, _damage(damage), -1.0)
+
+
+# ---------- 사망 ----------
+# 체력이 0이 되면: 효과음 재생 → (die 애니메이션이 있으면 재생) → 서서히 사라지고 제거
+func _die() -> void:
+	if state == State.DEAD:
+		return
+	state = State.DEAD
+	velocity.x = 0.0
+	_clear_effect()
+	remove_from_group("player")  # 보스, 체력바 등이 더 이상 이 캐릭터를 대상으로 삼지 않음
+	set_deferred("collision_layer", 0)  # 쓰러진 뒤에는 공격에 맞지 않음 (보스의 감지에서도 빠짐)
+	_play_sound_detached(death_sound, death_sound_volume_db)
+	died.emit()
+
+	if sprite.sprite_frames.has_animation(death_animation):
+		sprite.sprite_frames.set_animation_loop(death_animation, false)  # 한 번만 재생
+		sprite.play(death_animation)
+		await sprite.animation_finished
+	var tween := create_tween()
+	tween.tween_property(sprite, "modulate:a", 0.0, maxf(death_fade_time, 0.01))
+	tween.tween_callback(queue_free)
+
+
+# 캐릭터가 사라져도 소리가 끝까지 나오도록, 캐릭터가 아니라 현재 씬에 붙여서 재생
+func _play_sound_detached(stream: AudioStream, volume_db: float = 0.0) -> void:
+	if stream == null:
+		return
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var sfx := AudioStreamPlayer.new()
+	sfx.stream = stream
+	sfx.volume_db = volume_db + sfx_master_volume_db
+	sfx.bus = sfx_bus
+	scene.add_child(sfx)
+	sfx.play()
+	sfx.finished.connect(sfx.queue_free)
+
+
+# 체력 회복 (아이템 등에서 호출). 체력바가 같이 갱신되고 초록색 +숫자가 뜸
+func heal(amount: float) -> void:
+	health = clamp(health + amount, 0.0, max_health)
+	health_changed.emit(health, max_health)
+	_show_damage_number(amount, &"heal")
+
+
+# 피해 숫자 표시 (DamageNumbers 오토로드가 없으면 건너뜀)
+func _show_damage_number(amount: float, kind: StringName) -> void:
+	var dn := get_node_or_null("/root/DamageNumbers")
+	if dn != null:
+		dn.spawn(amount, global_position + damage_number_offset, kind)
+
+
 # 패링 성공: 피해를 막고 스택을 얻음
 func _on_parry() -> void:
 	_play_anim_restart(&"parry")  # parry 애니메이션이 있으면 재생 (없으면 무시)
@@ -316,7 +415,9 @@ func _on_parry() -> void:
 
 
 # 피해를 받음 (보스 공격 등에서 호출). 체력이 바뀌면 health_changed 시그널로 체력바가 갱신됨
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, kind: StringName = &"normal") -> void:
+	if state == State.DEAD:
+		return
 	if state == State.GUARD:
 		if guard_time <= parry_window:
 			_on_parry()  # 패링 성공: 피해를 완전히 막음
@@ -324,7 +425,10 @@ func take_damage(amount: float) -> void:
 		amount *= (1.0 - guard_damage_reduction)  # 일반 방어: 피해 감소
 	health = clamp(health - amount, 0.0, max_health)
 	health_changed.emit(health, max_health)
+	if health <= 0.0:
+		_die.call_deferred()  # 체력 0: 이번 피격 연출(숫자, 효과음, 번쩍임)이 끝난 뒤 사망 처리
 	if amount > 0.0:
+		_show_damage_number(amount, &"player" if kind == &"normal" else kind)
 		_on_hurt()  # 실제로 피해를 받았을 때만 (패링으로 완전히 막은 경우는 제외)
 
 
@@ -342,6 +446,14 @@ func _physics_process(delta: float) -> void:
 		if stack_timer >= stack_gain_interval:
 			stack_timer = 0.0
 			add_stack(1)
+
+	# 쓰러진 뒤에는 입력을 받지 않고 제자리에서 중력만 받음
+	if state == State.DEAD:
+		velocity.x = 0.0
+		if not is_on_floor():
+			velocity.y += gravity * delta
+		move_and_slide()
+		return
 
 	match state:
 		State.NORMAL:
@@ -467,7 +579,9 @@ func _guard_state(delta: float) -> void:
 	guard_time += delta
 	if not is_on_floor():
 		velocity.y += gravity * delta
-	velocity.x = move_toward(velocity.x, 0, friction * delta)
+	# 방어 중에도 느리게 이동 가능. 패링으로 밀려난 속도는 서서히 줄어들며 이어짐
+	var guard_target: float = Input.get_axis("move_left", "move_right") * _current_speed() * guard_move_speed_ratio
+	velocity.x = move_toward(velocity.x, guard_target, friction * delta)
 	if not Input.is_action_pressed("guard"):
 		state = State.NORMAL
 
@@ -479,13 +593,15 @@ func _start_attack() -> void:
 	var anim_name: StringName = _play_anim_restart(&"attack")
 	state_time_left = _anim_length(anim_name, attack_fallback_duration)
 	_spawn_effect(attack_effect, _damage(attack_damage), -1.0)
+	attacked.emit()
 	_play_sound(attack_sound, attack_sound_volume_db)
 
 
 func _attack_state(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
-	velocity.x = 0.0
+	# 공격 중에도 느리게 이동 가능 (바라보는 방향은 바뀌지 않음)
+	velocity.x = Input.get_axis("move_left", "move_right") * _current_speed() * attack_move_speed_ratio
 	state_time_left -= delta
 	if state_time_left <= 0.0:
 		attack_cooldown_left = attack_cooldown
@@ -554,6 +670,7 @@ func _start_air_attack() -> void:
 		_play_sound(attack_sound, attack_sound_volume_db)
 	var scene: PackedScene = air_attack_effect if air_attack_effect != null else attack_effect
 	_active_effect = _spawn_effect(scene, _damage(air_attack_damage), -1.0)
+	attacked.emit()
 
 
 func _air_attack_state(delta: float) -> void:
@@ -658,6 +775,8 @@ func _fire_projectile(muzzle: Vector2, aim: Vector2) -> void:
 		proj.damage = _damage(ultimate_damage)
 	if "direction" in proj:
 		proj.direction = aim
+	if "on_hit_status" in proj:
+		proj.on_hit_status = attack_elements
 	get_parent().add_child(proj)
 	if proj is Node2D:
 		proj.global_position = muzzle
@@ -721,11 +840,11 @@ func _aim_direction(origin: Vector2) -> Vector2:
 
 
 func _current_speed() -> float:
-	return speed * (buff_speed_multiplier if buff_time_left > 0.0 else 1.0)
+	return speed * (buff_speed_multiplier if buff_time_left > 0.0 else 1.0) * item_speed_multiplier
 
 
 func _damage(base: float) -> float:
-	return base * (buff_damage_multiplier if buff_time_left > 0.0 else 1.0)
+	return base * (buff_damage_multiplier if buff_time_left > 0.0 else 1.0) * item_damage_multiplier
 
 
 # 애니메이션 길이(초). 애니메이션이 없으면 fallback 사용
@@ -750,6 +869,8 @@ func _spawn_effect(scene: PackedScene, damage: float, effect_lifetime: float) ->
 		effect.damage = damage
 	if effect_lifetime > 0.0 and "lifetime" in effect:
 		effect.lifetime = effect_lifetime
+	if damage > 0.0 and "on_hit_status" in effect:
+		effect.on_hit_status = attack_elements  # 아이템으로 부여된 속성(상태효과)을 맞은 적에게 검
 	add_child(effect)
 	if effect is Node2D:
 		effect.scale.x *= _facing()  # 씬에서 정해 둔 크기는 유지하고 방향만 뒤집음
