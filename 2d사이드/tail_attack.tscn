@@ -1,20 +1,20 @@
 [gd_scene format=3 uid="uid://t2beq06hx2d6"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_hlkx5"]
-[ext_resource type="Texture2D" uid="uid://dsgus3a7olrkl" path="res://asat/쥐king/꼬리치기6.png" id="6_lv47q"]
-[ext_resource type="Texture2D" uid="uid://chq3o67kqhs1i" path="res://asat/쥐king/꼬리치기7.png" id="7_qra0o"]
-[ext_resource type="Texture2D" uid="uid://g30vtktt6a8a" path="res://asat/쥐king/꼬리치기8.png" id="8_7jrkb"]
-[ext_resource type="Texture2D" uid="uid://wryd5mjul33b" path="res://asat/쥐king/꼬리치기9.png" id="9_kggj0"]
-[ext_resource type="Texture2D" uid="uid://c7nlropj8kh5s" path="res://asat/쥐king/꼬리치기10.png" id="10_0yv0d"]
-[ext_resource type="Texture2D" uid="uid://di46bwek262hn" path="res://asat/쥐king/꼬리치기11.png" id="11_k6nvb"]
+[ext_resource type="Texture2D" uid="uid://cepj74vcoq7sh" path="res://asat/쥐king/꼬리치기6.png" id="6_lv47q"]
+[ext_resource type="Texture2D" uid="uid://bfxv8f2u6rcid" path="res://asat/쥐king/꼬리치기7.png" id="7_qra0o"]
+[ext_resource type="Texture2D" uid="uid://bw7m0innmxyas" path="res://asat/쥐king/꼬리치기8.png" id="8_7jrkb"]
+[ext_resource type="Texture2D" uid="uid://cihdxgwwttqj" path="res://asat/쥐king/꼬리치기9.png" id="9_kggj0"]
+[ext_resource type="Texture2D" uid="uid://4ruiy5jpoeqs" path="res://asat/쥐king/꼬리치기10.png" id="10_0yv0d"]
+[ext_resource type="Texture2D" uid="uid://b4b56crrat1e6" path="res://asat/쥐king/꼬리치기11.png" id="11_k6nvb"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{
 "frames": [{
-"duration": 1.0,
+"duration": 1.4,
 "texture": ExtResource("6_lv47q")
 }, {
-"duration": 1.6,
+"duration": 2.3,
 "texture": ExtResource("7_qra0o")
 }, {
 "duration": 2.0,
@@ -35,14 +35,15 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hwxd7"]
-size = Vector2(996.652, 685.31586)
+size = Vector2(1396.9762, 951.17053)
 
 [node name="tail_slam" type="Node2D" unique_id=288029729]
 script = ExtResource("1_hlkx5")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1423295477]
-position = Vector2(568.00006, -420.99997)
-scale = Vector2(2.190918, 2.0830078)
+modulate = Color(1.353256, 1.353256, 1.353256, 1)
+position = Vector2(869, -311)
+scale = Vector2(2.7770996, 2.387207)
 sprite_frames = SubResource("SpriteFrames_jneew")
 frame = 1
 
@@ -51,7 +52,7 @@ rotation = -0.5235988
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=145718493]
-position = Vector2(823.2366, 479.73325)
-rotation = 0.4276057
-scale = Vector2(0.99999994, 0.99999994)
+position = Vector2(1172.955, 708.38275)
+rotation = 0.42760572
+scale = Vector2(0.9999999, 0.9999999)
 shape = SubResource("RectangleShape2D_hwxd7")

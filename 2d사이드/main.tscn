@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://kbfru2sgfh6r" path="res://asat/배경/R벽돌2.png" id="14_yaehf"]
 [ext_resource type="Script" uid="uid://tglmelvni7c8" path="res://Skill_cooldown_ui.gd" id="15_vivmo"]
 [ext_resource type="Script" uid="uid://dpf0bmelyhpyn" path="res://game_over_screen.gd" id="16_2cqfq"]
+[ext_resource type="Script" uid="uid://th4vqu5l610e" path="res://stage_dimmer.gd" id="17_yaehf"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1bvp3"]
 
@@ -64,10 +65,9 @@ scale = Vector2(0.44, 0.44)
 boss_name = "쥐의 왕 파르망티에"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1340474404]
-scale = Vector2(6.849, 1)
-offset = Vector2(0, -300)
-zoom = Vector2(0.63, 0.63)
+zoom = Vector2(0.605, 0.605)
 script = ExtResource("4_1bvp3")
+follow_offset = Vector2(0, -300)
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1847065957]
 position = Vector2(-1752, -14)
@@ -375,7 +375,7 @@ texture = ExtResource("8_5vw27")
 
 [node name="R빛" type="Sprite2D" parent="." unique_id=1931268326]
 modulate = Color(2.2512293, 2.303838, 1.5497814, 0.50980395)
-z_index = -1
+z_index = -2
 position = Vector2(3974, -355.00003)
 scale = Vector2(3.855, 3.855)
 texture = ExtResource("9_kek77")
@@ -439,3 +439,7 @@ script = ExtResource("15_vivmo")
 
 [node name="Game over screen" type="CanvasLayer" parent="." unique_id=1920695339]
 script = ExtResource("16_2cqfq")
+
+[node name="stage_dimmer" type="Node2D" parent="." unique_id=452568818]
+script = ExtResource("17_yaehf")
+dim_color = Color(0, 0, 0, 0.9490196)

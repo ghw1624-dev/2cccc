@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://cfk6kreiepwtr"]
 
-[ext_resource type="Texture2D" uid="uid://bs48gp7jjufjj" path="res://asat/쥐king/꼬리치기1.png" id="1_mmqnx"]
+[ext_resource type="Texture2D" uid="uid://6ubhodjgp7kn" path="res://asat/쥐king/꼬리치기1.png" id="1_mmqnx"]
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_phcx7"]
-[ext_resource type="Texture2D" uid="uid://irlge63xq1mm" path="res://asat/쥐king/꼬리치기2.png" id="2_phcx7"]
-[ext_resource type="Texture2D" uid="uid://c1jaiag0pa11b" path="res://asat/쥐king/꼬리치기3.png" id="3_i1jwe"]
-[ext_resource type="Texture2D" uid="uid://bmoakkwq3t7t5" path="res://asat/쥐king/꼬리치기4.png" id="4_qc2ax"]
-[ext_resource type="Texture2D" uid="uid://cnjtbj5h65m8m" path="res://asat/쥐king/꼬리치기5.png" id="5_hcdln"]
+[ext_resource type="Texture2D" uid="uid://f5pmr1y0mnho" path="res://asat/쥐king/꼬리치기2.png" id="2_phcx7"]
+[ext_resource type="Texture2D" uid="uid://dbuyi8eb8fw65" path="res://asat/쥐king/꼬리치기3.png" id="3_i1jwe"]
+[ext_resource type="Texture2D" uid="uid://bdhtc80oates2" path="res://asat/쥐king/꼬리치기4.png" id="4_qc2ax"]
+[ext_resource type="Texture2D" uid="uid://ps1f4acu7bmb" path="res://asat/쥐king/꼬리치기5.png" id="5_hcdln"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_4kxuq"]
 animations = [{
@@ -31,19 +31,21 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4kxuq"]
-size = Vector2(2050, 364.25)
+size = Vector2(2692.5, 438.125)
 
 [node name="tail_sweep" type="Node2D" unique_id=1668799167]
 script = ExtResource("1_phcx7")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1268402290]
-position = Vector2(829.00006, 39.999985)
-scale = Vector2(2.4228518, 1.1435547)
+modulate = Color(1.353256, 1.353256, 1.353256, 1)
+position = Vector2(1119.7498, 72.24998)
+scale = Vector2(2.9907224, 1.0805664)
 sprite_frames = SubResource("SpriteFrames_4kxuq")
 frame = 1
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1404564484]
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=662147815]
-position = Vector2(861, 139)
+position = Vector2(1241.75, 130)
 shape = SubResource("RectangleShape2D_4kxuq")

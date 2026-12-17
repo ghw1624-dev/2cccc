@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://c5b4ptcong63l"]
+
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_fs0ph"]
+[ext_resource type="Texture2D" uid="uid://x7qswwt12tm7" path="res://asat/쥐king/쥐왕-에너지장7.png" id="2_dyrlm"]
+[ext_resource type="Texture2D" uid="uid://d1yscxliu1wph" path="res://asat/쥐king/쥐왕-에너지장8.png" id="3_im2ph"]
+[ext_resource type="Texture2D" uid="uid://coyo4v8m2ke0e" path="res://asat/쥐king/쥐왕-에너지장9.png" id="4_cwv2u"]
+[ext_resource type="Texture2D" uid="uid://c5pbdg8udhyou" path="res://asat/쥐king/쥐왕-에너지장10.png" id="5_cmxgv"]
+[ext_resource type="Texture2D" uid="uid://cgm6ieydjayh4" path="res://asat/쥐king/쥐왕-에너지장11.png" id="6_gcrcn"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.2,
+"texture": ExtResource("2_dyrlm")
+}, {
+"duration": 3.0,
+"texture": ExtResource("3_im2ph")
+}, {
+"duration": 2.0,
+"texture": ExtResource("4_cwv2u")
+}, {
+"duration": 3.0,
+"texture": ExtResource("5_cmxgv")
+}, {
+"duration": 4.0,
+"texture": ExtResource("6_gcrcn")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 18.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
+size = Vector2(2716, 1291)
+
+[node name="Field Big Effect" type="Node2D" unique_id=1949243617]
+script = ExtResource("1_fs0ph")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=378862661]
+modulate = Color(1.353256, 1.2695014, 1.0915228, 1)
+self_modulate = Color(1.353256, 1.353256, 1.353256, 1)
+position = Vector2(116, -695)
+scale = Vector2(3.1228027, 2.25)
+sprite_frames = SubResource("SpriteFrames_jneew")
+frame = 1
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1445817096]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1593213824]
+position = Vector2(38, -419)
+shape = SubResource("RectangleShape2D_jneew")

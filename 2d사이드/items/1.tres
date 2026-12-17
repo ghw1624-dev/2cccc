@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_rb5ys")
 id = &"목장갑"
+display_name = "목장갑"
 description = "다이소산 목장갑이다. 공격력을 50% 높인다."
 icon = ExtResource("1_2ibm0")
 damage_bonus_percent = 50.0

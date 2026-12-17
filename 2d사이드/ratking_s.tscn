@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://dte4a47rgf402"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_7thto"]
-[ext_resource type="Texture2D" uid="uid://bo8fwc51ir5pp" path="res://asat/쥐king/쥐왕9.png" id="2_pvp8q"]
-[ext_resource type="Texture2D" uid="uid://cwsnxpvrkmrmp" path="res://asat/쥐king/쥐왕10.png" id="3_2mi61"]
-[ext_resource type="Texture2D" uid="uid://cod4308ugokv" path="res://asat/쥐king/쥐왕11.png" id="4_2fqt1"]
-[ext_resource type="Texture2D" uid="uid://bh1ffdfuny1to" path="res://asat/쥐king/쥐왕12.png" id="5_vqjn1"]
+[ext_resource type="Texture2D" uid="uid://blmsdmd1qbibw" path="res://asat/쥐king/쥐왕9.png" id="2_pvp8q"]
+[ext_resource type="Texture2D" uid="uid://wmjjnqa2hhwr" path="res://asat/쥐king/쥐왕10.png" id="3_2mi61"]
+[ext_resource type="Texture2D" uid="uid://mkb4qm46poeq" path="res://asat/쥐king/쥐왕11.png" id="4_2fqt1"]
+[ext_resource type="Texture2D" uid="uid://q3xbb8vdggw5" path="res://asat/쥐king/쥐왕12.png" id="5_vqjn1"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{

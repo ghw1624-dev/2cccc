@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://dkxwiqvvjia5d"]
+
+[ext_resource type="Texture2D" uid="uid://cq6ikv7t5me5h" path="res://asat/쥐king/jump_slam1.png" id="1_8eh57"]
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_fp24j"]
+[ext_resource type="Texture2D" uid="uid://d3sfx41oi7fwj" path="res://asat/쥐king/jump_slam2.png" id="2_fp24j"]
+[ext_resource type="Texture2D" uid="uid://cqt1fl4pti1u5" path="res://asat/쥐king/jump_slam3.png" id="3_lq4ml"]
+[ext_resource type="Texture2D" uid="uid://b5wj1esbvb2ap" path="res://asat/쥐king/jump_slam4.png" id="4_t46bt"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.8,
+"texture": ExtResource("1_8eh57")
+}, {
+"duration": 2.1,
+"texture": ExtResource("2_fp24j")
+}, {
+"duration": 2.5,
+"texture": ExtResource("3_lq4ml")
+}, {
+"duration": 3.0,
+"texture": ExtResource("4_t46bt")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 13.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
+size = Vector2(2202, 369)
+
+[node name="RAT_SLAM" type="Node2D" unique_id=708994073]
+script = ExtResource("1_fp24j")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1818474460]
+modulate = Color(1.3566377, 1.3566377, 1.3566377, 1)
+position = Vector2(47, -379)
+scale = Vector2(2.8085935, 3.2094727)
+sprite_frames = SubResource("SpriteFrames_jneew")
+frame = 3
+frame_progress = 1.0
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=410031776]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=668646662]
+position = Vector2(1, 539.5)
+shape = SubResource("RectangleShape2D_jneew")

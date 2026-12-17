@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cxqutx5uafo7h"
+path="res://.godot/imported/내리쳐서부숴뜨리는 즉발.mp3-939802fc053eb240fd1838cf8ad3e6bb.mp3str"
+
+[deps]
+
+source_file="res://asat/효과음/내리쳐서부숴뜨리는 즉발.mp3"
+dest_files=["res://.godot/imported/내리쳐서부숴뜨리는 즉발.mp3-939802fc053eb240fd1838cf8ad3e6bb.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

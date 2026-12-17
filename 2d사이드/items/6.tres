@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://biktcbgfcwlql"]
+
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_ip4xn"]
+
+[resource]
+script = ExtResource("1_ip4xn")
+id = &"번갯\'불\'에 콩 볶아먹기"
+description = "고소하네요. 이동속도가 30%상승하고, 전기속성이 붙습니다
+"
+element_status = &"shock"
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

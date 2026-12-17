@@ -80,6 +80,15 @@ signal health_changed(current: float, maximum: float)
 @export var ult_fire_fallback_duration: float = 0.6
 @export var recoil_backward: bool = true          # true: 조준 방향의 반대쪽으로 반동 / false: 조준 방향으로
 @export var projectile_offset: Vector2 = Vector2(50, -30)  # 오른쪽을 볼 때 투사체가 나오는 위치
+@export var ult_dim_enabled: bool = true          # 궁극기 연출: 뒤로 물러날 때 배경이 어두워지고, 투사체를 쏠 때 밝아짐
+@export var ult_dim_time: float = 0.5             # 어두워지는 데 걸리는 시간(초). 준비 시간(ult_ready_time)과 같게 하면 발사 순간에 딱 어두워짐
+@export var ult_restore_time: float = 0.3         # 발사할 때 원래대로 밝아지는 시간(초)
+@export var ult_zoom_enabled: bool = true         # 궁극기 연출: 뒤로 물러날 때 카메라가 줌인, 발사할 때 줌아웃 후 서서히 원래 줌으로 복귀
+@export var ult_zoom_in_ratio: float = 1.20       # 줌인 배율 (평소 줌의 몇 배로 확대할지)
+@export var ult_zoom_in_time: float = 0.5         # 줌인에 걸리는 시간(초)
+@export var ult_zoom_out_ratio: float = 0.8      # 발사 순간 줌아웃 배율 (1보다 작으면 평소보다 넓게 비춤. 1이면 평소 줌까지만)
+@export var ult_zoom_out_time: float = 0.12       # 줌아웃에 걸리는 시간(초). 짧을수록 확 빠져나가는 느낌
+@export var ult_zoom_return_time: float = 1.0     # 줌아웃 뒤 서서히 원래 줌으로 돌아오는 시간(초)
 
 # ---------- 효과음 (비워두면 소리 없음). 소리마다 크기(dB)를 따로 조절할 수 있어요 ----------
 @export var sfx_master_volume_db: float = 0.0     # 모든 효과음에 더해지는 전체 크기 (줄이려면 음수)
@@ -132,6 +141,8 @@ signal health_changed(current: float, maximum: float)
 signal parried
 signal died  # 체력이 0이 되어 쓰러졌을 때 발생 (게임오버 화면 등을 연결할 자리)
 signal attacked  # 기본 공격을 할 때마다 발생 (아이템의 "N번 공격마다" 조건용)
+signal dim_background(duration: float)     # 배경을 서서히 어둡게 해 달라는 신호 (stage_dimmer.gd 가 받음). duration = 어두워지는 데 걸리는 시간(초)
+signal restore_background(duration: float) # 배경을 원래대로 돌려 달라는 신호. duration = 밝아지는 데 걸리는 시간(초)
 
 # ---------- 스택 : 스킬2 사용 / 패링 성공 / 일정 시간마다 쌓임 (최대 3) ----------
 @export var max_stacks: int = 3
@@ -173,6 +184,8 @@ var item_speed_multiplier: float = 1.0   # 아이템으로 늘어난 이동속�
 var guard_time: float = 0.0  # 방어를 시작한 뒤 지난 시간 (패링 판정용)
 var _skill1_free_cast: bool = false  # 스택으로 쿨타임 없이 쓴 스킬1인지
 var _ult_free_cast: bool = false     # 스택으로 쿨타임 없이 쓴 궁극기인지
+var _bg_dimmed: bool = false         # 궁극기 연출로 배경을 어둡게 한 상태인지
+var _zoomed_in: bool = false         # 궁극기 연출로 카메라를 줌인한 상태인지
 
 
 func _ready() -> void:
@@ -289,6 +302,39 @@ func _begin_ultimate_cast() -> void:
 		_spend_stacks(ultimate_recast_cost)
 
 
+# 배경이 어두워진 상태면 ult_restore_time 안에 원래대로 돌리라는 신호를 보냄 (궁극기가 끊기거나 쓰러졌을 때도 호출)
+func _restore_bg() -> void:
+	if _bg_dimmed:
+		_bg_dimmed = false
+		restore_background.emit(ult_restore_time)
+
+
+# 궁극기 연출 카메라: 줌인 / 발사 순간 줌아웃 후 복귀 / 끊겼을 때 원래 줌으로 복귀
+func _ult_zoom_in() -> void:
+	var cam := get_viewport().get_camera_2d()
+	if ult_zoom_enabled and cam != null and cam.has_method("zoom_to"):
+		_zoomed_in = true
+		cam.zoom_to(ult_zoom_in_ratio, ult_zoom_in_time)
+
+
+func _ult_zoom_fire() -> void:
+	if not _zoomed_in:
+		return
+	_zoomed_in = false
+	var cam := get_viewport().get_camera_2d()
+	if cam != null and cam.has_method("zoom_out_and_return"):
+		cam.zoom_out_and_return(ult_zoom_out_ratio, ult_zoom_out_time, ult_zoom_return_time)
+
+
+func _ult_zoom_cancel() -> void:
+	if not _zoomed_in:
+		return
+	_zoomed_in = false
+	var cam := get_viewport().get_camera_2d()
+	if cam != null and cam.has_method("zoom_reset"):
+		cam.zoom_reset(ult_zoom_return_time)
+
+
 # 피해를 받았을 때: 효과음 + 화면 흔들림 + 게임패드 진동
 func _on_hurt() -> void:
 	if _hit_flash != null:
@@ -362,6 +408,8 @@ func _die() -> void:
 	state = State.DEAD
 	velocity.x = 0.0
 	_clear_effect()
+	_restore_bg()
+	_ult_zoom_cancel()
 	remove_from_group("player")  # 보스, 체력바 등이 더 이상 이 캐릭터를 대상으로 삼지 않음
 	set_deferred("collision_layer", 0)  # 쓰러진 뒤에는 공격에 맞지 않음 (보스의 감지에서도 빠짐)
 	_play_sound_detached(death_sound, death_sound_volume_db)
@@ -404,6 +452,8 @@ func apply_hit_reaction(reaction: Dictionary) -> void:
 		stun_time_left = maxf(stun_time_left, stun)
 		state = State.NORMAL  # 하던 동작(공격, 스킬 등)이 끊김
 		_clear_effect()
+		_restore_bg()  # 궁극기 준비 중에 끊겼으면 배경도 복구
+		_ult_zoom_cancel()  # 카메라 줌도 복구
 
 
 # 체력 회복 (아이템 등에서 호출). 체력바가 같이 갱신되고 초록색 +숫자가 뜸
@@ -751,6 +801,10 @@ func _start_ultimate() -> void:
 	_play_anim_restart(&"ultimate_ready")
 	_spawn_ult_ready_effect()
 	_play_sound(ultimate_ready_sound, ultimate_ready_sound_volume_db)
+	if ult_dim_enabled:
+		_bg_dimmed = true
+		dim_background.emit(ult_dim_time)
+	_ult_zoom_in()
 
 
 func _ult_ready_state(delta: float) -> void:
@@ -765,6 +819,8 @@ func _ult_ready_state(delta: float) -> void:
 
 func _start_ult_fire() -> void:
 	state = State.ULT_FIRE
+	_restore_bg()  # 발사하는 순간 밝아짐
+	_ult_zoom_fire()  # 발사하는 순간 줌아웃 → 서서히 원래 줌으로
 	_face_mouse()
 	var anim_name: StringName = _play_anim_restart(&"ultimate_fire")
 	state_time_left = _anim_length(anim_name, ult_fire_fallback_duration)

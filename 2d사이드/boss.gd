@@ -2,14 +2,22 @@ extends CharacterBody2D
 # 보스 몬스터 (Godot 4.x, AnimatedSprite2D 기준)
 # "player" 그룹을 감지하면 플레이어 쪽을 보고 run 애니메이션으로 다가가다가, 공격 범위 안에 들어오면 공격 패턴을 시작합니다.
 #
-# 공격 패턴:
-#   [근접] 기본 공격 : 0.5초 대기모션 → 플레이어 쪽으로 빠르게 대쉬하며 베기      (2번 반복)
-#   [근접] 콤보 공격 : 2초 대기모션 → 플레이어 쪽으로 대쉬하며 3번 베기(0.5초 간격)
-#   [원거리] S!      : 콤보 공격 직후 1번 사용. 무기를 휘두르면 크고 빠른 땅 솟아오름 투사체가 플레이어 쪽으로 달려감
-#   [원거리] 일반    : 플레이어가 ranged_min_distance 이상 멀리 있으면 다가가지 않고 사용 (S!보다 작고 느린 투사체)
-#   [근접] 꼬리 회전 : 원거리 공격(일반/S!)을 2번 한 뒤 사용. 회전 → 꼬리로 횡 휩쓸기(피해 10) → 0.5초 뒤 내려찍기(피해 30)
-#                      내려찍기는 화면을 강하게 흔들고, 맞은 플레이어는 약하게 뜨며 1초간 못 움직임
-#   S!가 끝나면 카운터가 초기화되어 다시 기본 공격부터
+# 공격 패턴: 아래 패턴 중 하나가 랜덤으로 뽑혀 순서대로 진행됨 (플레이어가 가까우면 패턴 사이에 평타 한 번)
+#   [1페이즈]
+#   1) 꼬리 회전(휩쓸기 → 내려찍기) → 솟아오름 → 솟아오름
+#   2) 점프 내려찍기 → 3연속 베기 → 큰 솟아오름(S!)
+#   3) 평타 → 꼬리 회전 → 큰 솟아오름(S!) → 점프 내려찍기
+#   [2페이즈]
+#   1) 점프 내려찍기 → 점프 내려찍기 → 솟아오름
+#   2) 평타(1연 베기) → 3연속 베기 → 3연속 베기 → (새 공격 추가 예정)
+#   3) 꼬리 회전 → 큰 솟아오름(S!) → 큰 솟아오름(S!)
+#   행동 설명:
+#   평타 : 0.5초 대기모션 → 플레이어 쪽으로 대쉬하며 베기
+#   3연속 베기 : 2초 대기모션 → 대쉬하며 3번 베기(0.5초 간격)
+#   솟아오름 : 무기를 휘두르면 땅 솟아오름 투사체가 플레이어 쪽으로 달려감 (S!는 크고 빠름)
+#   꼬리 회전 : 회전 → 꼬리로 횡 휩쓸기(피해 10) → 0.5초 뒤 내려찍기(피해 30, 화면 흔들림, 플레이어 약하게 뜸 + 1초 못 움직임)
+#   충격파장 (2페이즈 전용) : 한 사이클(위 패턴 하나)이 2번 끝날 때마다 사용. 손에 에너지를 쥐고 → 플레이어 위치에서 솟아나는 공격 2번(1초 간격) → 2초 충전 후 큰 범위 내려치기
+#   점프 내려찍기 : 웅크렸다가 뛰어올라 곡선으로 플레이어 위로 이동 → 잠깐 멈췄다가 내려찍으며 충격파
 # 참격과 투사체는 플레이어의 take_damage()로 피해를 줍니다.
 #
 # 상태효과(독, 화상, 감전, 빙결 등)는 StatusEffects 노드(status_effect_manager.gd)가 관리합니다.
@@ -20,14 +28,14 @@ extends CharacterBody2D
 # ├─ AnimatedSprite2D     <- idle / run / attack_ready / attack / ranged_attack / s_attack 애니메이션이 있는 노드
 # ├─ StatusEffects (Node) <- status_effect_manager.gd (상태효과를 받으려면 필요)
 # └─ DetectionArea (Area2D)
-#    └─ CollisionShape2D  <- 감지 범위(원형 추천). 원거리 공격을 쓰려면 ranged_min_distance보다 넓어야 함
+#    └─ CollisionShape2D  <- 감지 범위(원형 추천). 원거리/점프 공격을 쓰려면 넉넉하게
 #
 # 주의: DetectionArea의 body_entered / body_exited 시그널은 에디터(노드 탭)에서 연결한 상태입니다.
 #       그래서 _ready()에서 다시 connect 하지 않습니다.
 
-enum State { IDLE, ATTACK, DEAD }
-enum AttackKind { BASIC, COMBO, RANGED, S_RANGED, TAIL }
-enum AttackPhase { WINDUP, DASH, GAP, CAST, TAIL_SWEEP, TAIL_SLAM, RECOVER }
+enum State { IDLE, ATTACK, DEAD, TRANSITION }
+enum AttackKind { BASIC, COMBO, RANGED, S_RANGED, TAIL, JUMP_SLAM, FIELD }
+enum AttackPhase { WINDUP, DASH, GAP, CAST, TAIL_SWEEP, TAIL_SLAM, JUMP_RISE, JUMP_HOVER, JUMP_FALL, FIELD_CAST, FIELD_CHARGE, FIELD_SLAM, RECOVER }
 
 @export var idle_animation: StringName = &"idle"
 @export var run_animation: StringName = &"run"                  # 이동할 때 재생
@@ -66,15 +74,12 @@ signal engaged  # 플레이어를 처음 감지했을 때 한 번 발생 (보스
 # ---------- 기본 공격 / 콤보 공격 ----------
 @export var attack_damage: float = 10.0         # 기본 공격 피해
 @export var basic_windup_time: float = 0.5      # 기본 공격 대기모션 시간(초)
-@export var basics_before_combo: int = 2        # 기본 공격을 이만큼 반복하면 다음은 콤보 공격
 @export var combo_damage: float = 10.0          # 콤보 공격 베기 1회당 피해
 @export var combo_windup_time: float = 2.0      # 콤보 공격 대기모션 시간(초)
 @export var combo_slash_count: int = 3          # 콤보 공격에서 베는 횟수
 @export var combo_gap: float = 0.5              # 콤보에서 베기와 베기 사이 간격(초)
 
 # ---------- 꼬리 회전 공격 (원거리 공격을 ranged_before_tail번 한 뒤 사용) ----------
-@export var tail_enabled: bool = true
-@export var ranged_before_tail: int = 2          # 원거리 공격(일반/S!)을 이만큼 하면 다음 공격은 꼬리 공격
 @export var tail_range: float = 250.0            # 꼬리 공격은 이 거리 안까지 다가간 뒤 시작
 @export var tail_spin_animation: StringName = &"tail_spin"      # 회전하는 준비 모션 (없으면 attack_ready)
 @export var tail_sweep_animation: StringName = &"tail_sweep"    # 꼬리로 횡으로 휩쓸기 (없으면 attack)
@@ -93,13 +98,100 @@ signal engaged  # 플레이어를 처음 감지했을 때 한 번 발생 (보스
 @export var tail_slam_launch: float = 250.0      # 맞은 플레이어가 위로 뜨는 속도 (약하게)
 @export var tail_slam_stun: float = 1.0          # 맞은 플레이어가 못 움직이는 시간(초)
 
+# ---------- 2페이즈 (체력이 일정 비율 이하가 되면 진입) ----------
+@export var phase2_enabled: bool = true
+@export_range(0.0, 1.0) var phase2_threshold: float = 0.5    # 체력이 이 비율 이하가 되면 2페이즈 (0.5 = 50%)
+@export var phase2_animation: StringName = &"phase2"         # 변신 애니메이션 (없으면 phase2_fallback_time 동안 대기). 한 번만 재생됨
+@export var phase2_fallback_time: float = 1.5                # 변신 애니메이션이 없을 때 연출 시간(초)
+@export var phase2_tint: Color = Color(0.6, 0.2, 0.2)        # 2페이즈 외형 색 (어둡고 붉게)
+@export var phase2_shake_strength: float = 12.0              # 변신할 때 화면 흔들림 세기(px)
+@export var phase2_damage_multiplier: float = 1.5            # 2페이즈 피해 배율
+@export var phase2_speed_multiplier: float = 1.5             # 2페이즈 이동/대쉬/점프 속도 배율
+@export var phase2_combo_windup_time: float = 1.0            # 2페이즈 3연속 베기 시작 딜레이(초). 1페이즈는 combo_windup_time
+@export var phase2_sound: AudioStream                        # 변신할 때 효과음
+signal dim_background(duration: float)     # 배경을 서서히 어둡게 해 달라는 신호 (stage_dimmer.gd 가 받음)
+signal restore_background(duration: float) # 배경을 원래대로 돌려 달라는 신호
+signal phase_changed(new_phase: int)                         # 2페이즈에 진입했을 때 발생 (음악 변경 등에 연결)
+
+# ---------- 충격파장 (2페이즈 전용, 패턴 사이클이 field_after_cycles번 끝난 뒤 사용) ----------
+@export var field_enabled: bool = true
+@export var field_after_cycles: int = 2          # 2페이즈에서 패턴 사이클을 이만큼 끝내면 다음은 충격파장
+@export var field_ready_animation: StringName = &"field_ready"     # 한 손을 들고 에너지를 쥐는 모션 (없으면 attack_ready)
+@export var field_cast_animation: StringName = &"field_cast"       # 솟아나는 공격을 내는 모션 (없으면 ranged_attack)
+@export var field_charge_animation: StringName = &"field_charge"   # 마지막 공격 전 에너지를 모으는 모션 (없으면 attack_ready)
+@export var field_slam_animation: StringName = &"field_slam"       # 에너지를 내려치는 모션 (없으면 attack)
+@export var field_effect: PackedScene            # 플레이어 위치에서 솟아나는 이펙트 씬 (skill_effect.gd + 애니메이션 + Hitbox). 1, 2번째 공격
+@export var field_big_effect: PackedScene        # 큰 범위 이펙트 씬 (skill_effect.gd + 애니메이션 + 큰 Hitbox). 3번째 공격
+@export var field_effect_offset: Vector2 = Vector2.ZERO      # 솟아나는 이펙트 위치 보정 (x = 플레이어 x, y = 보스 y 기준) - 바닥에 맞추세요
+@export var field_big_offset: Vector2 = Vector2.ZERO         # 큰 이펙트 위치 보정 (보스 위치 기준)
+@export var field_windup_time: float = 0.6       # 손을 들고 에너지를 쥐는 시간(초)
+@export var field_interval: float = 1.0          # 1번째와 2번째 공격 사이 간격(초)
+@export var field_spawn_delay: float = 0.5       # 각 공격 모션이 시작되고 이펙트가 생기기까지(초)
+@export var field_damage: float = 12.0           # 1, 2번째 공격 피해
+@export var field_charge_time: float = 2.0       # 3번째 공격 준비 시간(초)
+@export var field_slam_hit_delay: float = 0.3    # 내려치는 모션이 시작되고 실제로 타격하는 순간까지(초)
+@export var field_slam_duration: float = 0.7     # 내려치는 모션 전체 시간(초)
+@export var field_big_damage: float = 30.0       # 3번째(큰 범위) 공격 피해
+@export var field_big_launch: float = 250.0      # 큰 공격에 맞은 플레이어가 뜨는 속도
+@export var field_big_stun: float = 0.8          # 큰 공격에 맞은 플레이어가 못 움직이는 시간(초)
+@export var field_big_shake_strength: float = 18.0
+@export var field_big_shake_duration: float = 0.5
+@export var field_dim_enabled: bool = true      # 에너지를 모을 때 배경을 어둡게 하는 연출
+@export var field_restore_time: float = 0.3     # 큰 공격이 터질 때 배경이 원래대로 돌아오는 시간(초)
+@export var field_recover_time: float = 0.8      # 마지막 공격 뒤 굳어 있는 시간(초)
+@export var field_cast_sound: AudioStream        # 솟아나는 공격을 낼 때
+@export var field_charge_sound: AudioStream      # 에너지를 모으기 시작할 때
+@export var field_slam_sound: AudioStream        # 큰 공격이 터질 때
+
+# ---------- 행동 패턴 (아래 패턴 중 하나가 랜덤으로 선택되어 순서대로 진행) ----------
+@export var basic_when_close: bool = true        # true면 플레이어가 attack_range 안에 있을 때 새 패턴 전에 평타를 한 번 사용
+@export var avoid_repeat_pattern: bool = true    # true면 같은 패턴이 연속으로 나오지 않음
+
+# ---------- 공격 예고 (하얀 외곽선) ----------
+# 색(modulate)은 건드리지 않아서 독/화상 등 상태효과 색과 겹치지 않음
+@export var telegraph_enabled: bool = true
+@export var telegraph_time: float = 0.4          # 공격이 나가기 이 시간(초) 전부터 하얀 외곽선이 나타남. 공격이 시작되면 사라짐
+@export var telegraph_color: Color = Color(1.0, 1.0, 1.0)    # 외곽선 색
+@export var telegraph_thickness: float = 3.0     # 외곽선 두께(픽셀). 스프라이트 둘레에 투명한 여백이 있어야 잘리지 않음
+
+# ---------- 효과음 (비워 두면 소리 없음) ----------
+@export var sfx_master_volume_db: float = 0.0    # 모든 효과음에 더해지는 전체 크기 (줄이려면 음수)
+@export var sfx_bus: StringName = &"Master"      # 효과음이 나가는 오디오 버스
+@export var telegraph_sound: AudioStream         # 외곽선이 나타날 때 (공격 예고음)
+@export var slash_sound: AudioStream             # 대쉬하며 벨 때 (평타/콤보 베기마다)
+@export var ranged_sound: AudioStream            # 일반 솟아오름을 휘두를 때
+@export var s_sound: AudioStream                 # S! 를 휘두를 때
+@export var tail_sweep_sound: AudioStream        # 꼬리 횡 휩쓸기
+@export var tail_slam_sound: AudioStream         # 꼬리 내려찍기가 땅에 닿을 때
+@export var jump_sound: AudioStream              # 점프로 뛰어오를 때
+@export var jump_impact_sound: AudioStream       # 점프 내려찍기 착지(충격파)
+
+# ---------- 점프 내려찍기 (중간 거리에서 쿨타임마다 사용) ----------
+@export var jump_ready_animation: StringName = &"jump_ready"   # 웅크리는 준비 모션 (없으면 attack_ready)
+@export var jump_up_animation: StringName = &"jump_up"         # 뛰어올라 공중에 떠 있는 모션 (없으면 attack_ready)
+@export var jump_slam_animation: StringName = &"jump_slam"     # 내려찍는 모션 (없으면 attack)
+@export var jump_shockwave_effect: PackedScene   # 착지할 때 주변에 퍼지는 충격파 이펙트 씬 (skill_effect.gd + 애니메이션 + Hitbox)
+@export var jump_windup_time: float = 0.6        # 웅크리는 준비 시간(초)
+@export var jump_height: float = 450.0           # 뛰어오르는 높이(px)
+@export var jump_rise_time: float = 0.5          # 뛰어오르는 데 걸리는 시간(초). 올라가는 동안 플레이어 쪽으로도 같이 이동해서 곡선을 그림
+@export var jump_hang_time: float = 0.5          # 정점 부근에서 플레이어 위치를 계속 따라가는 시간(초)
+@export var jump_track_speed: float = 1100.0     # 공중에서 플레이어 쪽으로 이동하는 최고 속도(px/s)
+@export var jump_lock_time: float = 0.25         # 내려찍기 직전 이 시간 동안은 위치를 고정함 (플레이어가 피할 틈)
+@export var jump_slam_speed: float = 1800.0      # 내려찍는 속도(px/s)
+@export var jump_slam_damage: float = 25.0       # 충격파 피해
+@export var jump_slam_launch: float = 200.0      # 충격파에 맞은 플레이어가 뜨는 속도 (0이면 안 뜸)
+@export var jump_slam_stun: float = 0.5          # 충격파에 맞은 플레이어가 못 움직이는 시간(초)
+@export var jump_slam_shake_strength: float = 14.0   # 착지할 때 화면 흔들림 세기(px)
+@export var jump_slam_shake_duration: float = 0.35
+@export var jump_recover_time: float = 0.9       # 착지 후 굳어 있는 시간(초). 플레이어가 반격할 틈
+
 # ---------- 원거리 공격 / S! ----------
 @export var ranged_projectile: PackedScene      # 일반 원거리 투사체 씬 (ground_wave.gd 를 붙인 씬)
 @export var s_projectile: PackedScene           # S! 투사체 씬 (ground_wave.gd, 일반보다 크고 빠르게 설정한 별도 씬)
 @export var ranged_animation: StringName = &"ranged_attack"  # 무기를 휘두르는 모션 (없으면 attack)
 @export var s_animation: StringName = &"s_attack"            # S! 때 무기를 휘두르는 모션 (없으면 ranged_attack)
-@export var ranged_min_distance: float = 600.0  # 플레이어가 이 거리 이상 멀면 다가가지 않고 일반 원거리 공격
-@export var s_attack_enabled: bool = true       # true면 콤보 공격 직후에 S! 사용
+@export var ranged_ready_animation: StringName = &"ranged_ready"  # 솟아오름 공격 전 준비 자세 (없으면 attack_ready)
+@export var s_ready_animation: StringName = &"s_ready"             # S! 공격 전 준비 자세 (없으면 ranged_ready, 그것도 없으면 attack_ready)
 @export var projectile_spawn_offset: Vector2 = Vector2(60, 0)  # 보스 위치 기준 투사체 시작 위치 (오른쪽을 볼 때 기준)
 @export var ranged_damage: float = 8.0          # 일반 원거리 피해 (솟아오름 1번당)
 @export var ranged_windup_time: float = 0.5     # 일반 원거리 대기모션 시간(초)
@@ -125,10 +217,30 @@ var dash_dir: float = 1.0
 var dash_total: float = 0.1       # 이번 대쉬가 지속되는 전체 시간(초)
 var cast_elapsed: float = 0.0     # 원거리 공격에서 휘두르기를 시작한 뒤 지난 시간
 var cast_spawned: bool = false    # 이번 원거리 공격에서 투사체를 이미 만들었는지
-var basic_count: int = 0          # 지금까지 연속으로 한 기본 공격 횟수 (콤보 후 0으로 초기화)
-var ranged_count: int = 0         # 지금까지 한 원거리 공격 횟수 (꼬리 공격 후 0으로 초기화)
-var tail_pending: bool = false    # 다음 공격이 꼬리 공격인지
-var s_attack_pending: bool = false  # 다음 공격이 S!인지
+# 패턴 목록: RANGED = 작은 솟아오름, S_RANGED = 큰 솟아오름, TAIL = 꼬리 회전(내려찍기까지), JUMP_SLAM = 점프 내려찍기, COMBO = 3연속 베기
+var _patterns: Array = [
+	[AttackKind.TAIL, AttackKind.RANGED, AttackKind.RANGED],                                  # 1) 꼬리 → 솟아오름 → 솟아오름
+	[AttackKind.JUMP_SLAM, AttackKind.COMBO, AttackKind.S_RANGED],                            # 2) 점프 → 3연속 베기 → 큰 솟아오름
+	[AttackKind.BASIC, AttackKind.TAIL, AttackKind.S_RANGED, AttackKind.JUMP_SLAM],           # 3) 평타 → 꼬리 → 큰 솟아오름 → 점프
+]
+# 2페이즈 패턴 목록
+var _patterns_phase2: Array = [
+	[AttackKind.JUMP_SLAM, AttackKind.JUMP_SLAM, AttackKind.RANGED],                          # 1) 점프 → 점프 → 솟아오름
+	[AttackKind.BASIC, AttackKind.COMBO, AttackKind.COMBO],                                   # 2) 1연 베기 → 3연 베기 → 3연 베기 (새 공격은 나중에 끝에 추가)
+	[AttackKind.TAIL, AttackKind.S_RANGED, AttackKind.S_RANGED],                              # 3) 꼬리 → 큰 솟아오름 → 큰 솟아오름
+]
+var pattern_queue: Array[AttackKind] = []  # 지금 진행 중인 패턴에서 남은 행동들
+var _last_pattern: int = -1
+var _filler_done: bool = false   # 패턴 사이의 평타를 이미 했는지
+var _bg_dimmed: bool = false      # 지금 배경을 어둡게 한 상태인지
+var field_step: int = 1           # 충격파장에서 지금 몇 번째 솟아나는 공격인지 (1, 2)
+var _cycles: int = 0              # 2페이즈에서 끝낸 패턴 사이클 수
+var phase: int = 1                # 현재 페이즈 (1 또는 2)
+var _transition_left: float = 0.0  # 변신 연출이 끝날 때까지 남은 시간 (애니메이션이 있으면 애니메이션 종료로 끝남)
+var _outline: AnimatedSprite2D = null  # 예고용 하얀 외곽선 (원본 스프라이트 위에 겹침)
+var _outline_mat: ShaderMaterial = null
+var _telegraphing: bool = false
+var jump_target_x: float = 0.0        # 내려찍을 때 노리는 x 좌표 (공중에서 고정됨)
 var health: float = 0.0
 var is_engaged: bool = false      # 플레이어를 한 번이라도 감지했는지 (체력바 표시용)
 var _hit_flash: HitFlash = null   # 피격 시 하얗게 번쩍이는 효과
@@ -140,6 +252,7 @@ func _ready() -> void:
 	add_to_group("boss")  # 보스 체력바(boss_health_bar.gd)가 이 그룹으로 보스를 찾음
 	health = max_health
 	health_changed.emit(health, max_health)
+	_setup_outline()
 	_hit_flash = HitFlash.new()
 	add_child(_hit_flash)
 	_hit_flash.setup(anim)
@@ -147,6 +260,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _telegraphing:
+		_sync_outline()
 	if not is_on_floor():
 		velocity.y += gravity * delta
 	attack_cooldown_left = max(attack_cooldown_left - delta, 0.0)
@@ -154,6 +269,16 @@ func _physics_process(delta: float) -> void:
 	# 죽은 뒤에는 움직이지 않음
 	if state == State.DEAD:
 		velocity.x = 0.0
+		move_and_slide()
+		return
+
+	# 2페이즈 변신 중에는 제자리에서 연출만 함 (이 동안은 피해도 받지 않음)
+	if state == State.TRANSITION:
+		velocity.x = 0.0
+		if _transition_left != INF:
+			_transition_left -= delta
+			if _transition_left <= 0.0:
+				_end_transition()
 		move_and_slide()
 		return
 
@@ -191,42 +316,61 @@ func _physics_process(delta: float) -> void:
 	# 1) 플레이어 쪽으로 모습(스프라이트) 돌리기
 	_set_facing(dx)
 
-	# 2) 공격 선택: S! 예약 > 멀면 원거리 > 가까우면 다가가서 근접 공격
-	if can_attack and s_attack_pending:
-		velocity.x = 0.0
-		_start_attack(AttackKind.S_RANGED)
-	elif tail_pending:
-		# 꼬리 공격 예약 중: 원거리 대신 가까이 다가가서 꼬리 공격
-		if dist > tail_range:
-			velocity.x = signf(dx) * move_speed * _speed_multiplier()
-			_play_or(run_animation, idle_animation)
+	# 2) 공격 선택: 예약된 패턴의 행동을 순서대로 진행. 예약이 없으면 가까울 때 평타 한 번 → 새 패턴 뽑기
+	var step: AttackKind
+	if pattern_queue.is_empty():
+		if basic_when_close and not _filler_done and dist <= attack_range:
+			step = AttackKind.BASIC  # 가까우면 무조건 평타
 		else:
-			velocity.x = 0.0
-			if can_attack:
-				_start_attack(AttackKind.TAIL)
-			else:
-				_play(idle_animation)
-	elif dist >= ranged_min_distance:
-		# 멀리 있으면 다가가지 않고 원거리 공격 (쿨타임 중에는 그 자리에서 대기)
-		velocity.x = 0.0
-		if can_attack:
-			_start_attack(AttackKind.RANGED)
-		else:
-			_play(idle_animation)
-	elif dist > attack_range:
-		velocity.x = signf(dx) * move_speed * _speed_multiplier()  # 둔화 효과가 있으면 느려짐
-		_play_or(run_animation, idle_animation)
+			_pick_pattern()
+			step = pattern_queue[0]
 	else:
-		velocity.x = 0.0
-		if can_attack:
-			_start_attack(AttackKind.COMBO if basic_count >= basics_before_combo else AttackKind.BASIC)
-		else:
-			_play(idle_animation)
+		step = pattern_queue[0]
+	_do_step(step, dx, dist, can_attack)
 
 	move_and_slide()
 
 
 # ---------- 공격 패턴 ----------
+# 패턴 하나를 랜덤으로 뽑아 대기열에 채움
+func _pick_pattern() -> void:
+	if phase == 2 and field_enabled and _cycles >= field_after_cycles:
+		_filler_done = false
+		pattern_queue.assign([AttackKind.FIELD])  # 사이클을 채웠으니 충격파장
+		return
+	var list: Array = _patterns_phase2 if phase == 2 else _patterns
+	var idx: int = randi() % list.size()
+	if avoid_repeat_pattern and list.size() > 1:
+		while idx == _last_pattern:
+			idx = randi() % list.size()
+	_last_pattern = idx
+	_filler_done = false
+	pattern_queue.assign(list[idx])
+
+
+# 패턴의 현재 행동을 수행: 필요한 거리까지 다가간 뒤 시작 (원거리/점프는 거리와 상관없이 바로 시작)
+func _do_step(step: AttackKind, dx: float, dist: float, can_attack: bool) -> void:
+	var reach: float = 0.0
+	match step:
+		AttackKind.BASIC, AttackKind.COMBO:
+			reach = attack_range
+		AttackKind.TAIL:
+			reach = tail_range
+		_:
+			reach = INF  # RANGED, S_RANGED, JUMP_SLAM, FIELD
+	if dist > reach:
+		velocity.x = signf(dx) * move_speed * _speed_multiplier()  # 둔화 효과가 있으면 느려짐
+		_play_or(run_animation, idle_animation)
+		return
+	velocity.x = 0.0
+	# 근접 행동은 세로 거리도 맞아야 하고, 원거리/점프는 대기시간만 지나면 됨
+	var can_start: bool = can_attack if reach != INF else attack_cooldown_left <= 0.0
+	if can_start:
+		_start_attack(step)
+	else:
+		_play(idle_animation)
+
+
 func _start_attack(kind: AttackKind) -> void:
 	state = State.ATTACK
 	attack_kind = kind
@@ -237,16 +381,31 @@ func _start_attack(kind: AttackKind) -> void:
 			phase_time_left = basic_windup_time
 		AttackKind.COMBO:
 			dashes_left = combo_slash_count
-			phase_time_left = combo_windup_time
+			phase_time_left = phase2_combo_windup_time if phase == 2 else combo_windup_time
 		AttackKind.RANGED:
 			phase_time_left = ranged_windup_time
 		AttackKind.S_RANGED:
 			phase_time_left = s_windup_time
 		AttackKind.TAIL:
 			phase_time_left = tail_windup_time
+		AttackKind.JUMP_SLAM:
+			phase_time_left = jump_windup_time
+		AttackKind.FIELD:
+			phase_time_left = field_windup_time
 	velocity.x = 0.0
 	if kind == AttackKind.TAIL:
 		_play_or(tail_spin_animation, windup_animation)  # 회전하는 준비 모션
+	elif kind == AttackKind.JUMP_SLAM:
+		_play_or(jump_ready_animation, windup_animation)  # 웅크리는 준비 모션
+	elif kind == AttackKind.FIELD:
+		_play_or(field_ready_animation, windup_animation)  # 한 손을 들고 에너지를 쥐는 모션
+	elif kind == AttackKind.RANGED:
+		_play_or(ranged_ready_animation, windup_animation)  # 솟아오름 준비 자세
+	elif kind == AttackKind.S_RANGED:
+		var ready_anim: StringName = s_ready_animation
+		if not anim.sprite_frames.has_animation(ready_anim):
+			ready_anim = ranged_ready_animation
+		_play_or(ready_anim, windup_animation)  # S! 준비 자세
 	else:
 		_play_or(windup_animation, idle_animation)
 
@@ -257,6 +416,12 @@ func _is_ranged_attack() -> bool:
 
 func _attack_state(delta: float) -> void:
 	phase_time_left -= delta
+	# 공격이 나가기 직전(대기모션/베기 사이 간격/점프 정점)에는 하얀 외곽선으로 예고
+	var warn: bool = (attack_phase == AttackPhase.WINDUP or attack_phase == AttackPhase.GAP or attack_phase == AttackPhase.JUMP_HOVER \
+			or attack_phase == AttackPhase.FIELD_CHARGE) and phase_time_left <= telegraph_time
+	if attack_phase == AttackPhase.FIELD_CAST and field_step >= 2 and not cast_spawned:
+		warn = cast_elapsed >= field_spawn_delay - telegraph_time  # 2번째 솟아나는 공격도 직전에 예고
+	_set_telegraph(warn)
 	match attack_phase:
 		AttackPhase.WINDUP:
 			# 대기모션: 제자리에서 플레이어 쪽을 계속 바라봄. 끝나면 대쉬(근접) 또는 휘두르기(원거리) 시작
@@ -265,13 +430,17 @@ func _attack_state(delta: float) -> void:
 			if phase_time_left <= 0.0:
 				if attack_kind == AttackKind.TAIL:
 					_start_tail_sweep()
+				elif attack_kind == AttackKind.JUMP_SLAM:
+					_start_jump_rise()
+				elif attack_kind == AttackKind.FIELD:
+					_start_field_cast(1)
 				elif _is_ranged_attack():
 					_start_cast()
 				else:
 					_start_dash()
 		AttackPhase.DASH:
 			var slide: float = pow(clampf(phase_time_left / dash_total, 0.0, 1.0), dash_slide_power)
-			velocity.x = dash_dir * dash_speed * slide  # 빠르게 출발해서 점점 느려지며 미끄러지듯 멈춤
+			velocity.x = dash_dir * dash_speed * _phase_speed() * slide  # 빠르게 출발해서 점점 느려지며 미끄러지듯 멈춤
 			if phase_time_left <= 0.0:
 				velocity.x = 0.0
 				dashes_left -= 1
@@ -328,6 +497,64 @@ func _attack_state(delta: float) -> void:
 				attack_phase = AttackPhase.RECOVER
 				phase_time_left = recover_time
 				_play(idle_animation)
+		AttackPhase.JUMP_RISE:
+			# 위로 뛰어오르면서 동시에 플레이어 쪽으로 이동 (곡선). 위로 오르는 속도는 정점에서 0이 되도록 점점 느려짐
+			_track_player_x()
+			velocity.y = -2.0 * jump_height / maxf(jump_rise_time, 0.05) * clampf(phase_time_left / maxf(jump_rise_time, 0.05), 0.0, 1.0)
+			if phase_time_left <= 0.0:
+				attack_phase = AttackPhase.JUMP_HOVER
+				phase_time_left = jump_hang_time
+				velocity.y = 0.0
+				_play_or(jump_up_animation, windup_animation)
+		AttackPhase.JUMP_HOVER:
+			# 공중에서 플레이어 위로 이동. 마지막 jump_lock_time 동안은 멈춰서 위치를 고정함 (피할 틈)
+			velocity.y = 0.0
+			if phase_time_left > jump_lock_time:
+				_track_player_x()
+			else:
+				velocity.x = 0.0
+			if phase_time_left <= 0.0:
+				_start_jump_fall()
+		AttackPhase.JUMP_FALL:
+			# 고정된 x 위치를 향해 빠르게 내려찍음. 땅에 닿으면 충격파
+			velocity.y = jump_slam_speed * _phase_speed()
+			velocity.x = clampf((jump_target_x - global_position.x) * 10.0, -jump_track_speed * _phase_speed(), jump_track_speed * _phase_speed())
+			if is_on_floor() or phase_time_left <= 0.0:
+				_jump_impact()
+		AttackPhase.FIELD_CAST:
+			# 솟아나는 공격 모션: field_spawn_delay 뒤 플레이어 위치에 이펙트 생성. 1번째와 2번째는 field_interval 간격
+			velocity.x = 0.0
+			cast_elapsed += delta
+			if not cast_spawned and cast_elapsed >= field_spawn_delay:
+				cast_spawned = true
+				_spawn_field_eruption()
+			if phase_time_left <= 0.0:
+				if not cast_spawned:
+					cast_spawned = true
+					_spawn_field_eruption()
+				if field_step < 2:
+					_start_field_cast(field_step + 1)
+				else:
+					_start_field_charge()
+		AttackPhase.FIELD_CHARGE:
+			# 에너지를 모으는 동안 플레이어 쪽을 바라봄. 끝나면 내려침
+			velocity.x = 0.0
+			_face_target()
+			if phase_time_left <= 0.0:
+				_start_field_slam()
+		AttackPhase.FIELD_SLAM:
+			velocity.x = 0.0
+			cast_elapsed += delta
+			if not cast_spawned and cast_elapsed >= field_slam_hit_delay:
+				cast_spawned = true
+				_field_big_impact()
+			if phase_time_left <= 0.0:
+				if not cast_spawned:
+					cast_spawned = true
+					_field_big_impact()
+				attack_phase = AttackPhase.RECOVER
+				phase_time_left = field_recover_time
+				_play(idle_animation)
 		AttackPhase.RECOVER:
 			velocity.x = 0.0
 			if phase_time_left <= 0.0:
@@ -346,9 +573,10 @@ func _start_dash() -> void:
 	attack_phase = AttackPhase.DASH
 	# 출발 속도(dash_speed)에서 점점 느려져 0이 되는 동안 항상 dash_distance만큼 이동하도록 시간을 계산
 	# (플레이어 위치와 상관없이 매번 같은 거리/시간이라 패턴을 읽기 쉬움)
-	dash_total = maxf(dash_distance * (dash_slide_power + 1.0) / maxf(dash_speed, 1.0), 0.05)
+	dash_total = maxf(dash_distance * (dash_slide_power + 1.0) / maxf(dash_speed * _phase_speed(), 1.0), 0.05)
 	phase_time_left = dash_total
 	_play_restart(attack_animation)
+	_play_sfx(slash_sound)
 	_spawn_slash(combo_damage if attack_kind == AttackKind.COMBO else attack_damage)
 
 
@@ -364,33 +592,23 @@ func _start_cast() -> void:
 	if not anim.sprite_frames.has_animation(swing):
 		swing = attack_animation
 	_play_restart(swing)
+	_play_sfx(s_sound if is_s else ranged_sound)
 
 
 func _finish_attack() -> void:
-	match attack_kind:
-		AttackKind.BASIC:
-			basic_count += 1
-		AttackKind.COMBO:
-			basic_count = 0  # 콤보가 끝나면 초기화
-			if s_attack_enabled:
-				s_attack_pending = true  # 콤보 직후에는 S! 사용
-		AttackKind.S_RANGED:
-			s_attack_pending = false  # S!가 끝나면 다시 기본 공격부터
-			_count_ranged_attack()  # S!도 원거리 공격이라 꼬리 공격 카운터에 포함
-		AttackKind.RANGED:
-			_count_ranged_attack()  # 일반 원거리는 기본/콤보 순서에는 영향이 없고 꼬리 공격 카운터만 증가
-		AttackKind.TAIL:
-			ranged_count = 0  # 꼬리 공격이 끝나면 카운터 초기화
-			tail_pending = false
+	if not pattern_queue.is_empty() and pattern_queue[0] == attack_kind:
+		pattern_queue.pop_front()  # 패턴의 이번 행동 완료 → 다음 행동으로
+		if pattern_queue.is_empty():  # 패턴 하나(사이클)가 끝남
+			if attack_kind == AttackKind.FIELD:
+				_cycles = 0
+			elif phase == 2:
+				_cycles += 1
+	elif pattern_queue.is_empty():
+		_filler_done = true  # 패턴 사이에 끼운 평타가 끝남 → 다음엔 새 패턴
 	attack_cooldown_left = attack_cooldown
+	_restore_bg(field_restore_time)  # 혹시 도중에 끊겼어도 배경은 반드시 복구
+	_set_telegraph(false)
 	state = State.IDLE
-
-
-# 원거리 공격 횟수를 세고, ranged_before_tail번 채우면 다음 공격을 꼬리 공격으로 예약
-func _count_ranged_attack() -> void:
-	ranged_count += 1
-	if tail_enabled and ranged_count >= ranged_before_tail:
-		tail_pending = true
 
 
 # 꼬리 공격 1단계: 회전한 뒤 꼬리로 횡으로 한 번 휩쓸기 (피해 tail_sweep_damage)
@@ -399,6 +617,7 @@ func _start_tail_sweep() -> void:
 	phase_time_left = tail_sweep_duration
 	_face_target()
 	_play_restart(tail_sweep_animation if anim.sprite_frames.has_animation(tail_sweep_animation) else attack_animation)
+	_play_sfx(tail_sweep_sound)
 	_spawn_tail_effect(tail_sweep_effect, tail_sweep_damage, {})
 
 
@@ -414,6 +633,7 @@ func _start_tail_slam() -> void:
 
 # 내려찍는 순간: 판정 생성(맞으면 위로 뜨고 잠깐 못 움직임) + 강한 화면 흔들림과 게임패드 진동
 func _slam_impact() -> void:
+	_play_sfx(tail_slam_sound)
 	_spawn_tail_effect(tail_slam_effect, tail_slam_damage, {"launch": tail_slam_launch, "stun": tail_slam_stun})
 	var cam := get_viewport().get_camera_2d()
 	if cam != null and cam.has_method("shake"):
@@ -422,13 +642,197 @@ func _slam_impact() -> void:
 		Input.start_joy_vibration(device, 0.6, 1.0, 0.3)
 
 
+# 공중에서 플레이어의 x 위치로 부드럽게 이동 (최고 속도 jump_track_speed). 내려찍을 목표 x 도 갱신
+func _track_player_x() -> void:
+	var t := _get_closest_target()
+	if t == null:
+		velocity.x = 0.0
+		return
+	var dx: float = t.global_position.x - global_position.x
+	velocity.x = clampf(dx * 8.0, -jump_track_speed * _phase_speed(), jump_track_speed * _phase_speed())
+	_set_facing(dx)
+	jump_target_x = t.global_position.x
+
+
+const OUTLINE_SHADER := "shader_type canvas_item;\nuniform vec4 line_color : source_color = vec4(1.0);\nuniform float thickness = 3.0;\nvoid fragment() {\n\tfloat a = texture(TEXTURE, UV).a;\n\tvec2 px = TEXTURE_PIXEL_SIZE * thickness;\n\tfloat n = 0.0;\n\tn = max(n, texture(TEXTURE, UV + vec2(px.x, 0.0)).a);\n\tn = max(n, texture(TEXTURE, UV - vec2(px.x, 0.0)).a);\n\tn = max(n, texture(TEXTURE, UV + vec2(0.0, px.y)).a);\n\tn = max(n, texture(TEXTURE, UV - vec2(0.0, px.y)).a);\n\tn = max(n, texture(TEXTURE, UV + px).a);\n\tn = max(n, texture(TEXTURE, UV - px).a);\n\tn = max(n, texture(TEXTURE, UV + vec2(px.x, -px.y)).a);\n\tn = max(n, texture(TEXTURE, UV + vec2(-px.x, px.y)).a);\n\tCOLOR = vec4(line_color.rgb, line_color.a * n * (1.0 - a));\n}\n"
+
+
+# 예고용 외곽선 스프라이트를 만들어 원본 스프라이트의 자식으로 붙임 (평소엔 숨김)
+func _setup_outline() -> void:
+	var shader := Shader.new()
+	shader.code = OUTLINE_SHADER
+	_outline_mat = ShaderMaterial.new()
+	_outline_mat.shader = shader
+	_outline = AnimatedSprite2D.new()
+	_outline.material = _outline_mat
+	_outline.visible = false
+	add_child(_outline)  # 원본의 자식으로 두면 상태효과 색(modulate)을 같이 받아서, 보스의 자식으로 두고 위치/크기를 직접 맞춤
+
+
+# 원본 스프라이트와 같은 애니메이션, 프레임, 방향, 위치, 크기로 맞춤
+func _sync_outline() -> void:
+	if _outline == null:
+		return
+	if _outline.sprite_frames != anim.sprite_frames:
+		_outline.sprite_frames = anim.sprite_frames
+	if _outline.animation != anim.animation:
+		_outline.animation = anim.animation
+	_outline.frame = anim.frame
+	_outline.flip_h = anim.flip_h
+	_outline.flip_v = anim.flip_v
+	_outline.centered = anim.centered
+	_outline.offset = anim.offset
+	_outline.position = anim.position
+	_outline.scale = anim.scale
+	_outline.rotation = anim.rotation
+	_outline.z_index = anim.z_index + 1
+
+
+# 공격 예고: 켜면 하얀 외곽선 + 예고음, 끄면 외곽선 제거
+func _set_telegraph(on: bool) -> void:
+	on = on and telegraph_enabled and _outline != null
+	if on == _telegraphing:
+		return
+	_telegraphing = on
+	if on:
+		_outline_mat.set_shader_parameter("line_color", telegraph_color)
+		_outline_mat.set_shader_parameter("thickness", telegraph_thickness)
+		_sync_outline()
+		_play_sfx(telegraph_sound)
+	_outline.visible = on
+
+
+# 효과음 재생 (스트림이 비어 있으면 아무것도 안 함). 재생이 끝나면 스스로 사라짐
+func _play_sfx(stream: AudioStream) -> void:
+	if stream == null:
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = sfx_bus
+	player.volume_db = sfx_master_volume_db
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+# 충격파장: n번째 솟아나는 공격 모션 시작
+func _start_field_cast(step: int) -> void:
+	field_step = step
+	attack_phase = AttackPhase.FIELD_CAST
+	phase_time_left = field_interval
+	cast_elapsed = 0.0
+	cast_spawned = false
+	_face_target()
+	var a: StringName = field_cast_animation
+	if not anim.sprite_frames.has_animation(a):
+		a = ranged_animation if anim.sprite_frames.has_animation(ranged_animation) else attack_animation
+	_play_restart(a)
+	_play_sfx(field_cast_sound)
+
+
+# 충격파장: 플레이어가 서 있는 위치(x)에서 이펙트가 솟아남
+func _spawn_field_eruption() -> void:
+	if field_effect == null:
+		return  # 이펙트 씬이 아직 없으면 모션만 실행
+	var t := _get_closest_target()
+	var x: float = t.global_position.x if t != null else global_position.x
+	var effect := field_effect.instantiate()
+	if "damage" in effect:
+		effect.damage = field_damage * _phase_damage()
+	if "target_group" in effect:
+		effect.target_group = player_group
+	get_parent().add_child(effect)
+	if effect is Node2D:
+		effect.global_position = Vector2(x, global_position.y) + field_effect_offset
+
+
+# 충격파장: 3번째 공격 준비 (에너지를 모음)
+func _start_field_charge() -> void:
+	attack_phase = AttackPhase.FIELD_CHARGE
+	phase_time_left = field_charge_time
+	_play_or(field_charge_animation, windup_animation)
+	_play_sfx(field_charge_sound)
+	if field_dim_enabled:
+		_bg_dimmed = true
+		dim_background.emit(field_charge_time)  # 모으는 시간 동안 서서히 어두워짐
+
+
+# 배경이 어두워진 상태면 duration 초 안에 원래대로 돌리라는 신호를 보냄
+func _restore_bg(duration: float) -> void:
+	if _bg_dimmed:
+		_bg_dimmed = false
+		restore_background.emit(duration)
+
+
+# 충격파장: 손의 에너지를 내려침
+func _start_field_slam() -> void:
+	attack_phase = AttackPhase.FIELD_SLAM
+	phase_time_left = field_slam_duration
+	cast_elapsed = 0.0
+	cast_spawned = false
+	_face_target()
+	_play_restart(field_slam_animation if anim.sprite_frames.has_animation(field_slam_animation) else attack_animation)
+
+
+# 내려치는 순간: 큰 범위 이펙트 + 강한 화면 흔들림과 진동
+func _field_big_impact() -> void:
+	_restore_bg(field_restore_time)
+	_play_sfx(field_slam_sound)
+	if field_big_effect != null:
+		var effect := field_big_effect.instantiate()
+		if "damage" in effect:
+			effect.damage = field_big_damage * _phase_damage()
+		if "target_group" in effect:
+			effect.target_group = player_group
+		if "on_hit_reaction" in effect:
+			effect.on_hit_reaction = {"launch": field_big_launch, "stun": field_big_stun}
+		get_parent().add_child(effect)
+		if effect is Node2D:
+			effect.global_position = global_position + field_big_offset
+	var cam := get_viewport().get_camera_2d()
+	if cam != null and cam.has_method("shake"):
+		cam.shake(field_big_shake_strength, field_big_shake_duration)
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(device, 0.6, 1.0, 0.35)
+
+
+# 점프 내려찍기 1단계: 위로 뛰어오름
+func _start_jump_rise() -> void:
+	attack_phase = AttackPhase.JUMP_RISE
+	phase_time_left = jump_rise_time
+	_play_or(jump_up_animation, windup_animation)
+	_play_sfx(jump_sound)
+
+
+# 점프 내려찍기 3단계: 공중에서 고정한 위치를 향해 수직으로 내려꽂음
+func _start_jump_fall() -> void:
+	attack_phase = AttackPhase.JUMP_FALL
+	phase_time_left = 2.5  # 안전장치: 바닥에 못 닿아도 이 시간이 지나면 강제로 착지 처리
+	_play_restart(jump_slam_animation if anim.sprite_frames.has_animation(jump_slam_animation) else attack_animation)
+
+
+# 착지: 충격파 생성 + 강한 화면 흔들림 + 게임패드 진동. 이후 jump_recover_time 동안 굳어 있음
+func _jump_impact() -> void:
+	velocity = Vector2.ZERO
+	_play_sfx(jump_impact_sound)
+	_spawn_tail_effect(jump_shockwave_effect, jump_slam_damage, {"launch": jump_slam_launch, "stun": jump_slam_stun})
+	var cam := get_viewport().get_camera_2d()
+	if cam != null and cam.has_method("shake"):
+		cam.shake(jump_slam_shake_strength, jump_slam_shake_duration)
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(device, 0.5, 0.9, 0.25)
+	attack_phase = AttackPhase.RECOVER
+	phase_time_left = jump_recover_time
+	_play(idle_animation)
+
+
 # 꼬리 공격 이펙트 씬 생성. reaction 은 맞은 플레이어에게 줄 반응({"launch": ..., "stun": ...})
 func _spawn_tail_effect(scene: PackedScene, damage: float, reaction: Dictionary) -> void:
 	if scene == null:
 		return  # 이펙트 씬이 아직 없으면 모션과 화면 흔들림만 실행
 	var effect := scene.instantiate()
 	if "damage" in effect:
-		effect.damage = damage
+		effect.damage = damage * _phase_damage()
 	if "target_group" in effect:
 		effect.target_group = player_group
 	if "on_hit_reaction" in effect:
@@ -444,7 +848,7 @@ func _spawn_slash(damage: float) -> void:
 		return  # 참격 씬이 아직 없으면 공격 애니메이션과 대쉬만 실행
 	var effect := slash_effect.instantiate()
 	if "damage" in effect:
-		effect.damage = damage
+		effect.damage = damage * _phase_damage()
 	if "target_group" in effect:
 		effect.target_group = player_group  # 플레이어에게만 피해를 줌 (플레이어의 take_damage 호출)
 	add_child(effect)
@@ -469,7 +873,7 @@ func _spawn_ground_wave() -> void:
 
 	var wave := scene.instantiate()
 	if "damage" in wave:
-		wave.damage = s_damage if is_s else ranged_damage
+		wave.damage = (s_damage if is_s else ranged_damage) * _phase_damage()
 	if "direction" in wave:
 		wave.direction = dir
 	if "target_group" in wave:
@@ -483,7 +887,7 @@ func _spawn_ground_wave() -> void:
 # 피해를 받음 (플레이어의 공격 이펙트/투사체, 상태효과의 지속 피해가 호출). 체력이 바뀌면 health_changed로 체력바가 갱신됨
 # kind: 피해 종류 (&"normal", &"poison", &"burn" 등). 피해 숫자의 색을 정하는 데 쓰임
 func take_damage(amount: float, kind: StringName = &"normal") -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or state == State.TRANSITION:
 		return
 	health = clamp(health - amount, 0.0, max_health)
 	health_changed.emit(health, max_health)
@@ -491,6 +895,8 @@ func take_damage(amount: float, kind: StringName = &"normal") -> void:
 	_on_hit_feedback(kind)
 	if health <= 0.0:
 		_die()
+	elif phase == 1 and phase2_enabled and health <= max_health * phase2_threshold:
+		_enter_phase2()
 
 
 # 상태효과를 받음 (독, 화상, 감전, 빙결 등). 실제 처리는 StatusEffects 노드가 함
@@ -505,7 +911,60 @@ func apply_status(effect_id: StringName, params: Dictionary = {}) -> void:
 
 
 func _speed_multiplier() -> float:
-	return status.speed_multiplier() if status != null else 1.0
+	return (status.speed_multiplier() if status != null else 1.0) * _phase_speed()
+
+
+# 페이즈에 따른 속도 / 피해 배율
+func _phase_speed() -> float:
+	return phase2_speed_multiplier if phase == 2 else 1.0
+
+
+func _phase_damage() -> float:
+	return phase2_damage_multiplier if phase == 2 else 1.0
+
+
+# 2페이즈 진입: 하던 공격을 끊고 변신 연출 → 끝나면 어둡고 붉은 외형으로 강화된 패턴 시작
+func _enter_phase2() -> void:
+	phase = 2
+	_cycles = 0
+	_last_pattern = -1  # 1페이즈 패턴 번호와 섞이지 않게 초기화
+	state = State.TRANSITION
+	_set_telegraph(false)
+	pattern_queue.clear()
+	_filler_done = false
+	velocity = Vector2(0.0, velocity.y)
+	_apply_phase_tint()
+	_play_sfx(phase2_sound)
+	var cam := get_viewport().get_camera_2d()
+	if cam != null and cam.has_method("shake"):
+		cam.shake(phase2_shake_strength, 0.6)
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(device, 0.6, 0.8, 0.4)
+	if anim.sprite_frames.has_animation(phase2_animation):
+		_transition_left = INF  # 애니메이션이 끝나면 변신 종료
+		anim.sprite_frames.set_animation_loop(phase2_animation, false)
+		anim.play(phase2_animation)
+		anim.animation_finished.connect(_end_transition, CONNECT_ONE_SHOT)
+	else:
+		_transition_left = phase2_fallback_time
+		_play(idle_animation)
+	phase_changed.emit(2)
+
+
+func _end_transition() -> void:
+	if state != State.TRANSITION:
+		return
+	state = State.IDLE
+	attack_cooldown_left = 0.5
+	_play(idle_animation)
+
+
+# 2페이즈 외형 색. 상태효과 매니저가 색을 관리하므로 기본 색(base_tint)을 바꿔서 독/화상 색과 같이 곱해지게 함
+func _apply_phase_tint() -> void:
+	if status != null and status.has_method("set_base_tint"):
+		status.set_base_tint(phase2_tint)
+	else:
+		anim.modulate = phase2_tint
 
 
 # 맞았을 때 연출: 하얗게 번쩍임 + 약한 화면 흔들림 + 게임패드 진동
@@ -533,6 +992,8 @@ func _show_damage_number(amount: float, kind: StringName) -> void:
 
 func _die() -> void:
 	state = State.DEAD
+	_restore_bg(field_restore_time)
+	_set_telegraph(false)
 	velocity.x = 0.0
 	targets.clear()
 	if status != null:

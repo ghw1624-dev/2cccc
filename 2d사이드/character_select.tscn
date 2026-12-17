@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" uid="uid://brahhlygmr0ui" path="res://character_select.gd" id="1_tddig"]
 [ext_resource type="Texture2D" uid="uid://bxyuqgr4eubs5" path="res://icon.svg" id="2_5duen"]
+[ext_resource type="Texture2D" uid="uid://dl7sf4u5ghv26" path="res://asat/잡/시작.png" id="2_7yigr"]
 [ext_resource type="Texture2D" uid="uid://c4m8cdvgvaewy" path="res://asat/배경/1000002899.png" id="3_6yhuy"]
+[ext_resource type="Texture2D" uid="uid://duvgowb6pe0vp" path="res://asat/잡/밍사.png" id="4_4hbjg"]
 [ext_resource type="Script" uid="uid://q44nl8foy6xl" path="res://item_select_panel.gd" id="4_aoibv"]
+[ext_resource type="Texture2D" uid="uid://dhd7ls3okorkl" path="res://asat/잡/벙질.png" id="5_4hbjg"]
 
 [node name="CharacterSelect" type="Control" unique_id=368007883]
 layout_mode = 3
@@ -18,13 +21,12 @@ offset_right = 700.0
 offset_bottom = 464.0
 
 [node name="StartButton" type="Button" parent="." unique_id=2004341095]
-modulate = Color(0.6313613, 0.8397653, 0, 1)
 layout_mode = 0
-offset_left = 488.0
-offset_top = 491.0
-offset_right = 677.0
-offset_bottom = 582.0
-icon = ExtResource("2_5duen")
+offset_left = 200.0
+offset_top = 600.0
+offset_right = 478.0
+offset_bottom = 778.0
+icon = ExtResource("2_7yigr")
 
 [node name="CharacterButtons" type="HBoxContainer" parent="." unique_id=763428925]
 layout_mode = 0
@@ -38,19 +40,17 @@ layout_mode = 2
 icon = ExtResource("2_5duen")
 
 [node name="misa" type="Button" parent="CharacterButtons" unique_id=261564581]
-modulate = Color(0.54500705, 0.34344006, 0.21384552, 1)
 layout_mode = 2
-icon = ExtResource("2_5duen")
+icon = ExtResource("4_4hbjg")
 
 [node name="vergil" type="Button" parent="CharacterButtons" unique_id=1386736875]
-modulate = Color(1.8247963, 1.8247963, 1.8247963, 1)
 layout_mode = 2
-icon = ExtResource("2_5duen")
+icon = ExtResource("5_4hbjg")
 
 [node name="1000002899" type="Sprite2D" parent="." unique_id=1594889689]
-modulate = Color(0.7792914, 0.7792914, 0.7792913, 1)
+visible = false
 z_index = -5
-position = Vector2(950, 500)
+position = Vector2(905, 497)
 texture = ExtResource("3_6yhuy")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=63039787]
@@ -59,3 +59,6 @@ offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("4_aoibv")
 start_button_path = NodePath("../StartButton")
+
+[node name="item" type="Marker2D" parent="." unique_id=1147881062]
+position = Vector2(1177, 386)
