@@ -1,11 +1,14 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dk3n53aycwvbe"]
 
 [ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_ocqt5"]
+[ext_resource type="Texture2D" uid="uid://enftdfuon3w4" path="res://asat/아이템/i속도스크롤.png" id="1_s3pu0"]
 
 [resource]
 script = ExtResource("1_ocqt5")
 id = &"속도스크롤"
-description = "이동속도가 45% 상승합니다
+display_name = "속도스크롤"
+description = "돈 많이주고 산 스크롤입니다. 이동속도가 100% 상승합니다
 "
+icon = ExtResource("1_s3pu0")
 move_speed_bonus_percent = 45.0
 metadata/_custom_type_script = "uid://bw1fx1allvnd5"

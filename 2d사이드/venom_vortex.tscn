@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://bkgc6q0t7obyj"]
+
+[ext_resource type="Script" uid="uid://f3i0df022qiy" path="res://venom_vortex.gd" id="1_mokan"]
+[ext_resource type="Texture2D" uid="uid://3fwqfp00fhi" path="res://asat/아이템/극독성 와류/극와1-.png" id="2_wecpb"]
+[ext_resource type="Texture2D" uid="uid://vmep0o3ky8pi" path="res://asat/아이템/극독성 와류/극와1-2.png" id="3_2nhgk"]
+[ext_resource type="Texture2D" uid="uid://d0yoqx1s776q" path="res://asat/아이템/극독성 와류/극와1-3.png" id="4_hk78q"]
+[ext_resource type="Texture2D" uid="uid://0b3f388nkh4g" path="res://asat/아이템/극독성 와류/극와1-4.png" id="5_c4rce"]
+[ext_resource type="Texture2D" uid="uid://blxmohnridrrl" path="res://asat/아이템/극독성 와류/극와2-1.png" id="6_y0jpk"]
+[ext_resource type="Texture2D" uid="uid://dtcxoe4npue81" path="res://asat/아이템/극독성 와류/극와2-2.png" id="7_xeqfs"]
+[ext_resource type="Texture2D" uid="uid://csyvu88u204o3" path="res://asat/아이템/극독성 와류/극와2-3.png" id="8_pxk1l"]
+[ext_resource type="Texture2D" uid="uid://b7yv84836gt1k" path="res://asat/아이템/극독성 와류/극와2-4.png" id="9_b656s"]
+[ext_resource type="Texture2D" uid="uid://dw1a3isp2taa" path="res://asat/아이템/극독성 와류/극와2-5.png" id="10_avnq6"]
+[ext_resource type="Texture2D" uid="uid://suxjcdwltpex" path="res://asat/아이템/극독성 와류/극와2-6.png" id="11_f3mpr"]
+[ext_resource type="Texture2D" uid="uid://ibsqssks6qif" path="res://misa/미사 스킬파티클.png" id="12_2nhgk"]
+[ext_resource type="Texture2D" uid="uid://dagxxsckh8k8h" path="res://asat/A반짝.png" id="13_hk78q"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_wecpb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_2nhgk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_hk78q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_c4rce")
+}],
+"loop": 1,
+"name": &"stage1",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_y0jpk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_xeqfs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_pxk1l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_b656s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_avnq6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_f3mpr")
+}],
+"loop": 1,
+"name": &"stage2",
+"speed": 21.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
+size = Vector2(802, 183.5)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_jneew"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_hk78q"]
+_data = [Vector2(0, 0), 0.0, 3.063276, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_j04sc"]
+curve = SubResource("Curve_hk78q")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ujbdx"]
+particle_flag_disable_z = true
+emission_shape_offset = Vector3(0, 150, 0)
+emission_shape = 3
+emission_box_extents = Vector3(300, 40, 1)
+angular_velocity_min = -85.16001
+angular_velocity_max = 61.939983
+linear_accel_min = -2.2351742e-06
+linear_accel_max = 18.459997
+radial_accel_min = -2.2351742e-06
+radial_accel_max = -2.2351742e-06
+scale_min = 2.5
+scale_max = 4.0
+scale_curve = SubResource("CurveTexture_j04sc")
+color = Color(1.0202794, 0.73173374, 1.112, 0.059)
+hue_variation_min = -2.2351742e-08
+hue_variation_max = -2.2351742e-08
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ujbdx"]
+
+[sub_resource type="Gradient" id="Gradient_c4rce"]
+colors = PackedColorArray(1.1470146, 1.4614493, 1.4824116, 1, 0.32156864, 0.32156864, 0.32156864, 0.25882354)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_2nhgk"]
+gradient = SubResource("Gradient_c4rce")
+
+[sub_resource type="Curve" id="Curve_ysybm"]
+_data = [Vector2(0.0945946, 0.15730345), 0.0, 3.8801494, 0, 0, Vector2(0.2364865, 0.7865169), 1.1224718, 1.1224718, 0, 0, Vector2(0.4527027, 0.94382024), -0.31674683, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_x48k7"]
+curve = SubResource("Curve_ysybm")
+
+[sub_resource type="Curve" id="Curve_y0jpk"]
+_data = [Vector2(0.0067567676, 0.8539326), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_hk78q"]
+curve = SubResource("Curve_y0jpk")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_j04sc"]
+lifetime_randomness = 0.73
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(400, 40, 1)
+angle_min = -61.89999
+angle_max = 108.40001
+angular_velocity_min = 61.939983
+angular_velocity_max = 92.90998
+radial_velocity_min = -123.08002
+radial_velocity_max = 892.55
+radial_velocity_curve = SubResource("CurveTexture_x48k7")
+gravity = Vector3(0, -16.54, 0)
+scale_min = 0.099999994
+scale_max = 0.59999996
+scale_curve = SubResource("CurveTexture_hk78q")
+color = Color(1.7619094, 1.8178089, 1.8247963, 0.9254902)
+color_ramp = SubResource("GradientTexture1D_2nhgk")
+
+[node name="venom_vortex" type="Node2D" unique_id=1290059099]
+script = ExtResource("1_mokan")
+stage2_growth = 1.2
+chase_vertical = true
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=522557573]
+modulate = Color(1.1572709, 1.7463868, 1.787337, 1)
+position = Vector2(-2, 82)
+scale = Vector2(1.1933594, 0.4550781)
+sprite_frames = SubResource("SpriteFrames_jneew")
+animation = &"stage1"
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1259589927]
+collision_mask = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1899004094]
+position = Vector2(0, 94.75)
+shape = SubResource("RectangleShape2D_jneew")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=140195285]
+material = SubResource("CanvasItemMaterial_jneew")
+amount = 6
+texture = ExtResource("12_2nhgk")
+lifetime = 4.6
+process_material = SubResource("ParticleProcessMaterial_ujbdx")
+
+[node name="GPUParticles2D2" type="GPUParticles2D" parent="." unique_id=767116741]
+material = SubResource("CanvasItemMaterial_ujbdx")
+position = Vector2(-8, 110)
+emitting = false
+amount = 10
+texture = ExtResource("13_hk78q")
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_j04sc")

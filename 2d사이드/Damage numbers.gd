@@ -12,6 +12,7 @@ const COLORS := {
 	&"player": Color(1.0, 0.35, 0.35),  # 플레이어가 받은 피해
 	&"heal": Color(0.45, 1.0, 0.55),    # 회복
 	&"poison": Color(0.55, 1.0, 0.55),
+	&"storm": Color(1.841, 2.359, 2.392, 1.0),   # 독 와류(폭풍 장판) 피해
 	&"burn": Color(1.0, 0.65, 0.25),
 	&"shock": Color(1.0, 1.0, 0.45),
 	&"freeze": Color(0.65, 0.9, 1.0),

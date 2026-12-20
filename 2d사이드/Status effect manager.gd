@@ -57,8 +57,10 @@ func apply(effect_id: StringName, params: Dictionary = {}) -> void:
 	var tick: float = float(p.get("tick", 0.0))
 
 	var stacks: int = 1
+	var stacks_before: int = 0  # 이번에 걸리기 전의 스택 수 (처음 걸리면 0)
 	if _active.has(effect_id):
 		var entry: Dictionary = _active[effect_id]
+		stacks_before = int(entry["stacks"])
 		entry["stacks"] = mini(int(entry["stacks"]) + 1, max_stacks)
 		entry["params"] = p            # 가장 최근에 걸린 수치를 사용
 		entry["time_left"] = duration  # 지속시간 갱신
@@ -71,7 +73,7 @@ func apply(effect_id: StringName, params: Dictionary = {}) -> void:
 	if effect_id == &"poison" and not host.is_in_group("player"):
 		var im := get_node_or_null("/root/ItemManager")
 		if im != null:
-			im.on_enemy_poison_applied(host)
+			im.on_enemy_poison_applied(host, stacks > stacks_before, stacks)  # 스택이 실제로 늘었는지도 알려줌 (최대 스택에서 갱신만 된 경우는 false)
 	if tick <= 0.0:
 		_spawn_visual(effect_id)  # 지속 피해가 없는 효과는 걸릴 때 한 번 이펙트
 	_update_tint()

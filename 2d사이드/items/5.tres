@@ -1,11 +1,14 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c20yecr1iiwps"]
 
 [ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_8kmu1"]
+[ext_resource type="Texture2D" uid="uid://sdomkfee7enp" path="res://asat/아이템/i킥보드.png" id="1_n0rh5"]
 
 [resource]
 script = ExtResource("1_8kmu1")
 id = &"안전모와 킥보드"
-description = "체력이 50, 속도가 20%상승합니다"
+display_name = "안전모와 킥보드"
+description = "안전운전!!! 체력이 50, 속도가 20%상승합니다."
+icon = ExtResource("1_n0rh5")
 bonus_max_health = 50.0
 move_speed_bonus_percent = 20.0
 metadata/_custom_type_script = "uid://bw1fx1allvnd5"

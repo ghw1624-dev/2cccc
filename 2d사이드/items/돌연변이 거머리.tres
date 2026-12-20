@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dyy0kl7b5h3q2"]
 
+[ext_resource type="Texture2D" uid="uid://dtmpk6yjseh3f" path="res://asat/아이템/i거머리.png" id="1_3ybd6"]
 [ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_ncdtf"]
 
 [resource]
@@ -8,6 +9,7 @@ id = &"mutant_leech"
 display_name = "돌연변이 거머리"
 description = "특수한 생명체입니다. 기본 체력을 10 증가시키고 독데미지의 절반을 회복시켜줍니다.
 "
+icon = ExtResource("1_3ybd6")
 bonus_max_health = 20.0
 poison_leech_ratio = 0.5
 synergy_tags = Array[StringName]([&"venom_vortex", &"톡시"])

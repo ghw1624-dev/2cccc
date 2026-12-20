@@ -1,11 +1,14 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://uuo6vlo12adw"]
 
 [ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_ipo6f"]
+[ext_resource type="Texture2D" uid="uid://c7gcqy82gdmak" path="res://asat/아이템/i맹독주사기.png" id="1_p76pw"]
 
 [resource]
 script = ExtResource("1_ipo6f")
 id = &"vevenom_syringe"
 display_name = "맹독주사"
+description = "약으로도 쓸 수 있고, 무기로도 쓸 수 있을거같네요. 30퍼센트 확률로 약화상태를 부여합니다."
+icon = ExtResource("1_p76pw")
 poison_weaken_chance = 0.3
 synergy_tags = Array[StringName]([&"venom_vortex", &"톡시"])
 metadata/_custom_type_script = "uid://bw1fx1allvnd5"

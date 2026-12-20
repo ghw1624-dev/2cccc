@@ -34,6 +34,7 @@ var _regen_percent: float = 0.0              # 1초마다 회복하는 최대 �
 var _regen_timer: float = 0.0
 var _final_flat_damage: float = 0.0          # 모든 직접 공격에 마지막으로 더해지는 추가 피해 (고른 아이템들의 합)
 var _weaken_rules: Array[Dictionary] = []    # 독을 걸 때 약화를 거는 규칙들 {chance, bonus_percent, duration}
+var _vortex_rules: Array[Dictionary] = []    # 독을 걸 때 독 와류 장판을 만드는 규칙들 {scene, chance, cooldown, left}
 
 
 func _ready() -> void:
@@ -48,6 +49,8 @@ func _process(delta: float) -> void:
 		_cooldown_left[id] = maxf(float(_cooldown_left[id]) - delta, 0.0)
 	for t in _triggers:
 		t["cooldown_left"] = maxf(float(t["cooldown_left"]) - delta, 0.0)
+	for v in _vortex_rules:
+		v["left"] = maxf(float(v["left"]) - delta, 0.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -211,6 +214,7 @@ func apply_loadout_to(player: Node) -> void:
 	_regen_timer = 0.0
 	_final_flat_damage = 0.0
 	_weaken_rules.clear()
+	_vortex_rules.clear()
 	_update_synergies()
 
 	var bonus_health: float = 0.0
@@ -224,6 +228,8 @@ func apply_loadout_to(player: Node) -> void:
 		_final_flat_damage += item.final_flat_damage
 		if item.poison_weaken_chance > 0.0:
 			_weaken_rules.append({"chance": item.poison_weaken_chance, "bonus_percent": item.poison_weaken_bonus_percent, "duration": item.poison_weaken_duration})
+		if item.vortex_scene != null:
+			_vortex_rules.append({"scene": item.vortex_scene, "chance": item.vortex_chance, "cooldown": item.vortex_cooldown, "left": 0.0})
 		# 종류별 if 로 각각 검사하므로, 한 아이템에 여러 효과를 합칠 수 있음 (STAT 수치는 0이면 영향 없음)
 		bonus_health += item.bonus_max_health
 		damage_percent += item.damage_bonus_percent
@@ -318,12 +324,33 @@ func get_poison_bonus_damage() -> float:
 
 
 # 적에게 독이 걸릴 때마다 호출됨: 확률로 약화(받는 피해 증가) 디버프를 검
-func on_enemy_poison_applied(target: Node) -> void:
-	if _weaken_rules.is_empty() or not is_instance_valid(target) or not target.has_method("apply_status"):
+# stacks_gained: 이번에 독 스택이 실제로 늘었는지 (처음 걸림, 2스택, 3스택). 최대 스택에서 갱신만 된 경우는 false
+func on_enemy_poison_applied(target: Node, stacks_gained: bool = true, _stacks: int = 1) -> void:
+	if not is_instance_valid(target):
 		return
-	for rule in _weaken_rules:
-		if randf() <= float(rule["chance"]):
-			target.apply_status(&"vulnerable", {"damage_taken": 1.0 + float(rule["bonus_percent"]) / 100.0, "duration": float(rule["duration"])})
+	if target.has_method("apply_status"):
+		for rule in _weaken_rules:
+			if randf() <= float(rule["chance"]):
+				target.apply_status(&"vulnerable", {"damage_taken": 1.0 + float(rule["bonus_percent"]) / 100.0, "duration": float(rule["duration"])})
+	if stacks_gained:
+		_try_spawn_vortex(target)  # 독 와류 장판은 스택이 늘어날 때만 (독 상태로 계속 맞는 동안은 안 생김)
+
+
+# 독을 건 적의 위치에 독 와류 장판(폭풍)을 만듦. 규칙마다 확률과 재사용 대기시간이 있음
+func _try_spawn_vortex(target: Node) -> void:
+	if _vortex_rules.is_empty() or not (target is Node2D) or target.get_parent() == null:
+		return
+	for rule in _vortex_rules:
+		if float(rule["left"]) > 0.0 or randf() > float(rule["chance"]):
+			continue
+		rule["left"] = float(rule["cooldown"])
+		var zone: Node = (rule["scene"] as PackedScene).instantiate()
+		if "target" in zone:
+			zone.target = target
+		target.get_parent().add_child(zone)  # 적이 아니라 적의 부모(메인 씬)에 만들어서, 적이 죽어도 장판은 남음
+		if zone is Node2D:
+			var offset: Vector2 = zone.spawn_offset if "spawn_offset" in zone else Vector2.ZERO
+			zone.global_position = (target as Node2D).global_position + offset
 
 
 # ---------- 독 흡혈 ----------

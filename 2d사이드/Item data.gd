@@ -38,6 +38,11 @@ enum ConsumableEffect { HEAL, ADD_STACK }
 @export var poison_weaken_bonus_percent: float = 25.0   # 약화된 적이 받는 모든 피해 증가 % (25 = +25%)
 @export var poison_weaken_duration: float = 10.0        # 약화 지속시간(초)
 
+@export_group("독 와류 장판 (아무 종류에나 가능)")
+@export var vortex_scene: PackedScene                    # 적에게 독을 걸 때 그 적 위치에 생기는 장판 씬 (venom_vortex.gd 를 붙인 씬). 비우면 효과 없음
+@export_range(0.0, 1.0) var vortex_chance: float = 1.0   # 독을 걸 때마다 장판이 생길 확률 (1 = 항상)
+@export var vortex_cooldown: float = 0.0                 # 한 번 만든 뒤 다시 만들 수 있을 때까지(초). 0이면 대기시간 없음. 장판은 독 스택이 늘어날 때(처음, 2스택, 3스택)만 생기고, 최대 스택에서 독이 갱신될 때는 안 생김
+
 @export_group("기타 효과 (아무 종류에나 가능)")
 @export var regen_percent_per_second: float = 0.0   # 1초마다 최대 체력의 이 % 만큼 회복 (1 = 1%, 재생모듈)
 @export var final_flat_damage: float = 0.0          # 적에게 주는 모든 직접 공격에 '가장 마지막에' 더해지는 추가 피해 (다른 배율을 다 곱한 뒤 더함, 나무도끼 = 5). 독 같은 지속 피해에는 적용 안 됨

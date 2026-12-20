@@ -82,7 +82,7 @@ position = Vector2(-11, 3.5)
 shape = SubResource("RectangleShape2D_511ys")
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=2118400076]
-modulate = Color(0, 1.1574469, 1.3945211, 0.043137256)
+modulate = Color(0, 1.1877676, 1.2069108, 0.043)
 z_index = 4
 material = SubResource("CanvasItemMaterial_ujbdx")
 position = Vector2(13, 3)
