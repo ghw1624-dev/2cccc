@@ -78,6 +78,7 @@
 [ext_resource type="Texture2D" uid="uid://ycaby4obbjym" path="res://asat/쥐king/쥐왕-궁2.png" id="41_pltxa"]
 [ext_resource type="Texture2D" uid="uid://bch7ivlwpqb6n" path="res://asat/쥐king/쥐왕-궁3.png" id="42_ogsoj"]
 [ext_resource type="Texture2D" uid="uid://dn62xe6qj1dyw" path="res://asat/쥐king/쥐왕-궁4.png" id="43_ljspm"]
+[ext_resource type="PackedScene" uid="uid://dwq6uco7xdbt" path="res://shock_effect.tscn" id="79_ljspm"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_4kxuq"]
 animations = [{
@@ -448,6 +449,7 @@ shape = SubResource("CircleShape2D_4kxuq")
 [node name="StatusEffects" type="Node2D" parent="." unique_id=1385241354]
 script = ExtResource("26_f2kut")
 poison_effect = ExtResource("2_ksowb")
+shock_effect = ExtResource("79_ljspm")
 
 [connection signal="body_entered" from="DetectionArea" to="." method="_on_detection_area_body_entered"]
 [connection signal="body_exited" from="DetectionArea" to="." method="_on_detection_area_body_exited"]

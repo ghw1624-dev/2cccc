@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://pp6vhkfx2q3c"]
+
+[ext_resource type="Texture2D" uid="uid://cqjan7kk53ryp" path="res://godo/g스킬1.png" id="1_5uo7a"]
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_kcxqo"]
+[ext_resource type="Texture2D" uid="uid://i2av7qwx7dih" path="res://godo/g스킬2.png" id="2_kcxqo"]
+[ext_resource type="Texture2D" uid="uid://cyi2cqmudtcim" path="res://godo/g스킬3.png" id="3_8h7m1"]
+[ext_resource type="Texture2D" uid="uid://dritook727w22" path="res://godo/g스킬4.png" id="4_r0xm0"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_5uo7a")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_kcxqo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_8h7m1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_r0xm0")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="bungay" type="Node2D" unique_id=1446036248]
+script = ExtResource("1_kcxqo")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1585852168]
+modulate = Color(1.7453662, 2.3423016, 2.4075916, 1)
+sprite_frames = SubResource("SpriteFrames_jneew")
+frame_progress = 0.46776012

@@ -6,12 +6,13 @@
 [resource]
 script = ExtResource("1_ip4xn")
 id = &"\'번갯\'불에 콩 볶아먹기"
-description = "고소하네요. 이동속도가 30%상승하고, 20%확률로 전기속성이 붙습니다
+description = "고소하네요. 이동속도가 30%상승하고, 20%확률로 전기속성이 붙습니다. + 전기공격이 50%증가합니다!
 "
 icon = ExtResource("1_a8vr7")
 kind = 1
 extra_kinds = Array[int]([0])
 move_speed_bonus_percent = 30.0
+electric_damage_bonus_percent = 50.0
 element_status = &"shock"
 element_chance = 0.2
 metadata/_custom_type_script = "uid://bw1fx1allvnd5"

@@ -47,6 +47,10 @@ enum ConsumableEffect { HEAL, ADD_STACK }
 @export var regen_percent_per_second: float = 0.0   # 1초마다 최대 체력의 이 % 만큼 회복 (1 = 1%, 재생모듈)
 @export var final_flat_damage: float = 0.0          # 적에게 주는 모든 직접 공격에 '가장 마지막에' 더해지는 추가 피해 (다른 배율을 다 곱한 뒤 더함, 나무도끼 = 5). 독 같은 지속 피해에는 적용 안 됨
 
+@export_group("조력자 / 전기 강화 (아무 종류에나 가능)")
+@export var ally_damage_bonus_percent: float = 0.0      # 조력자(분신 등 "helper" 그룹)의 공격 피해 증가 % (30 = +30%). 조력자가 공격할 때 ItemManager 에게 물어봐서 적용됨
+@export var electric_damage_bonus_percent: float = 0.0  # 전기(감전) 속성이 붙은 공격의 피해 증가 % (30 = +30%). 스킬2로 전기를 부여했을 때와 감전 속성 아이템을 가졌을 때 적용
+
 @export_group("시너지 (재료 쪽)")
 @export var synergy_tags: Array[StringName] = []        # 이 아이템이 속한 시너지 계열 이름. 예) [&"cthulhu"]. 같은 계열을 N개 모으면 시너지 아이템이 추가됨
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dfw2ei0ha8a5p"]
+
+[ext_resource type="Texture2D" uid="uid://b8g42g7exv3ob" path="res://asat/images (5).jpg" id="1_4ds3a"]
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_ftaj6"]
+
+[resource]
+script = ExtResource("1_ftaj6")
+id = &"조력의 깃발"
+display_name = "조력의 깃발"
+description = "누군가를 도와주기위해 만들어진 깃발입니다. 동료의 데미지가 50 증가합니다."
+icon = ExtResource("1_4ds3a")
+ally_damage_bonus_percent = 50.0
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

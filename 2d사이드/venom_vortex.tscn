@@ -132,7 +132,6 @@ color_ramp = SubResource("GradientTexture1D_2nhgk")
 [node name="venom_vortex" type="Node2D" unique_id=1290059099]
 script = ExtResource("1_mokan")
 stage2_growth = 1.2
-chase_vertical = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=522557573]
 modulate = Color(1.1572709, 1.7463868, 1.787337, 1)

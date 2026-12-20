@@ -32,6 +32,8 @@ var _poison_leech_ratio: float = 0.0         # 독 피해 흡혈 비율 (고른 
 var _poison_bonus_damage: float = 0.0        # 독 틱마다 더해지는 추가 피해 (고른 아이템들의 합)
 var _regen_percent: float = 0.0              # 1초마다 회복하는 최대 체력 % (고른 아이템들의 합)
 var _regen_timer: float = 0.0
+var _ally_damage_percent: float = 0.0        # 조력자 공격 피해 증가 % (고른 아이템들의 합)
+var _electric_damage_percent: float = 0.0    # 전기 속성 공격 피해 증가 % (고른 아이템들의 합)
 var _final_flat_damage: float = 0.0          # 모든 직접 공격에 마지막으로 더해지는 추가 피해 (고른 아이템들의 합)
 var _weaken_rules: Array[Dictionary] = []    # 독을 걸 때 약화를 거는 규칙들 {chance, bonus_percent, duration}
 var _vortex_rules: Array[Dictionary] = []    # 독을 걸 때 독 와류 장판을 만드는 규칙들 {scene, chance, cooldown, left}
@@ -213,6 +215,8 @@ func apply_loadout_to(player: Node) -> void:
 	_regen_percent = 0.0
 	_regen_timer = 0.0
 	_final_flat_damage = 0.0
+	_ally_damage_percent = 0.0
+	_electric_damage_percent = 0.0
 	_weaken_rules.clear()
 	_vortex_rules.clear()
 	_update_synergies()
@@ -226,6 +230,8 @@ func apply_loadout_to(player: Node) -> void:
 		_poison_bonus_damage += item.poison_bonus_damage
 		_regen_percent += item.regen_percent_per_second
 		_final_flat_damage += item.final_flat_damage
+		_ally_damage_percent += item.ally_damage_bonus_percent
+		_electric_damage_percent += item.electric_damage_bonus_percent
 		if item.poison_weaken_chance > 0.0:
 			_weaken_rules.append({"chance": item.poison_weaken_chance, "bonus_percent": item.poison_weaken_bonus_percent, "duration": item.poison_weaken_duration})
 		if item.vortex_scene != null:
@@ -315,6 +321,16 @@ func _process_regen(delta: float) -> void:
 # 적이 받는 직접 공격 피해에 마지막으로 더해질 추가 피해 (나무도끼). 적의 take_damage 가 물어봄
 func get_final_flat_damage() -> float:
 	return _final_flat_damage
+
+
+# 조력자(분신 등)의 공격 피해 배율. 조력자가 공격할 때 곱함 (1.3 = +30%)
+func get_ally_damage_multiplier() -> float:
+	return 1.0 + _ally_damage_percent / 100.0
+
+
+# 전기(감전) 속성이 붙은 공격의 피해 배율 (1.3 = +30%)
+func get_electric_damage_multiplier() -> float:
+	return 1.0 + _electric_damage_percent / 100.0
 
 
 # ---------- 독 강화 (추가 피해 / 약화) ----------

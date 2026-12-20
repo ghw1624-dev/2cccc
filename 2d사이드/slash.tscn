@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://gnlltcjku211"]
+
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_g6ky6"]
+[ext_resource type="Texture2D" uid="uid://dl81yp2gb8epi" path="res://godo/g베기1.png" id="1_glx33"]
+[ext_resource type="Texture2D" uid="uid://b83egppy006a5" path="res://godo/g베기2.png" id="2_g6ky6"]
+[ext_resource type="Texture2D" uid="uid://c17bodj8uddxq" path="res://godo/g베기3.png" id="3_yhlrr"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.6,
+"texture": ExtResource("1_glx33")
+}, {
+"duration": 1.3,
+"texture": ExtResource("2_g6ky6")
+}, {
+"duration": 1.8,
+"texture": ExtResource("3_yhlrr")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 11.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
+size = Vector2(663, 409)
+
+[node name="slash" type="Node2D" unique_id=1977095021]
+script = ExtResource("1_g6ky6")
+damage = 15.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=720784755]
+modulate = Color(1.02246, 1.0468773, 1.728, 1)
+sprite_frames = SubResource("SpriteFrames_jneew")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=169401779]
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=29243164]
+position = Vector2(27.5, -11.5)
+shape = SubResource("RectangleShape2D_jneew")

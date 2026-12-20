@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://t7olrexgsg17"]
+
+[ext_resource type="Script" uid="uid://cdej1ocavveel" path="res://shuriken.gd" id="1_foqx7"]
+[ext_resource type="Texture2D" uid="uid://csybnjgh2fbg8" path="res://godo/g수리검.png" id="2_tu8ef"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_tu8ef")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_56gbp"]
+size = Vector2(380, 69)
+
+[node name="shuriken" type="Area2D" unique_id=521788366]
+collision_mask = 4
+script = ExtResource("1_foqx7")
+speed = 5000.0
+lifetime = 4.0
+spin_speed = 40.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=987833819]
+position = Vector2(19, 26)
+sprite_frames = SubResource("SpriteFrames_jneew")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=445398835]
+position = Vector2(21, -2.5)
+shape = SubResource("RectangleShape2D_56gbp")

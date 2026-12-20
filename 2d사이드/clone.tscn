@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://dtsa2o4t4rkja"]
+
+[ext_resource type="Script" uid="uid://1lhb87c3m747" path="res://ShadowClone.gd" id="1_cqhld"]
+[ext_resource type="Texture2D" uid="uid://c7qdcvb8u5bjs" path="res://godo/g도.png" id="2_hsaem"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_hsaem")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ujbdx"]
+size = Vector2(313.5, 305.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
+size = Vector2(125, 125)
+
+[node name="clone" type="CharacterBody2D" unique_id=1723468425]
+collision_layer = 2
+script = ExtResource("1_cqhld")
+electric_tint = Color(0.75126946, 1.0182375, 1.353256, 1)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1154285206]
+sprite_frames = SubResource("SpriteFrames_jneew")
+
+[node name="DetectionArea" type="Area2D" parent="." unique_id=1684525693]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=2064174144]
+position = Vector2(5, -34)
+shape = SubResource("RectangleShape2D_ujbdx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=243343681]
+position = Vector2(3.5, -35.5)
+shape = SubResource("RectangleShape2D_jneew")
