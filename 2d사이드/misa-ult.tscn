@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bwmsrsdcrl8wd" path="res://Projectile.gd" id="1_47oes"]
 [ext_resource type="Texture2D" uid="uid://b6l7j4nuib64g" path="res://misa/궁투사체.png" id="1_b83l4"]
 [ext_resource type="Texture2D" uid="uid://bcvxu7lfgbegk" path="res://misa/미사파티클.png" id="2_511ys"]
+[ext_resource type="Texture2D" uid="uid://ibsqssks6qif" path="res://misa/미사 스킬파티클.png" id="4_telp0"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_47oes"]
 animations = [{
@@ -18,11 +19,45 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_511ys"]
 size = Vector2(692, 65)
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ujbdx"]
+particles_animation = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="Gradient" id="Gradient_telp0"]
+offsets = PackedFloat32Array(0, 0.9918033, 1)
+colors = PackedColorArray(0.26968017, 0.37960815, 1.353256, 1, 0.7943224, 0.95351654, 0.9999997, 1, 0.029896248, 0.3028616, 0.36662588, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_5efqi"]
+gradient = SubResource("Gradient_telp0")
+
+[sub_resource type="Curve" id="Curve_l6coa"]
+_data = [Vector2(0.0067567676, 0.48314613), 0.0, 0.0, 0, 0, Vector2(0.6891892, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_x6b3p"]
+curve = SubResource("Curve_l6coa")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_l6coa"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 151.85
+angle_min = -487.3
+angle_max = 720.0
+scale_min = 0.0
+scale_max = 10.05
+scale_curve = SubResource("CurveTexture_x6b3p")
+scale_over_velocity_max = 188.59999
+color = Color(0.9501867, 1.2328587, 1.353256, 1)
+color_ramp = SubResource("GradientTexture1D_5efqi")
+anim_speed_max = 18.05
+
 [node name="Projectile" type="Area2D" unique_id=206078053]
 collision_mask = 5
 script = ExtResource("1_47oes")
 speed = 7000.0
-lifetime = 4.0
+lifetime = 9.0
 destroy_on_hit = false
 destroy_on_world = false
 poison_duration = 30.0
@@ -45,3 +80,16 @@ sprite_frames = SubResource("SpriteFrames_47oes")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=384708951]
 position = Vector2(-11, 3.5)
 shape = SubResource("RectangleShape2D_511ys")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=2118400076]
+modulate = Color(0, 1.1574469, 1.3945211, 0.043137256)
+z_index = 4
+material = SubResource("CanvasItemMaterial_ujbdx")
+position = Vector2(13, 3)
+amount = 36
+texture = ExtResource("4_telp0")
+lifetime = 2.97
+visibility_rect = Rect2(-300, -300, 200, 200)
+trail_lifetime = 1.95
+trail_sections = 7
+process_material = SubResource("ParticleProcessMaterial_l6coa")

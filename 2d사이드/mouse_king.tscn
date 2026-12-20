@@ -404,6 +404,7 @@ field_slam_sound = ExtResource("9_dm1g6")
 enhanced_slash_effect = ExtResource("10_yf227")
 enhanced_slash_radius = 700.0
 enhanced_slash_sound = ExtResource("11_skxhn")
+final_threshold_percent = true
 final_shelter_scene = ExtResource("13_ogsoj")
 final_wave_scene = ExtResource("14_ljspm")
 final_damage = 40.0

@@ -53,6 +53,7 @@
 [ext_resource type="Texture2D" uid="uid://c61peewduwk1u" path="res://misa/미사스택3-2.png" id="41_305gb"]
 [ext_resource type="Texture2D" uid="uid://cktto5jv8uy5f" path="res://misa/미사스택3-3.png" id="42_fp6lc"]
 [ext_resource type="Texture2D" uid="uid://yvoyf56if2ed" path="res://misa/미사스택3-4.png" id="43_64u5y"]
+[ext_resource type="Texture2D" uid="uid://rrwyu35thwwr" path="res://misa/미사스택3-5.png" id="54_mfq4b"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_onrkg"]
 animations = [{
@@ -249,6 +250,9 @@ animations = [{
 }, {
 "duration": 2.5,
 "texture": ExtResource("43_64u5y")
+}, {
+"duration": 1.5,
+"texture": ExtResource("54_mfq4b")
 }],
 "loop": 0,
 "name": &"stack3",
@@ -319,7 +323,7 @@ modulate = Color(2.3897107, 2.454227, 2.4281354, 1)
 position = Vector2(26.000002, -3.0000002)
 scale = Vector2(0.425, 0.425)
 sprite_frames = SubResource("SpriteFrames_jneew")
-animation = &"stack3"
+animation = &"stack1"
 frame = 3
 frame_progress = 1.0
 

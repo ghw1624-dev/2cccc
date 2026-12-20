@@ -151,7 +151,8 @@ signal restore_background(duration: float) # 배경을 원래대로 돌려 달�
 @export var parry_stack_gain: int = 1             # 패링 성공 시 얻는 스택 (패링 구현 후 on_parry_success() 호출)
 @export var skill1_recast_cost: int = 1           # 스킬1 쿨타임 중 스택을 이만큼 소모하면 쿨타임 없이 재사용
 @export var ultimate_recast_cost: int = 3         # 궁극기 쿨타임 중 스택을 이만큼 소모하면 쿨타임 없이 재사용
-@export var stack_hide_after_anim: bool = true    # true면 스택 애니메이션을 한 번 재생하고 끝나면 숨김 (스택이 바뀌면 다시 표시)
+@export var stack_hide_after_anim: bool = true    # true면 스택이 바뀔 때마다 잠깐 보였다가 숨김. false면 스택이 있는 동안 계속 보임
+@export var stack_show_time: float = 2.0          # 스택이 바뀐 뒤 표시를 유지하는 시간(초). 0이면 애니메이션이 한 번 끝나면 바로 숨김. 늘든 줄든 바뀔 때마다 다시 이 시간만큼 보임
 @export var stack_anim_prefix: StringName = &"stack"  # 스택 애니메이션 이름 앞부분 (stack1, stack2, stack3)
 signal stacks_changed(current: int, maximum: int)
 
@@ -186,6 +187,7 @@ var _skill1_free_cast: bool = false  # 스택으로 쿨타임 없이 쓴 스킬1
 var _ult_free_cast: bool = false     # 스택으로 쿨타임 없이 쓴 궁극기인지
 var _bg_dimmed: bool = false         # 궁극기 연출로 배경을 어둡게 한 상태인지
 var _zoomed_in: bool = false         # 궁극기 연출로 카메라를 줌인한 상태인지
+var _stack_show_left: float = 0.0    # 스택 표시를 숨기기까지 남은 시간
 
 
 func _ready() -> void:
@@ -199,7 +201,7 @@ func _ready() -> void:
 	add_to_group("player")  # 보스가 이 그룹을 감지합니다
 	if stack_sprite:
 		stack_sprite.animation_finished.connect(_on_stack_anim_finished)
-	_update_stack_visual()  # 시작할 때는 스택이 0이라 표시를 숨김
+	_update_stack_visual(false)  # 시작할 때는 스택이 0이라 표시를 숨김
 	health = max_health
 	_apply_item_loadout()  # 시작 때 고른 아이템 효과 적용
 	_hit_flash = HitFlash.new()
@@ -255,28 +257,46 @@ func _set_stacks(value: int) -> void:
 	stacks_changed.emit(stacks, max_stacks)
 
 
-# 스택 수에 맞는 애니메이션(stack1/2/3)을 StackEffect 노드에서 재생. 스택이 0이면 숨김
-func _update_stack_visual() -> void:
+# 스택이 바뀔 때마다(늘 때도, 줄 때도) 스택 수에 맞는 애니메이션(stack1/2/3)을 StackEffect 노드에서 다시 재생해서 보여줌
+# 스택이 0이 되면: stack0 애니메이션이 있으면 그걸 보여주고(사라지는 연출), 없으면 바로 숨김
+func _update_stack_visual(from_change: bool = true) -> void:
 	if stack_sprite == null:
 		return
-	if stacks <= 0:
-		stack_sprite.stop()
-		stack_sprite.visible = false
-		return
 	var anim_name := StringName("%s%d" % [stack_anim_prefix, stacks])
-	if stack_sprite.sprite_frames == null or not stack_sprite.sprite_frames.has_animation(anim_name):
+	var has_anim: bool = stack_sprite.sprite_frames != null and stack_sprite.sprite_frames.has_animation(anim_name)
+	if stacks <= 0 and not (from_change and has_anim):
+		_hide_stack_visual()
+		return
+	if not has_anim:
 		push_warning("스택 애니메이션 '%s'을(를) 찾을 수 없어요. StackEffect의 SpriteFrames 이름을 확인하세요." % anim_name)
 		return
-	if stack_hide_after_anim:
-		# 끝나면 숨기기 위해 반복을 꺼서 animation_finished가 발생하게 함
+	if stack_hide_after_anim and stack_show_time <= 0.0:
+		# 애니메이션을 한 번 재생하고 끝나면 숨기기 위해 반복을 꺼서 animation_finished가 발생하게 함
 		stack_sprite.sprite_frames.set_animation_loop(anim_name, false)
 	stack_sprite.visible = true
-	stack_sprite.play(anim_name)
+	stack_sprite.stop()
+	stack_sprite.play(anim_name)  # 같은 스택 수로 다시 바뀌어도 처음부터 다시 재생
+	_stack_show_left = stack_show_time if (stack_hide_after_anim and stack_show_time > 0.0) else 0.0
 
 
-# 스택 애니메이션이 한 번 다 재생되면 숨김 (스택이 늘거나 줄면 _update_stack_visual()이 다시 보여줌)
+func _hide_stack_visual() -> void:
+	_stack_show_left = 0.0
+	stack_sprite.stop()
+	stack_sprite.visible = false
+
+
+# 스택 표시를 stack_show_time 동안 보여준 뒤 숨김
+func _tick_stack_visual(delta: float) -> void:
+	if _stack_show_left <= 0.0:
+		return
+	_stack_show_left -= delta
+	if _stack_show_left <= 0.0 and stack_sprite != null:
+		stack_sprite.visible = false
+
+
+# 스택 애니메이션이 한 번 다 재생되면 숨김 (stack_show_time 이 0일 때만. 바뀔 때마다 _update_stack_visual()이 다시 보여줌)
 func _on_stack_anim_finished() -> void:
-	if stack_hide_after_anim:
+	if stack_hide_after_anim and stack_show_time <= 0.0:
 		stack_sprite.visible = false
 
 
@@ -506,6 +526,7 @@ func _physics_process(delta: float) -> void:
 	skill2_cooldown_left = max(skill2_cooldown_left - delta, 0.0)
 	ultimate_cooldown_left = max(ultimate_cooldown_left - delta, 0.0)
 	buff_time_left = max(buff_time_left - delta, 0.0)
+	_tick_stack_visual(delta)
 
 	# 일정 시간(기본 40초)마다 스택 1개 자동 획득
 	if stacks < max_stacks:

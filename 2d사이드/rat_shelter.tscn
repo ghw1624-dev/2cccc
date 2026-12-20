@@ -39,6 +39,7 @@ animations = [{
 script = ExtResource("1_grjej")
 cover_size = Vector2(499, 800)
 fade_time = 3.0
+check_height = true
 show_debug_area = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2027396221]

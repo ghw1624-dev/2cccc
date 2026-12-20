@@ -162,4 +162,17 @@ func _finish_destroy() -> void:
 		_trail.emitting = false
 		_trail.reparent(get_parent())
 		get_tree().create_timer(trail_lifetime + 0.2).timeout.connect(_trail.queue_free)
+	_release_particles()
 	queue_free()
+
+
+# 씬에 직접 만들어 둔 파티클도 투사체와 같이 지워지지 않게: 새 입자 방출만 멈추고, 이미 나온 입자는 끝까지 재생
+func _release_particles() -> void:
+	for child in get_children():
+		if child == _trail:
+			continue
+		if child is GPUParticles2D or child is CPUParticles2D:
+			child.emitting = false
+			child.reparent(get_parent(), true)  # true = 지금 위치 그대로 유지
+			var life: float = child.lifetime / maxf(child.speed_scale, 0.01) + 0.2
+			get_tree().create_timer(life).timeout.connect(child.queue_free)
