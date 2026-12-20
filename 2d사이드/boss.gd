@@ -9,7 +9,7 @@ extends CharacterBody2D
 #   3) 평타 → 꼬리 회전 → 큰 솟아오름(S!) → 점프 내려찍기
 #   [2페이즈]
 #   1) 점프 내려찍기 → 점프 내려찍기 → 솟아오름
-#   2) 평타(1연 베기) → 3연속 베기 → 3연속 베기 → (새 공격 추가 예정)
+#   2) 평타(1연 베기) → 3연속 베기 → 3연속 베기 → 강화 베기
 #   3) 꼬리 회전 → 큰 솟아오름(S!) → 큰 솟아오름(S!)
 #   행동 설명:
 #   평타 : 0.5초 대기모션 → 플레이어 쪽으로 대쉬하며 베기
@@ -17,6 +17,7 @@ extends CharacterBody2D
 #   솟아오름 : 무기를 휘두르면 땅 솟아오름 투사체가 플레이어 쪽으로 달려감 (S!는 크고 빠름)
 #   꼬리 회전 : 회전 → 꼬리로 횡 휩쓸기(피해 10) → 0.5초 뒤 내려찍기(피해 30, 화면 흔들림, 플레이어 약하게 뜸 + 1초 못 움직임)
 #   충격파장 (2페이즈 전용) : 한 사이클(위 패턴 하나)이 2번 끝날 때마다 사용. 손에 에너지를 쥐고 → 플레이어 위치에서 솟아나는 공격 2번(1초 간격) → 2초 충전 후 큰 범위 내려치기
+#   강화 베기 (2페이즈 전용) : 0.5초 준비 → 보스가 사라지고 플레이어 쪽으로 빠르게 이동하며, 주변 일대에 참격 이펙트만 연속으로 나타남 (랜덤 회전 / 랜덤 애니메이션)
 #   점프 내려찍기 : 웅크렸다가 뛰어올라 곡선으로 플레이어 위로 이동 → 잠깐 멈췄다가 내려찍으며 충격파
 # 참격과 투사체는 플레이어의 take_damage()로 피해를 줍니다.
 #
@@ -34,8 +35,8 @@ extends CharacterBody2D
 #       그래서 _ready()에서 다시 connect 하지 않습니다.
 
 enum State { IDLE, ATTACK, DEAD, TRANSITION }
-enum AttackKind { BASIC, COMBO, RANGED, S_RANGED, TAIL, JUMP_SLAM, FIELD }
-enum AttackPhase { WINDUP, DASH, GAP, CAST, TAIL_SWEEP, TAIL_SLAM, JUMP_RISE, JUMP_HOVER, JUMP_FALL, FIELD_CAST, FIELD_CHARGE, FIELD_SLAM, RECOVER }
+enum AttackKind { BASIC, COMBO, RANGED, S_RANGED, TAIL, JUMP_SLAM, FIELD, ENHANCED, FINAL }
+enum AttackPhase { WINDUP, DASH, GAP, CAST, TAIL_SWEEP, TAIL_SLAM, JUMP_RISE, JUMP_HOVER, JUMP_FALL, FIELD_CAST, FIELD_CHARGE, FIELD_SLAM, ENH_SLASH, FINAL_WAVE, RECOVER }
 
 @export var idle_animation: StringName = &"idle"
 @export var run_animation: StringName = &"run"                  # 이동할 때 재생
@@ -108,6 +109,8 @@ signal engaged  # 플레이어를 처음 감지했을 때 한 번 발생 (보스
 @export var phase2_damage_multiplier: float = 1.5            # 2페이즈 피해 배율
 @export var phase2_speed_multiplier: float = 1.5             # 2페이즈 이동/대쉬/점프 속도 배율
 @export var phase2_combo_windup_time: float = 1.0            # 2페이즈 3연속 베기 시작 딜레이(초). 1페이즈는 combo_windup_time
+@export var phase2_attack_cooldown: float = 0.0              # 2페이즈에서 공격이 끝난 뒤 다음 공격까지의 대기시간(초). 1페이즈는 attack_cooldown
+@export var phase2_recover_multiplier: float = 0.0           # 2페이즈에서 공격 직후 굳어 있는 시간(recover_time 등)에 곱하는 배율 (0 = 딜레이 없음, 1 = 1페이즈와 같음)
 @export var phase2_sound: AudioStream                        # 변신할 때 효과음
 signal dim_background(duration: float)     # 배경을 서서히 어둡게 해 달라는 신호 (stage_dimmer.gd 가 받음)
 signal restore_background(duration: float) # 배경을 원래대로 돌려 달라는 신호
@@ -142,6 +145,55 @@ signal phase_changed(new_phase: int)                         # 2페이즈에 진
 @export var field_cast_sound: AudioStream        # 솟아나는 공격을 낼 때
 @export var field_charge_sound: AudioStream      # 에너지를 모으기 시작할 때
 @export var field_slam_sound: AudioStream        # 큰 공격이 터질 때
+
+# ---------- 강화 베기 (2페이즈 전용) ----------
+@export var enhanced_ready_animation: StringName = &"enhanced_ready"   # 준비 애니메이션 (없으면 attack_ready)
+@export var enhanced_slash_effect: PackedScene   # 참격 이펙트 씬 (skill_effect.gd + AnimatedSprite2D + Hitbox). 아래 애니메이션 목록 중 하나를 랜덤 재생
+@export var enhanced_slash_animations: Array[StringName] = [&"slash1", &"slash2", &"slash3", &"slash4", &"slash5"]  # 참격 이펙트 씬 안의 애니메이션 이름들 (매번 랜덤으로 하나 선택)
+@export var enhanced_slash_scenes: Array[PackedScene] = []   # 참격을 애니메이션이 아니라 씬 5개로 나눠 만들었다면 여기에 넣기 (비어 있지 않으면 이 중 랜덤 씬을 사용)
+@export var enhanced_windup_time: float = 0.5    # 준비 시간(초). 마지막 telegraph_time 동안 하얀 외곽선 예고
+@export var enhanced_slash_count: int = 18       # 연속으로 베는 횟수
+@export var enhanced_slash_interval: float = 0.12  # 베기와 베기 사이 간격(초). 작을수록 와바바박 빠르게
+@export var enhanced_move_speed: float = 2500.0  # 베는 동안 플레이어 쪽으로 이동하는 최고 속도(px/s)
+@export var enhanced_slash_radius: float = 140.0 # 참격 이펙트가 플레이어 주변 이 반경 안에서 랜덤한 위치에 나타남
+@export var enhanced_damage: float = 6.0         # 베기 1회당 피해
+@export var enhanced_end_delay: float = 0.2      # 마지막 베기 뒤 보스가 다시 나타나기까지(초)
+@export var enhanced_recover_time: float = 0.8   # 다시 나타난 뒤 굳어 있는 시간(초)
+@export var enhanced_slash_sound: AudioStream    # 베기마다 재생되는 효과음
+@export var enhanced_guard_damage_ratio: float = 0.25  # 강화 베기에 한해, 플레이어가 방어 중이면 받는 피해 비율 (0.25 = 1/4). 평소 방어는 미사의 guard_damage_reduction 을 따름
+@export var enhanced_dim_enabled: bool = true    # 준비할 때 배경이 서서히 어두워지는 연출 (충격파장 3번째 공격과 같음)
+@export var enhanced_restore_on_start: bool = false  # true면 베기가 시작되는 순간 밝아짐 / false면 베기가 모두 끝나고 보스가 다시 나타날 때 밝아짐
+@export var enhanced_restore_time: float = 0.3   # 밝아지는 데 걸리는 시간(초)
+
+# ---------- 쥐떼 쓰나미 (마지막 패턴) ----------
+# 체력이 final_health_threshold 이하가 되면, 하던 공격이 끝난 뒤 이 공격을 한 번 사용함.
+# 사용하기 전까지(쥐떼를 내보내기 전까지)는 피해를 final_damage_ratio 만큼만 받고, 이 공격이 끝나기 전엔 죽지 않음.
+# 준비하는 동안 구조물(final_shelter_scene, rat_shelter.gd)이 생기고, 그 안에 있으면 쥐떼(final_wave_scene, rat_tide.gd)의 피해를 받지 않음.
+@export_group("쥐떼 쓰나미 (마지막 패턴)")
+@export var final_enabled: bool = true
+@export var final_health_threshold: float = 10.0        # 이 체력 이하가 되면 발동 (final_threshold_percent 가 켜져 있으면 최대 체력의 % 로 읽음)
+@export var final_threshold_percent: bool = false       # true 면 위 값을 % 로 사용 (10 = 최대 체력의 10%)
+@export_range(0.0, 1.0) var final_damage_ratio: float = 0.05  # 발동 후 쥐떼를 내보내기 전까지 받는 피해 비율 (0.05 = 5%)
+@export var final_ready_animation: StringName = &"final_ready"  # 준비 자세 (없으면 attack_ready)
+@export var final_cast_animation: StringName = &"final_cast"    # 쥐떼를 내보내는 모션 (없으면 ranged_attack)
+@export var final_shelter_scene: PackedScene            # 준비할 때 생기는 구조물 씬 (rat_shelter.gd 를 루트에 붙임)
+@export var final_wave_scene: PackedScene               # 쥐떼 쓰나미 씬 (rat_tide.gd 를 루트에 붙임)
+@export var final_windup_time: float = 2.5              # 준비 시간(초). 이 동안 구조물이 생기고 플레이어가 들어갈 시간
+@export var final_shelter_distance: float = 300.0       # 구조물이 플레이어 앞(보스 쪽)으로 이만큼 떨어진 곳에 생김
+@export var final_shelter_offset: Vector2 = Vector2.ZERO  # 구조물 위치 보정 (x = 위치 기준, y = 보스 y 기준) - 바닥에 맞추세요
+@export var final_wave_offset: Vector2 = Vector2.ZERO   # 쥐떼 y 위치 보정 (보스 y 기준). 쓰나미 높이가 화면을 덮도록 맞추세요
+@export var final_wave_speed: float = 900.0             # 쥐떼가 지나가는 속도 (px/초)
+@export var final_wave_margin: float = 400.0            # 화면 밖 얼마나 먼 곳에서 출발해서 반대편 밖까지 갈지
+@export var final_damage: float = 8.0                   # 쥐떼에 닿아 있는 동안 한 번에 들어가는 피해 (2페이즈 배율 적용)
+@export var final_tick_interval: float = 0.15           # 닿아 있는 동안 피해가 들어가는 간격(초)
+@export var final_guard_damage_ratio: float = 1.0       # 방어 중 받는 비율 (1 = 방어해도 줄지 않음, -1 = 일반 방어 규칙)
+@export var final_wave_end_delay: float = 0.8           # 쥐떼가 다 지나간 뒤 구조물이 사라지고 굳어 있는 시간(초)
+@export var final_recover_time: float = 1.0
+@export var final_dim_enabled: bool = true              # 준비하는 동안 배경을 어둡게 함
+@export var final_restore_time: float = 0.3
+@export var final_shake_strength: float = 8.0           # 쥐떼가 지나가는 동안 화면 흔들림 (0이면 없음)
+@export var final_windup_sound: AudioStream
+@export var final_release_sound: AudioStream
 
 # ---------- 행동 패턴 (아래 패턴 중 하나가 랜덤으로 선택되어 순서대로 진행) ----------
 @export var basic_when_close: bool = true        # true면 플레이어가 attack_range 안에 있을 때 새 패턴 전에 평타를 한 번 사용
@@ -226,15 +278,20 @@ var _patterns: Array = [
 # 2페이즈 패턴 목록
 var _patterns_phase2: Array = [
 	[AttackKind.JUMP_SLAM, AttackKind.JUMP_SLAM, AttackKind.RANGED],                          # 1) 점프 → 점프 → 솟아오름
-	[AttackKind.BASIC, AttackKind.COMBO, AttackKind.COMBO],                                   # 2) 1연 베기 → 3연 베기 → 3연 베기 (새 공격은 나중에 끝에 추가)
+	[AttackKind.BASIC, AttackKind.COMBO, AttackKind.COMBO, AttackKind.ENHANCED],              # 2) 1연 베기 → 3연 베기 → 3연 베기 → 강화 베기
 	[AttackKind.TAIL, AttackKind.S_RANGED, AttackKind.S_RANGED],                              # 3) 꼬리 → 큰 솟아오름 → 큰 솟아오름
 ]
 var pattern_queue: Array[AttackKind] = []  # 지금 진행 중인 패턴에서 남은 행동들
 var _last_pattern: int = -1
 var _filler_done: bool = false   # 패턴 사이의 평타를 이미 했는지
 var _bg_dimmed: bool = false      # 지금 배경을 어둡게 한 상태인지
+var _invincible: bool = false     # 강화 베기로 사라져 있는 동안 무적
+var enh_slashes_left: int = 0     # 강화 베기에서 남은 베기 횟수
 var field_step: int = 1           # 충격파장에서 지금 몇 번째 솟아나는 공격인지 (1, 2)
 var _cycles: int = 0              # 2페이즈에서 끝낸 패턴 사이클 수
+var _final_triggered: bool = false  # 쥐떼 쓰나미 조건을 이미 만족했는지 (한 번만 발동)
+var _final_pending: bool = false    # 발동 대기 중: 피해가 줄어들고, 공격이 끝나면 곧바로 쥐떼 쓰나미를 씀
+var _shelter: Node = null           # 지금 떠 있는 구조물
 var phase: int = 1                # 현재 페이즈 (1 또는 2)
 var _transition_left: float = 0.0  # 변신 연출이 끝날 때까지 남은 시간 (애니메이션이 있으면 애니메이션 종료로 끝남)
 var _outline: AnimatedSprite2D = null  # 예고용 하얀 외곽선 (원본 스프라이트 위에 겹침)
@@ -297,6 +354,14 @@ func _physics_process(delta: float) -> void:
 	# 공격 중에는 공격 패턴이 움직임을 전부 결정함
 	if state == State.ATTACK:
 		_attack_state(delta)
+		move_and_slide()
+		return
+
+	# 마지막 패턴 발동 대기 중이고 지금 아무 공격도 안 하면 바로 쥐떼 쓰나미를 시작
+	if _final_pending:
+		pattern_queue.clear()
+		pattern_queue.append(AttackKind.FINAL)
+		_start_attack(AttackKind.FINAL)
 		move_and_slide()
 		return
 
@@ -392,6 +457,18 @@ func _start_attack(kind: AttackKind) -> void:
 			phase_time_left = jump_windup_time
 		AttackKind.FIELD:
 			phase_time_left = field_windup_time
+		AttackKind.ENHANCED:
+			phase_time_left = enhanced_windup_time
+			if enhanced_dim_enabled:
+				_bg_dimmed = true
+				dim_background.emit(enhanced_windup_time)  # 준비하는 동안 서서히 어두워짐
+		AttackKind.FINAL:
+			phase_time_left = final_windup_time
+			_play_sfx(final_windup_sound)
+			_spawn_final_shelter()
+			if final_dim_enabled:
+				_bg_dimmed = true
+				dim_background.emit(final_windup_time)
 	velocity.x = 0.0
 	if kind == AttackKind.TAIL:
 		_play_or(tail_spin_animation, windup_animation)  # 회전하는 준비 모션
@@ -399,6 +476,10 @@ func _start_attack(kind: AttackKind) -> void:
 		_play_or(jump_ready_animation, windup_animation)  # 웅크리는 준비 모션
 	elif kind == AttackKind.FIELD:
 		_play_or(field_ready_animation, windup_animation)  # 한 손을 들고 에너지를 쥐는 모션
+	elif kind == AttackKind.ENHANCED:
+		_play_or(enhanced_ready_animation, windup_animation)  # 강화 베기 준비 자세
+	elif kind == AttackKind.FINAL:
+		_play_or(final_ready_animation, windup_animation)  # 쥐떼 쓰나미 준비 자세
 	elif kind == AttackKind.RANGED:
 		_play_or(ranged_ready_animation, windup_animation)  # 솟아오름 준비 자세
 	elif kind == AttackKind.S_RANGED:
@@ -434,6 +515,10 @@ func _attack_state(delta: float) -> void:
 					_start_jump_rise()
 				elif attack_kind == AttackKind.FIELD:
 					_start_field_cast(1)
+				elif attack_kind == AttackKind.ENHANCED:
+					_start_enhanced_slash()
+				elif attack_kind == AttackKind.FINAL:
+					_start_final_wave()
 				elif _is_ranged_attack():
 					_start_cast()
 				else:
@@ -451,7 +536,7 @@ func _attack_state(delta: float) -> void:
 					_play_or(windup_animation, idle_animation)  # 다음 베기를 준비하는 동안에도 준비 동작 유지
 				else:
 					attack_phase = AttackPhase.RECOVER
-					phase_time_left = recover_time
+					phase_time_left = _recover(recover_time)
 					_play(idle_animation)
 		AttackPhase.GAP:
 			velocity.x = 0.0
@@ -474,7 +559,7 @@ func _attack_state(delta: float) -> void:
 					cast_spawned = true
 					_spawn_ground_wave()
 				attack_phase = AttackPhase.RECOVER
-				phase_time_left = recover_time
+				phase_time_left = _recover(recover_time)
 				_play(idle_animation)
 		AttackPhase.TAIL_SWEEP:
 			# 꼬리로 횡 휩쓸기 모션이 끝나면 내려찍기 전 간격(tail_slam_delay)을 기다림
@@ -495,7 +580,7 @@ func _attack_state(delta: float) -> void:
 					cast_spawned = true
 					_slam_impact()
 				attack_phase = AttackPhase.RECOVER
-				phase_time_left = recover_time
+				phase_time_left = _recover(recover_time)
 				_play(idle_animation)
 		AttackPhase.JUMP_RISE:
 			# 위로 뛰어오르면서 동시에 플레이어 쪽으로 이동 (곡선). 위로 오르는 속도는 정점에서 0이 되도록 점점 느려짐
@@ -553,7 +638,23 @@ func _attack_state(delta: float) -> void:
 					cast_spawned = true
 					_field_big_impact()
 				attack_phase = AttackPhase.RECOVER
-				phase_time_left = field_recover_time
+				phase_time_left = _recover(field_recover_time)
+				_play(idle_animation)
+		AttackPhase.ENH_SLASH:
+			# 보스는 보이지 않고 플레이어 쪽으로 빠르게 이동하며, 간격마다 참격 이펙트를 하나씩 만듦
+			_enhanced_move()
+			if phase_time_left <= 0.0:
+				if enh_slashes_left > 0:
+					_enhanced_slash_once()
+				else:
+					_end_enhanced_slash()
+		AttackPhase.FINAL_WAVE:
+			# 쥐떼가 화면을 지나가는 동안 제자리에서 기다림. 다 지나가면 구조물이 사라지고 잠깐 굳어 있음
+			velocity.x = 0.0
+			if phase_time_left <= 0.0:
+				_dismiss_shelter()
+				attack_phase = AttackPhase.RECOVER
+				phase_time_left = final_recover_time
 				_play(idle_animation)
 		AttackPhase.RECOVER:
 			velocity.x = 0.0
@@ -601,11 +702,16 @@ func _finish_attack() -> void:
 		if pattern_queue.is_empty():  # 패턴 하나(사이클)가 끝남
 			if attack_kind == AttackKind.FIELD:
 				_cycles = 0
+			elif attack_kind == AttackKind.FINAL:
+				pass  # 마지막 패턴은 사이클 횟수에 넣지 않음
 			elif phase == 2:
 				_cycles += 1
 	elif pattern_queue.is_empty():
 		_filler_done = true  # 패턴 사이에 끼운 평타가 끝남 → 다음엔 새 패턴
-	attack_cooldown_left = attack_cooldown
+	anim.visible = true  # 강화 베기 도중에 끊겨도 보스는 반드시 다시 보이게
+	_invincible = false
+	_dismiss_shelter()
+	attack_cooldown_left = _post_attack_cooldown()
 	_restore_bg(field_restore_time)  # 혹시 도중에 끊겼어도 배경은 반드시 복구
 	_set_telegraph(false)
 	state = State.IDLE
@@ -796,6 +902,162 @@ func _field_big_impact() -> void:
 		Input.start_joy_vibration(device, 0.6, 1.0, 0.35)
 
 
+# 강화 베기 시작: 보스가 사라지고 연속 베기 단계로 들어감 (첫 베기는 바로)
+func _start_enhanced_slash() -> void:
+	attack_phase = AttackPhase.ENH_SLASH
+	enh_slashes_left = maxi(enhanced_slash_count, 1)
+	anim.visible = false  # 보스는 보이지 않고 참격 이펙트만 보임
+	if enhanced_restore_on_start:
+		_restore_bg(enhanced_restore_time)
+	_invincible = true    # 사라져 있는 동안 무적
+	_enhanced_slash_once()
+
+
+# 베기 한 번: 랜덤 참격 이펙트를 플레이어 주변에 만들고, 다음 베기까지 간격을 둠
+func _enhanced_slash_once() -> void:
+	enh_slashes_left -= 1
+	phase_time_left = enhanced_slash_interval if enh_slashes_left > 0 else enhanced_end_delay
+	_play_sfx(enhanced_slash_sound)
+	var scene: PackedScene = enhanced_slash_effect
+	if not enhanced_slash_scenes.is_empty():
+		scene = enhanced_slash_scenes[randi() % enhanced_slash_scenes.size()]
+	if scene == null:
+		return  # 참격 씬이 아직 없으면 이동만 함
+	var t := _get_closest_target()
+	var center: Vector2 = t.global_position if t != null else global_position
+	var effect := scene.instantiate()
+	if "damage" in effect:
+		effect.damage = enhanced_damage * _phase_damage()
+	if "target_group" in effect:
+		effect.target_group = player_group
+	if "guard_damage_ratio" in effect:
+		effect.guard_damage_ratio = enhanced_guard_damage_ratio  # 방어 중이면 이 비율만 피해
+	if "effect_animation" in effect and enhanced_slash_scenes.is_empty() and not enhanced_slash_animations.is_empty():
+		effect.effect_animation = enhanced_slash_animations[randi() % enhanced_slash_animations.size()]  # 랜덤 참격 애니메이션
+	get_parent().add_child(effect)
+	if effect is Node2D:
+		var offset := Vector2.from_angle(randf() * TAU) * randf() * enhanced_slash_radius
+		effect.global_position = center + offset
+		effect.rotation = randf() * TAU  # 랜덤 회전
+
+
+# 베는 동안 (보이지 않는) 보스가 플레이어 쪽으로 빠르게 이동
+func _enhanced_move() -> void:
+	var t := _get_closest_target()
+	if t == null or enh_slashes_left <= 0:
+		velocity.x = 0.0
+		return
+	var dx: float = t.global_position.x - global_position.x
+	var max_speed: float = enhanced_move_speed * _phase_speed()
+	velocity.x = clampf(dx / maxf(enhanced_slash_interval, 0.02), -max_speed, max_speed)
+	_set_facing(dx)
+
+
+# 마지막 베기 뒤: 보스가 다시 나타나고 잠깐 굳어 있음
+func _end_enhanced_slash() -> void:
+	velocity.x = 0.0
+	anim.visible = true
+	_invincible = false
+	_restore_bg(enhanced_restore_time)  # 베기가 모두 끝나면 밝아짐
+	attack_phase = AttackPhase.RECOVER
+	phase_time_left = _recover(enhanced_recover_time)
+	_play(idle_animation)
+
+
+# ---------- 쥐떼 쓰나미 ----------
+# 쥐떼가 가는 방향: 보스에서 플레이어 쪽 (플레이어가 없으면 보던 방향)
+func _final_dir() -> float:
+	var t := _get_closest_target()
+	if t != null:
+		var dx: float = t.global_position.x - global_position.x
+		if dx != 0.0:
+			return signf(dx)
+	return _facing_dir()
+
+
+# 준비 시작: 플레이어와 보스 사이(플레이어 앞)에 구조물을 만듦
+func _spawn_final_shelter() -> void:
+	_dismiss_shelter()
+	if final_shelter_scene == null:
+		return
+	var dir: float = _final_dir()
+	var t := _get_closest_target()
+	var x: float
+	if t != null:
+		var dist: float = minf(final_shelter_distance, absf(t.global_position.x - global_position.x))
+		x = t.global_position.x - dir * dist
+	else:
+		x = global_position.x + dir * final_shelter_distance
+	_shelter = final_shelter_scene.instantiate()
+	get_parent().add_child(_shelter)
+	if _shelter is Node2D:
+		_shelter.global_position = Vector2(x, global_position.y) + final_shelter_offset
+
+
+func _dismiss_shelter() -> void:
+	if is_instance_valid(_shelter):
+		if _shelter.has_method("disappear"):
+			_shelter.disappear()
+		else:
+			_shelter.queue_free()
+	_shelter = null
+
+
+# 준비가 끝남: 쥐떼를 내보냄. 이 순간부터 피해 감소가 풀림
+func _start_final_wave() -> void:
+	attack_phase = AttackPhase.FINAL_WAVE
+	_final_pending = false
+	_restore_bg(final_restore_time)
+	_face_target()
+	var a: StringName = final_cast_animation
+	if not anim.sprite_frames.has_animation(a):
+		a = ranged_animation if anim.sprite_frames.has_animation(ranged_animation) else attack_animation
+	_play_restart(a)
+	_play_sfx(final_release_sound)
+	var travel_time: float = _spawn_rat_tide()
+	phase_time_left = travel_time + final_wave_end_delay
+	if final_shake_strength > 0.0:
+		var cam := get_viewport().get_camera_2d()
+		if cam != null and cam.has_method("shake"):
+			cam.shake(final_shake_strength, travel_time)
+
+
+# 화면 한쪽 밖에서 반대쪽 밖까지 가는 쥐떼를 만들고, 지나가는 데 걸리는 시간을 돌려줌
+func _spawn_rat_tide() -> float:
+	var dir: float = _final_dir()
+	var center_x: float = global_position.x
+	var half_w: float = 1000.0
+	var cam := get_viewport().get_camera_2d()
+	if cam != null:
+		center_x = cam.get_screen_center_position().x
+		half_w = get_viewport_rect().size.x / maxf(cam.zoom.x, 0.01) * 0.5
+	var start_x: float = center_x - dir * (half_w + final_wave_margin)
+	var end_x: float = center_x + dir * (half_w + final_wave_margin)
+	var speed: float = maxf(final_wave_speed * _phase_speed(), 1.0)
+	var travel_time: float = absf(end_x - start_x) / speed
+	if final_wave_scene == null:
+		return travel_time  # 쥐떼 씬이 아직 없으면 모션과 시간만 진행
+	var wave := final_wave_scene.instantiate()
+	if "direction" in wave:
+		wave.direction = dir
+	if "end_x" in wave:
+		wave.end_x = end_x
+	if "speed" in wave:
+		wave.speed = speed
+	if "damage" in wave:
+		wave.damage = final_damage * _phase_damage()
+	if "tick_interval" in wave:
+		wave.tick_interval = final_tick_interval
+	if "target_group" in wave:
+		wave.target_group = player_group
+	if "guard_damage_ratio" in wave:
+		wave.guard_damage_ratio = final_guard_damage_ratio
+	get_parent().add_child(wave)
+	if wave is Node2D:
+		wave.global_position = Vector2(start_x, global_position.y) + final_wave_offset
+	return travel_time
+
+
 # 점프 내려찍기 1단계: 위로 뛰어오름
 func _start_jump_rise() -> void:
 	attack_phase = AttackPhase.JUMP_RISE
@@ -822,7 +1084,7 @@ func _jump_impact() -> void:
 	for device in Input.get_connected_joypads():
 		Input.start_joy_vibration(device, 0.5, 0.9, 0.25)
 	attack_phase = AttackPhase.RECOVER
-	phase_time_left = jump_recover_time
+	phase_time_left = _recover(jump_recover_time)
 	_play(idle_animation)
 
 
@@ -887,14 +1149,30 @@ func _spawn_ground_wave() -> void:
 # 피해를 받음 (플레이어의 공격 이펙트/투사체, 상태효과의 지속 피해가 호출). 체력이 바뀌면 health_changed로 체력바가 갱신됨
 # kind: 피해 종류 (&"normal", &"poison", &"burn" 등). 피해 숫자의 색을 정하는 데 쓰임
 func take_damage(amount: float, kind: StringName = &"normal") -> void:
-	if state == State.DEAD or state == State.TRANSITION:
-		return
-	health = clamp(health - amount, 0.0, max_health)
+	if state == State.DEAD or state == State.TRANSITION or _invincible:
+		return  # 죽었거나, 변신 중이거나, 강화 베기로 사라져 있는 동안은 피해를 받지 않음
+	if status != null and status.has_method("damage_taken_multiplier"):
+		amount *= status.damage_taken_multiplier()  # 약화(맹독주사기) 상태면 받는 모든 피해 증가
+	if kind == &"normal" and amount > 0.0:
+		# 직접 공격에만: 어둠이면 고정 피해 증가, 그 뒤 아이템(나무도끼)의 추가 피해가 가장 마지막으로 더해짐
+		if status != null and status.has_method("flat_damage_taken"):
+			amount += status.flat_damage_taken()
+		var im := get_node_or_null("/root/ItemManager")
+		if im != null and im.has_method("get_final_flat_damage"):
+			amount += im.get_final_flat_damage()
+	var lowest: float = 0.0
+	if _final_pending:
+		amount *= final_damage_ratio  # 마지막 패턴을 쓰기 전까지는 피해를 조금만 받음
+		lowest = minf(1.0, health)    # 그리고 쥐떼 쓰나미를 쓰기 전에는 죽지 않음
+	health = clamp(health - amount, lowest, max_health)
 	health_changed.emit(health, max_health)
 	_show_damage_number(amount, kind)
 	_on_hit_feedback(kind)
 	if health <= 0.0:
 		_die()
+	elif final_enabled and not _final_triggered and health <= _final_threshold():
+		_final_triggered = true
+		_final_pending = true  # 지금 하는 공격이 끝나면 곧바로 쥐떼 쓰나미
 	elif phase == 1 and phase2_enabled and health <= max_health * phase2_threshold:
 		_enter_phase2()
 
@@ -910,6 +1188,10 @@ func apply_status(effect_id: StringName, params: Dictionary = {}) -> void:
 	status.apply(effect_id, params)
 
 
+func _final_threshold() -> float:
+	return max_health * final_health_threshold / 100.0 if final_threshold_percent else final_health_threshold
+
+
 func _speed_multiplier() -> float:
 	return (status.speed_multiplier() if status != null else 1.0) * _phase_speed()
 
@@ -917,6 +1199,16 @@ func _speed_multiplier() -> float:
 # 페이즈에 따른 속도 / 피해 배율
 func _phase_speed() -> float:
 	return phase2_speed_multiplier if phase == 2 else 1.0
+
+
+# 공격이 끝난 뒤 다음 공격까지의 대기시간 (2페이즈는 phase2_attack_cooldown)
+func _post_attack_cooldown() -> float:
+	return phase2_attack_cooldown if phase == 2 else attack_cooldown
+
+
+# 공격 직후 굳어 있는 시간 (2페이즈는 phase2_recover_multiplier 배)
+func _recover(t: float) -> float:
+	return t * phase2_recover_multiplier if phase == 2 else t
 
 
 func _phase_damage() -> float:
@@ -992,6 +1284,10 @@ func _show_damage_number(amount: float, kind: StringName) -> void:
 
 func _die() -> void:
 	state = State.DEAD
+	anim.visible = true
+	_invincible = false
+	_final_pending = false
+	_dismiss_shelter()
 	_restore_bg(field_restore_time)
 	_set_telegraph(false)
 	velocity.x = 0.0

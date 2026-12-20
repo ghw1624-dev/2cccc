@@ -84,9 +84,9 @@ signal health_changed(current: float, maximum: float)
 @export var ult_dim_time: float = 0.5             # 어두워지는 데 걸리는 시간(초). 준비 시간(ult_ready_time)과 같게 하면 발사 순간에 딱 어두워짐
 @export var ult_restore_time: float = 0.3         # 발사할 때 원래대로 밝아지는 시간(초)
 @export var ult_zoom_enabled: bool = true         # 궁극기 연출: 뒤로 물러날 때 카메라가 줌인, 발사할 때 줌아웃 후 서서히 원래 줌으로 복귀
-@export var ult_zoom_in_ratio: float = 1.20       # 줌인 배율 (평소 줌의 몇 배로 확대할지)
+@export var ult_zoom_in_ratio: float = 1.25       # 줌인 배율 (평소 줌의 몇 배로 확대할지)
 @export var ult_zoom_in_time: float = 0.5         # 줌인에 걸리는 시간(초)
-@export var ult_zoom_out_ratio: float = 0.8      # 발사 순간 줌아웃 배율 (1보다 작으면 평소보다 넓게 비춤. 1이면 평소 줌까지만)
+@export var ult_zoom_out_ratio: float = 0.92      # 발사 순간 줌아웃 배율 (1보다 작으면 평소보다 넓게 비춤. 1이면 평소 줌까지만)
 @export var ult_zoom_out_time: float = 0.12       # 줌아웃에 걸리는 시간(초). 짧을수록 확 빠져나가는 느낌
 @export var ult_zoom_return_time: float = 1.0     # 줌아웃 뒤 서서히 원래 줌으로 돌아오는 시간(초)
 
@@ -481,14 +481,15 @@ func _on_parry() -> void:
 
 
 # 피해를 받음 (보스 공격 등에서 호출). 체력이 바뀌면 health_changed 시그널로 체력바가 갱신됨
-func take_damage(amount: float, kind: StringName = &"normal") -> void:
+# guard_ratio: 0 이상이면 방어 중일 때 받는 피해 비율을 이 값으로 정함 (보스의 강화 베기가 0.25 를 보냄). -1이면 guard_damage_reduction 사용
+func take_damage(amount: float, kind: StringName = &"normal", guard_ratio: float = -1.0) -> void:
 	if state == State.DEAD:
 		return
 	if state == State.GUARD:
 		if guard_time <= parry_window:
 			_on_parry()  # 패링 성공: 피해를 완전히 막음
 			return
-		amount *= (1.0 - guard_damage_reduction)  # 일반 방어: 피해 감소
+		amount *= guard_ratio if guard_ratio >= 0.0 else (1.0 - guard_damage_reduction)  # 일반 방어: 피해 감소
 	health = clamp(health - amount, 0.0, max_health)
 	health_changed.emit(health, max_health)
 	if health <= 0.0:

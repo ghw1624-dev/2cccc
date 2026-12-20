@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://2pndon3mlpol"]
 
 [ext_resource type="Texture2D" uid="uid://d0fnlyfam0c5a" path="res://asat/vergil/v_u_e1.png" id="1_ki41u"]
-[ext_resource type="Script" uid="uid://mqo1xakga8ar" path="res://judgement_cut_end.gd" id="1_u4jh3"]
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_u4jh3"]
 [ext_resource type="Texture2D" uid="uid://mawdrikpxjd2" path="res://asat/vergil/v_u_e2.png" id="2_u4jh3"]
 [ext_resource type="Texture2D" uid="uid://b8nkv2cm6fho7" path="res://asat/vergil/v_u_e3.png" id="3_q761q"]
 [ext_resource type="Texture2D" uid="uid://2pkadbr0ycgm" path="res://asat/vergil/v_u_e4.png" id="4_ovqsf"]
@@ -71,6 +71,7 @@ animations = [{
 radius = 726.48193
 
 [node name="judgement_cut_end" type="Area2D" unique_id=907013085]
+collision_mask = 2
 script = ExtResource("1_u4jh3")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1679099982]

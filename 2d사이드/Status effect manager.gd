@@ -27,6 +27,10 @@ const DEFAULTS := {
 	&"burn": {"tick": 0.5, "damage": 3.0, "duration": 5.0, "max_stacks": 1, "tint": Color(1.0, 0.75, 0.55)},
 	&"shock": {"tick": 0.0, "damage": 0.0, "duration": 1.0, "max_stacks": 1, "stun": true, "tint": Color(1.0, 1.0, 0.65)},
 	&"freeze": {"tick": 0.0, "damage": 0.0, "duration": 2.0, "max_stacks": 1, "stun": true, "slow": 0.0, "tint": Color(0.65, 0.85, 1.0)},
+	# 어둠: 지속되는 동안 직접 공격(독 같은 지속 피해 제외)으로 받는 피해가 flat_damage_taken 만큼 늘어남
+	&"darkness": {"tick": 0.0, "damage": 0.0, "duration": 10.0, "max_stacks": 1, "flat_damage_taken": 10.0, "tint": Color(0.5, 0.45, 0.65)},
+	# 약화: 지속되는 동안 받는 모든 피해가 damage_taken 배 (1.25 = +25%). 맹독주사기가 독을 걸 때 확률로 검
+	&"vulnerable": {"tick": 0.0, "damage": 0.0, "duration": 10.0, "max_stacks": 1, "damage_taken": 1.25, "tint": Color(0.92, 0.75, 1.0)},
 }
 
 # 효과가 들어올 때 나오는 이펙트 씬 (직접 그린 애니메이션, skill_effect.gd 를 붙인 씬). 비워두면 이펙트 없음
@@ -34,10 +38,13 @@ const DEFAULTS := {
 @export var burn_effect: PackedScene     # 화상: 피해가 들어갈 때마다
 @export var shock_effect: PackedScene    # 감전: 걸릴 때 한 번
 @export var freeze_effect: PackedScene   # 빙결: 걸릴 때 한 번
+@export var weaken_effect: PackedScene   # 약화: 걸릴 때 한 번
+@export var darkness_effect: PackedScene # 어둠: 걸릴 때 한 번
 @export var tint_sprite_path: NodePath   # 색을 입힐 스프라이트 (비우면 대상의 AnimatedSprite2D를 자동으로 찾음)
 
 @onready var host: Node = get_parent()
 
+var base_tint: Color = Color.WHITE  # 대상이 항상 입고 있는 기본 색 (예: 보스 2페이즈의 어둡고 붉은 색). 상태효과 색은 이 위에 곱해짐
 var _active: Dictionary = {}  # 효과이름 -> {stacks, time_left, tick_left, params}
 
 
@@ -60,8 +67,19 @@ func apply(effect_id: StringName, params: Dictionary = {}) -> void:
 		_active[effect_id] = {"stacks": 1, "time_left": duration, "tick_left": tick, "params": p}
 
 	effect_applied.emit(effect_id, stacks)
+	# 적에게 독이 걸리면 아이템(맹독주사기 등)에게 알림. 플레이어가 중독된 경우는 제외
+	if effect_id == &"poison" and not host.is_in_group("player"):
+		var im := get_node_or_null("/root/ItemManager")
+		if im != null:
+			im.on_enemy_poison_applied(host)
 	if tick <= 0.0:
 		_spawn_visual(effect_id)  # 지속 피해가 없는 효과는 걸릴 때 한 번 이펙트
+	_update_tint()
+
+
+# 대상이 항상 입고 있을 기본 색을 바꿈 (상태효과 색이 있으면 그 위에 곱해짐)
+func set_base_tint(color: Color) -> void:
+	base_tint = color
 	_update_tint()
 
 
@@ -79,6 +97,22 @@ func is_stunned() -> bool:
 		if bool(_active[id]["params"].get("stun", false)):
 			return true
 	return false
+
+
+# 걸려 있는 효과들이 정한 '받는 피해 배율'의 곱 (약화가 없으면 1.0). 대상의 take_damage 에서 곱해 주세요
+func damage_taken_multiplier() -> float:
+	var m: float = 1.0
+	for id in _active:
+		m *= float(_active[id]["params"].get("damage_taken", 1.0))
+	return m
+
+
+# 걸려 있는 효과들이 직접 공격 피해에 더하는 고정 피해의 합 (어둠이 없으면 0). 대상의 take_damage 에서 더해 주세요
+func flat_damage_taken() -> float:
+	var total: float = 0.0
+	for id in _active:
+		total += float(_active[id]["params"].get("flat_damage_taken", 0.0))
+	return total
 
 
 # 걸려 있는 둔화 효과 중 가장 강한 이동 속도 배율 (없으면 1.0)
@@ -132,8 +166,22 @@ func _physics_process(delta: float) -> void:
 
 # 지속 피해 1틱: 대상의 take_damage()를 호출 (효과 이름을 같이 넘겨서 피해 숫자 색을 구분)
 func _deal_tick(effect_id: StringName, damage: float, stacks: int) -> void:
+	# 적에게 들어가는 독 틱에 아이템의 추가 피해(독성 압정 등)를 더함
+	if effect_id == &"poison" and damage > 0.0 and not host.is_in_group("player"):
+		var im0 := get_node_or_null("/root/ItemManager")
+		if im0 != null:
+			damage += im0.get_poison_bonus_damage()
 	if damage > 0.0 and host.has_method("take_damage"):
+		var before: Variant = host.get("health")
 		host.take_damage(damage, effect_id)
+		# 적이 입은 독 피해를 아이템 매니저에 알림 (돌연변이 거머리 같은 흡혈 아이템용). 플레이어가 중독된 경우는 제외
+		if effect_id == &"poison" and not host.is_in_group("player"):
+			var dealt: float = damage
+			if before != null and host.get("health") != null:
+				dealt = minf(damage, float(before) - float(host.get("health")))  # 무적 등으로 실제로 안 들어간 피해는 제외
+			var im := get_node_or_null("/root/ItemManager")
+			if im != null and dealt > 0.0:
+				im.on_enemy_poison_damage(dealt)
 	effect_ticked.emit(effect_id, damage, stacks)
 	_spawn_visual(effect_id)
 
@@ -149,6 +197,10 @@ func _spawn_visual(effect_id: StringName) -> void:
 			scene = shock_effect
 		&"freeze":
 			scene = freeze_effect
+		&"vulnerable":
+			scene = weaken_effect
+		&"darkness":
+			scene = darkness_effect
 	if scene == null:
 		return
 	# Node2D 이펙트가 대상의 위치를 따라가도록 대상(host)의 자식으로 생성
@@ -160,7 +212,7 @@ func _update_tint() -> void:
 	var sprite := _get_sprite()
 	if sprite == null:
 		return
-	var color: Color = Color.WHITE
+	var color: Color = base_tint
 	for id in _active:
 		var t: Variant = _active[id]["params"].get("tint", null)
 		if t is Color:

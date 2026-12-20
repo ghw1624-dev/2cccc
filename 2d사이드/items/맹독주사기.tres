@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://uuo6vlo12adw"]
+
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_ipo6f"]
+
+[resource]
+script = ExtResource("1_ipo6f")
+id = &"vevenom_syringe"
+display_name = "맹독주사"
+poison_weaken_chance = 0.3
+synergy_tags = Array[StringName]([&"venom_vortex", &"톡시"])
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

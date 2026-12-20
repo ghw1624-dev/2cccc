@@ -1,0 +1,129 @@
+[gd_scene format=3 uid="uid://csyj6flh0lln6"]
+
+[ext_resource type="Texture2D" uid="uid://1ak485qqh0t0" path="res://asat/쥐king/쥐왕-강화베기8.png" id="1_oq1hs"]
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_wynrm"]
+[ext_resource type="Texture2D" uid="uid://byi6xd5u4qnor" path="res://asat/쥐king/쥐왕-강화베기9.png" id="2_nms1y"]
+[ext_resource type="Texture2D" uid="uid://dlj04itok8qom" path="res://asat/쥐king/쥐왕-강화베기10.png" id="3_h1vb6"]
+[ext_resource type="Texture2D" uid="uid://b714t5473ornn" path="res://asat/쥐king/쥐왕-강화베기11.png" id="4_ww5xm"]
+[ext_resource type="Texture2D" uid="uid://bgbypjx5agsoy" path="res://asat/쥐king/쥐왕-강화베기12.png" id="5_kbunh"]
+[ext_resource type="Texture2D" uid="uid://c15h1nhjrxcqh" path="res://asat/쥐king/쥐왕-강화베기13.png" id="6_7klcg"]
+[ext_resource type="Texture2D" uid="uid://bj4meauhfijoh" path="res://asat/쥐king/쥐왕-강화베기14.png" id="7_g8nhm"]
+[ext_resource type="Texture2D" uid="uid://b85d2o0wn2idn" path="res://asat/쥐king/쥐왕-강화베기15.png" id="8_j7431"]
+[ext_resource type="Texture2D" uid="uid://bimoy7ecpbbuo" path="res://asat/쥐king/쥐왕-강화베기16.png" id="9_jdnb1"]
+[ext_resource type="Texture2D" uid="uid://cbg46demeav5y" path="res://asat/쥐king/쥐왕-강화베기17.png" id="10_wynrm"]
+[ext_resource type="Texture2D" uid="uid://cbo1tcpn721cn" path="res://asat/쥐king/쥐왕-강화베기18.png" id="11_45klh"]
+[ext_resource type="Texture2D" uid="uid://bg86oek76xd20" path="res://asat/쥐king/쥐왕-강화베기19.png" id="12_g1n2e"]
+[ext_resource type="Texture2D" uid="uid://c17ntialof471" path="res://asat/쥐king/쥐왕-강화베기20.png" id="13_kbunh"]
+[ext_resource type="Texture2D" uid="uid://dmyc51dmtmawh" path="res://asat/쥐king/쥐왕-강화베기21.png" id="14_7klcg"]
+[ext_resource type="Texture2D" uid="uid://dp250800dcq85" path="res://asat/쥐king/쥐왕-강화베기22.png" id="15_g8nhm"]
+[ext_resource type="Texture2D" uid="uid://djsxgsf3540r7" path="res://asat/쥐king/쥐왕-강화베기23.png" id="16_j7431"]
+[ext_resource type="Texture2D" uid="uid://bpb861tfm3rme" path="res://asat/쥐king/쥐왕-강화베기24.png" id="17_jdnb1"]
+[ext_resource type="Texture2D" uid="uid://o6f7vrc1cm08" path="res://asat/쥐king/쥐왕-강화베기25.png" id="18_wynrm"]
+[ext_resource type="Texture2D" uid="uid://d4klw2m2qeyo" path="res://asat/쥐king/쥐왕-강화베기26.png" id="19_45klh"]
+[ext_resource type="Texture2D" uid="uid://ibyealuc85fq" path="res://asat/쥐king/쥐왕-강화베기27.png" id="20_g1n2e"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.9,
+"texture": ExtResource("1_oq1hs")
+}, {
+"duration": 1.2,
+"texture": ExtResource("2_nms1y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_h1vb6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_ww5xm")
+}],
+"loop": 0,
+"name": &"slash1",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.9,
+"texture": ExtResource("5_kbunh")
+}, {
+"duration": 1.2,
+"texture": ExtResource("6_7klcg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_g8nhm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_j7431")
+}],
+"loop": 0,
+"name": &"slash2",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.9,
+"texture": ExtResource("9_jdnb1")
+}, {
+"duration": 1.2,
+"texture": ExtResource("10_wynrm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_45klh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_g1n2e")
+}],
+"loop": 0,
+"name": &"slash3",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.9,
+"texture": ExtResource("13_kbunh")
+}, {
+"duration": 1.2,
+"texture": ExtResource("14_7klcg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_g8nhm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_j7431")
+}],
+"loop": 0,
+"name": &"slash4",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.9,
+"texture": ExtResource("17_jdnb1")
+}, {
+"duration": 1.2,
+"texture": ExtResource("18_wynrm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_45klh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_g1n2e")
+}],
+"loop": 0,
+"name": &"slash5",
+"speed": 15.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4gd5d"]
+size = Vector2(772, 958)
+
+[node name="Enhanced Slash" type="Node2D" unique_id=1983320205]
+script = ExtResource("1_wynrm")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2075260745]
+self_modulate = Color(1.8247963, 1.8247963, 1.8247963, 1)
+sprite_frames = SubResource("SpriteFrames_jneew")
+animation = &"slash1"
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=411719546]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1719021168]
+position = Vector2(-41, 18)
+shape = SubResource("RectangleShape2D_4gd5d")

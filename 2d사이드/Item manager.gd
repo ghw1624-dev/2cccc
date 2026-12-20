@@ -12,6 +12,7 @@ extends Node
 #       사용형         → 1, 2, 3, 4 키로 슬롯 1~4번 아이템 사용
 
 signal loadout_changed                       # 가져갈 아이템이 바뀔 때
+signal synergies_changed                     # 시너지로 추가된 아이템이 바뀔 때 (선택 화면 표시용)
 signal item_used(slot: int, item: ItemData)  # 사용형 아이템을 썼을 때
 signal trigger_fired(item: ItemData)         # 조건 발동 아이템이 발동했을 때 (효과음/UI 연결용)
 
@@ -21,11 +22,18 @@ const SLOT_KEYS = [KEY_1, KEY_2, KEY_3, KEY_4]
 
 var all_items: Dictionary = {}               # id -> ItemData (불러온 모든 아이템)
 var loadout: Array[StringName] = []          # 지금 가져가기로 고른 아이템 id (슬롯 순서)
+var active_synergies: Array[StringName] = [] # 조건을 채워서 자동으로 추가된 시너지 아이템 id
 
 var _uses_left: Dictionary = {}
 var _cooldown_left: Dictionary = {}
 var _triggers: Array[Dictionary] = []        # 조건 발동 아이템의 진행 상태 {item, cooldown_left, counter}
 var _player: Node = null
+var _poison_leech_ratio: float = 0.0         # 독 피해 흡혈 비율 (고른 아이템들의 합)
+var _poison_bonus_damage: float = 0.0        # 독 틱마다 더해지는 추가 피해 (고른 아이템들의 합)
+var _regen_percent: float = 0.0              # 1초마다 회복하는 최대 체력 % (고른 아이템들의 합)
+var _regen_timer: float = 0.0
+var _final_flat_damage: float = 0.0          # 모든 직접 공격에 마지막으로 더해지는 추가 피해 (고른 아이템들의 합)
+var _weaken_rules: Array[Dictionary] = []    # 독을 걸 때 약화를 거는 규칙들 {chance, bonus_percent, duration}
 
 
 func _ready() -> void:
@@ -35,6 +43,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_process_regen(delta)
 	for id in _cooldown_left.keys():
 		_cooldown_left[id] = maxf(float(_cooldown_left[id]) - delta, 0.0)
 	for t in _triggers:
@@ -52,9 +61,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func equip(id: StringName) -> bool:
 	if not all_items.has(id) or is_equipped(id) or loadout.size() >= MAX_ITEMS:
 		return false
+	if (all_items[id] as ItemData).is_synergy_result():
+		return false  # 시너지 아이템은 직접 고를 수 없음
 	loadout.append(id)
 	_uses_left[id] = all_items[id].max_uses
 	_cooldown_left[id] = 0.0
+	_update_synergies()
 	loadout_changed.emit()
 	return true
 
@@ -62,6 +74,7 @@ func equip(id: StringName) -> bool:
 func unequip(id: StringName) -> void:
 	if loadout.has(id):
 		loadout.erase(id)
+		_update_synergies()
 		loadout_changed.emit()
 
 
@@ -75,7 +88,86 @@ func toggle(id: StringName) -> bool:
 
 func clear_loadout() -> void:
 	loadout.clear()
+	_update_synergies()
 	loadout_changed.emit()
+
+
+# ---------- 시너지 ----------
+# 직접 고를 수 있는 아이템 id 목록 (시너지 아이템 제외). 선택 화면은 이걸로 목록을 만듦
+func selectable_ids() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for id in all_items:
+		if not (all_items[id] as ItemData).is_synergy_result():
+			result.append(id)
+	return result
+
+
+# 이 아이템이 재료로 들어가는 시너지 아이템들 (지정 재료 목록 또는 같은 계열 태그)
+func synergies_of(id: StringName) -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	var me: ItemData = get_item(id)
+	for sid in all_items:
+		var s: ItemData = all_items[sid]
+		if s.synergy_requires.has(id):
+			result.append(s)
+		elif s.synergy_tag != &"" and me != null and me.synergy_tags.has(s.synergy_tag):
+			result.append(s)
+	return result
+
+
+# 시너지 아이템이 되려면 필요한 개수 (지정 재료 수 + 계열 태그 개수)
+func synergy_needed(synergy_id: StringName) -> int:
+	var s: ItemData = get_item(synergy_id)
+	if s == null:
+		return 0
+	return s.synergy_requires.size() + (s.synergy_tag_count if s.synergy_tag != &"" else 0)
+
+
+# 시너지 아이템의 조건 중 지금 채운 개수 (지정 재료 + 같은 계열 태그 아이템)
+func synergy_progress(synergy_id: StringName) -> int:
+	var s: ItemData = get_item(synergy_id)
+	if s == null:
+		return 0
+	var n: int = 0
+	for req in s.synergy_requires:
+		if loadout.has(req):
+			n += 1
+	if s.synergy_tag != &"":
+		var tagged: int = 0
+		for id in loadout:
+			var it: ItemData = get_item(id)
+			if it != null and it.synergy_tags.has(s.synergy_tag):
+				tagged += 1
+		n += mini(tagged, s.synergy_tag_count)
+	return n
+
+
+# 고른 아이템이 바뀔 때마다: 재료를 모두 고른 시너지 아이템을 active_synergies 에 넣음
+func _update_synergies() -> void:
+	var now: Array[StringName] = []
+	for sid in all_items:
+		var s: ItemData = all_items[sid]
+		if not s.is_synergy_result():
+			continue
+		if synergy_progress(sid) >= synergy_needed(sid):
+			now.append(sid)
+	if now != active_synergies:
+		active_synergies = now
+		synergies_changed.emit()
+
+
+# 효과를 적용할 아이템 전부: 고른 아이템 + 시너지로 추가된 아이템
+func active_items() -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	for id in loadout:
+		var item: ItemData = get_item(id)
+		if item != null:
+			result.append(item)
+	for id in active_synergies:
+		var item: ItemData = get_item(id)
+		if item != null:
+			result.append(item)
+	return result
 
 
 func is_equipped(id: StringName) -> bool:
@@ -113,24 +205,35 @@ func reset_run_state() -> void:
 func apply_loadout_to(player: Node) -> void:
 	_player = player
 	_triggers.clear()
+	_poison_leech_ratio = 0.0
+	_poison_bonus_damage = 0.0
+	_regen_percent = 0.0
+	_regen_timer = 0.0
+	_final_flat_damage = 0.0
+	_weaken_rules.clear()
+	_update_synergies()
 
 	var bonus_health: float = 0.0
 	var damage_percent: float = 0.0
 	var speed_percent: float = 0.0
 	var elements: Array = []
-	for id in loadout:
-		var item: ItemData = get_item(id)
-		if item == null:
-			continue
-		match item.kind:
-			ItemData.Kind.STAT:
-				bonus_health += item.bonus_max_health
-				damage_percent += item.damage_bonus_percent
-				speed_percent += item.move_speed_bonus_percent
-			ItemData.Kind.ELEMENT:
-				elements.append({"id": item.element_status, "params": item.element_params, "chance": item.element_chance})
-			ItemData.Kind.TRIGGER:
-				_triggers.append({"item": item, "cooldown_left": 0.0, "counter": 0})
+	for item in active_items():
+		_poison_leech_ratio += item.poison_leech_ratio
+		_poison_bonus_damage += item.poison_bonus_damage
+		_regen_percent += item.regen_percent_per_second
+		_final_flat_damage += item.final_flat_damage
+		if item.poison_weaken_chance > 0.0:
+			_weaken_rules.append({"chance": item.poison_weaken_chance, "bonus_percent": item.poison_weaken_bonus_percent, "duration": item.poison_weaken_duration})
+		# 종류별 if 로 각각 검사하므로, 한 아이템에 여러 효과를 합칠 수 있음 (STAT 수치는 0이면 영향 없음)
+		bonus_health += item.bonus_max_health
+		damage_percent += item.damage_bonus_percent
+		speed_percent += item.move_speed_bonus_percent
+		if item.has_kind(ItemData.Kind.ELEMENT):
+			elements.append({"id": item.element_status, "params": item.element_params, "chance": item.element_chance})
+			for extra in item.extra_elements:
+				elements.append({"id": extra.get("id", &"burn"), "params": extra.get("params", {}), "chance": float(extra.get("chance", 1.0))})
+		if item.has_kind(ItemData.Kind.TRIGGER):
+			_triggers.append({"item": item, "cooldown_left": 0.0, "counter": 0})
 
 	if player.has_method("apply_item_modifiers"):
 		player.apply_item_modifiers(bonus_health, damage_percent, speed_percent)
@@ -186,10 +289,56 @@ func _try_fire(t: Dictionary) -> void:
 	trigger_fired.emit(item)
 
 
+# ---------- 재생 / 최종 추가 피해 ----------
+# 1초마다 최대 체력의 일정 %를 회복 (재생모듈). 체력이 가득 찼거나 쓰러졌으면 건너뜀
+func _process_regen(delta: float) -> void:
+	if _regen_percent <= 0.0 or not is_instance_valid(_player) or not _player.is_in_group("player"):
+		return
+	_regen_timer += delta
+	if _regen_timer < 1.0:
+		return
+	_regen_timer -= 1.0
+	var hp: Variant = _player.get("health")
+	var max_hp: Variant = _player.get("max_health")
+	if hp == null or max_hp == null or float(hp) <= 0.0 or float(hp) >= float(max_hp):
+		return
+	if _player.has_method("heal"):
+		_player.heal(float(max_hp) * _regen_percent / 100.0)
+
+
+# 적이 받는 직접 공격 피해에 마지막으로 더해질 추가 피해 (나무도끼). 적의 take_damage 가 물어봄
+func get_final_flat_damage() -> float:
+	return _final_flat_damage
+
+
+# ---------- 독 강화 (추가 피해 / 약화) ----------
+# 적에게 들어가는 독 틱 한 번에 더해질 추가 피해 (status_effect_manager.gd 가 물어봄)
+func get_poison_bonus_damage() -> float:
+	return _poison_bonus_damage
+
+
+# 적에게 독이 걸릴 때마다 호출됨: 확률로 약화(받는 피해 증가) 디버프를 검
+func on_enemy_poison_applied(target: Node) -> void:
+	if _weaken_rules.is_empty() or not is_instance_valid(target) or not target.has_method("apply_status"):
+		return
+	for rule in _weaken_rules:
+		if randf() <= float(rule["chance"]):
+			target.apply_status(&"vulnerable", {"damage_taken": 1.0 + float(rule["bonus_percent"]) / 100.0, "duration": float(rule["duration"])})
+
+
+# ---------- 독 흡혈 ----------
+# status_effect_manager.gd 가 적에게 독 피해가 실제로 들어갈 때마다 호출함
+func on_enemy_poison_damage(dealt: float) -> void:
+	if _poison_leech_ratio <= 0.0 or dealt <= 0.0 or not is_instance_valid(_player):
+		return
+	if _player.has_method("heal"):
+		_player.heal(dealt * _poison_leech_ratio)
+
+
 # ---------- 사용형 아이템 ----------
 func use_slot(slot: int) -> bool:
 	var item := get_slot_item(slot)
-	if item == null or item.kind != ItemData.Kind.CONSUMABLE:
+	if item == null or not item.has_kind(ItemData.Kind.CONSUMABLE):
 		return false
 	var id: StringName = loadout[slot]
 	if uses_left(id) <= 0 or cooldown_left(id) > 0.0:

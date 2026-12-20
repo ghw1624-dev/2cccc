@@ -62,7 +62,7 @@ sprite_frames = SubResource("SpriteFrames_0xm2m")
 [node name="mouse king" parent="." unique_id=1012963809 instance=ExtResource("3_h2yge")]
 position = Vector2(4090, -913)
 scale = Vector2(0.44, 0.44)
-boss_name = "쥐의 왕 파르망티에"
+boss_name = "쥐들의 왕"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1340474404]
 zoom = Vector2(0.605, 0.605)

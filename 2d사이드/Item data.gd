@@ -23,17 +23,40 @@ enum ConsumableEffect { HEAL, ADD_STACK }
 @export var display_name: String = ""       # 화면에 보이는 이름
 @export_multiline var description: String = ""
 @export var icon: Texture2D                 # 직접 그린 아이콘
-@export var kind: Kind = Kind.STAT
+@export var kind: Kind = Kind.STAT                 # 대표 종류 (선택 화면 분류 등에 사용)
+@export var extra_kinds: Array[Kind] = []           # 함께 적용할 종류. 여러 효과를 합친 시너지 아이템용 (예: kind=STAT, extra_kinds=[ELEMENT, TRIGGER])
 
 @export_group("패시브 능력치 (STAT)")
 @export var bonus_max_health: float = 0.0           # 최대 체력 증가량
 @export var damage_bonus_percent: float = 0.0       # 공격력 증가 % (10 = +10%)
 @export var move_speed_bonus_percent: float = 0.0   # 이동속도 증가 %
 
+@export_group("독 강화 (아무 종류에나 가능)")
+@export_range(0.0, 2.0) var poison_leech_ratio: float = 0.0  # 적이 독 피해를 입을 때, 그 피해의 이 비율만큼 내 체력 회복 (0.5 = 절반, 0이면 효과 없음)
+@export var poison_bonus_damage: float = 0.0        # 적에게 들어가는 독 피해(틱마다)에 더해지는 추가 피해 (예: 독성 압정 = 3)
+@export_range(0.0, 1.0) var poison_weaken_chance: float = 0.0  # 적에게 독을 걸 때마다 이 확률로 약화 디버프 부여 (0.3 = 30%, 0이면 효과 없음)
+@export var poison_weaken_bonus_percent: float = 25.0   # 약화된 적이 받는 모든 피해 증가 % (25 = +25%)
+@export var poison_weaken_duration: float = 10.0        # 약화 지속시간(초)
+
+@export_group("기타 효과 (아무 종류에나 가능)")
+@export var regen_percent_per_second: float = 0.0   # 1초마다 최대 체력의 이 % 만큼 회복 (1 = 1%, 재생모듈)
+@export var final_flat_damage: float = 0.0          # 적에게 주는 모든 직접 공격에 '가장 마지막에' 더해지는 추가 피해 (다른 배율을 다 곱한 뒤 더함, 나무도끼 = 5). 독 같은 지속 피해에는 적용 안 됨
+
+@export_group("시너지 (재료 쪽)")
+@export var synergy_tags: Array[StringName] = []        # 이 아이템이 속한 시너지 계열 이름. 예) [&"cthulhu"]. 같은 계열을 N개 모으면 시너지 아이템이 추가됨
+
+@export_group("시너지 (결과 아이템 쪽)")
+# 아래 둘 중 하나(또는 둘 다)를 채우면 '시너지 아이템'이 됨: 직접 고를 수 없고, 조건을 채우면 자동으로 추가됨(칸도 차지하지 않음)
+@export var synergy_requires: Array[StringName] = []    # 여기 적힌 아이템을 전부 고르면 추가 (예: [&"mutant_leech", &"venom_syringe", &"toxic_tack"])
+@export var synergy_tag: StringName = &""               # 이 계열(synergy_tags)의 아이템을 synergy_tag_count 개 이상 고르면 추가 (예: &"cthulhu")
+@export var synergy_tag_count: int = 3
+
 @export_group("속성 부여 (ELEMENT)")
 @export var element_status: StringName = &"burn"    # 공격이 거는 상태효과 이름 (poison / burn / shock / freeze 등)
 @export_range(0.0, 1.0) var element_chance: float = 1.0  # 맞출 때 걸릴 확률 (1 = 항상, 0.3 = 30%)
 @export var element_params: Dictionary = {}         # 상태효과 수치 덮어쓰기. 예) {"damage": 4.0, "duration": 6.0} (비우면 기본 수치)
+
+@export var extra_elements: Array[Dictionary] = []  # 속성을 더 붙일 때. 예) [{"id": &"shock", "chance": 0.2, "params": {}}]
 
 @export_group("조건 발동 특수공격 (TRIGGER)")
 @export var trigger: TriggerCondition = TriggerCondition.HEALTH_BELOW
@@ -47,3 +70,13 @@ enum ConsumableEffect { HEAL, ADD_STACK }
 @export var amount: float = 30.0                    # HEAL: 회복량 / ADD_STACK: 스택 개수
 @export var max_uses: int = 1                       # 한 판에 쓸 수 있는 횟수
 @export var cooldown: float = 0.0                   # 한 번 쓴 뒤 다시 쓸 수 있을 때까지(초)
+
+
+# 이 아이템에 해당 종류의 효과가 있는지 (대표 종류이거나 extra_kinds 에 들어 있으면 true)
+func has_kind(k: Kind) -> bool:
+	return kind == k or extra_kinds.has(k)
+
+
+# 시너지 아이템(결과 쪽)인지
+func is_synergy_result() -> bool:
+	return not synergy_requires.is_empty() or synergy_tag != &""

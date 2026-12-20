@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://duvgowb6pe0vp" path="res://asat/잡/밍사.png" id="4_4hbjg"]
 [ext_resource type="Script" uid="uid://q44nl8foy6xl" path="res://item_select_panel.gd" id="4_aoibv"]
 [ext_resource type="Texture2D" uid="uid://dhd7ls3okorkl" path="res://asat/잡/벙질.png" id="5_4hbjg"]
+[ext_resource type="Script" uid="uid://cymiegtbhebif" path="res://map_selector.gd" id="8_lqqhx"]
 
 [node name="CharacterSelect" type="Control" unique_id=368007883]
 layout_mode = 3
@@ -22,10 +23,10 @@ offset_bottom = 464.0
 
 [node name="StartButton" type="Button" parent="." unique_id=2004341095]
 layout_mode = 0
-offset_left = 200.0
-offset_top = 600.0
-offset_right = 478.0
-offset_bottom = 778.0
+offset_left = 122.0
+offset_top = 608.0
+offset_right = 400.0
+offset_bottom = 786.0
 icon = ExtResource("2_7yigr")
 
 [node name="CharacterButtons" type="HBoxContainer" parent="." unique_id=763428925]
@@ -35,7 +36,7 @@ offset_top = 110.0
 offset_right = 835.0
 offset_bottom = 400.0
 
-[node name="dimo" type="Button" parent="CharacterButtons" unique_id=1459076885]
+[node name="godo" type="Button" parent="CharacterButtons" unique_id=1459076885]
 layout_mode = 2
 icon = ExtResource("2_5duen")
 
@@ -55,10 +56,21 @@ texture = ExtResource("3_6yhuy")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=63039787]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_left = 1422.0
+offset_top = 530.0
+offset_right = 1462.0
+offset_bottom = 570.0
 script = ExtResource("4_aoibv")
+button_size = Vector2(100, 100)
 start_button_path = NodePath("../StartButton")
 
 [node name="item" type="Marker2D" parent="." unique_id=1147881062]
 position = Vector2(1177, 386)
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=797630034]
+layout_mode = 0
+offset_left = 1182.0
+offset_top = 170.0
+offset_right = 1222.0
+offset_bottom = 210.0
+script = ExtResource("8_lqqhx")

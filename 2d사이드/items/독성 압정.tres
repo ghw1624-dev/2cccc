@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cmvt1phnjrbxt"]
+
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_g8luu"]
+
+[resource]
+script = ExtResource("1_g8luu")
+id = &"toxic_tack"
+display_name = "독성 압정"
+poison_bonus_damage = 3.0
+synergy_tags = Array[StringName]([&"venom_vortex", &"톡시"])
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

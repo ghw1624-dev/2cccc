@@ -27,16 +27,22 @@
 [ext_resource type="Texture2D" uid="uid://yfsu7wox7eqy" path="res://asat/쥐king/쥐왕이동4.png" id="9_4hnc5"]
 [ext_resource type="AudioStream" uid="uid://78fful1cfjhu" path="res://asat/효과음/개큰폭발.mp3" id="9_dm1g6"]
 [ext_resource type="Texture2D" uid="uid://cejfgqy8s0sg2" path="res://asat/쥐king/쥐왕p2.png" id="9_gybq2"]
+[ext_resource type="AudioStream" uid="uid://b034sun6fpip1" path="res://asat/효과음/뭔가준비하거나 터지기직전소리.mp3" id="9_h4385"]
 [ext_resource type="AudioStream" uid="uid://b4afjur53o66m" path="res://asat/효과음/바람소리.mp3" id="9_usqgp"]
 [ext_resource type="AudioStream" uid="uid://sg3objonvhh6" path="res://asat/효과음/폭발.mp3" id="10_0163y"]
 [ext_resource type="Texture2D" uid="uid://dlml8l3rjpnjb" path="res://asat/쥐king/쥐왕이동5.png" id="10_c2i4t"]
 [ext_resource type="Texture2D" uid="uid://d14jst01b441g" path="res://asat/쥐king/쥐왕p3.png" id="10_lsp1f"]
+[ext_resource type="PackedScene" uid="uid://csyj6flh0lln6" path="res://enhanced_slash.tscn" id="10_yf227"]
 [ext_resource type="Texture2D" uid="uid://b4uxshrw5efgs" path="res://asat/쥐king/쥐왕p4.png" id="11_6rxw4"]
 [ext_resource type="Texture2D" uid="uid://chmqxeq8spypf" path="res://asat/쥐king/쥐왕-점프1.png" id="11_ghxvb"]
 [ext_resource type="Texture2D" uid="uid://bykxjsvu1frhm" path="res://asat/쥐king/쥐왕이동6.png" id="11_gpskr"]
+[ext_resource type="AudioStream" uid="uid://qjpprvqcya4n" path="res://asat/효과음/보스의강화참격.mp3" id="11_skxhn"]
 [ext_resource type="Texture2D" uid="uid://dm3hecg1hpha6" path="res://asat/쥐king/쥐왕-점프2.png" id="12_y5x1i"]
 [ext_resource type="Texture2D" uid="uid://ck6sxhwf68qgo" path="res://asat/쥐king/쥐왕-점프3.png" id="13_asp1s"]
+[ext_resource type="PackedScene" uid="uid://ch7yddqfwsl4i" path="res://rat_shelter.tscn" id="13_ogsoj"]
+[ext_resource type="PackedScene" uid="uid://cmy47yx63t0up" path="res://rat_tide.tscn" id="14_ljspm"]
 [ext_resource type="Texture2D" uid="uid://ml4y5bit41tr" path="res://asat/쥐king/쥐왕-점프4.png" id="14_u5g4f"]
+[ext_resource type="AudioStream" uid="uid://dc51422q2qbvq" path="res://asat/효과음/터져나오는소리.mp3" id="15_f88qv"]
 [ext_resource type="Texture2D" uid="uid://dhhoo5tufqcag" path="res://asat/쥐king/쥐왕-점프5.png" id="15_oaqgh"]
 [ext_resource type="Texture2D" uid="uid://c818b16of4mlo" path="res://asat/쥐king/쥐왕-점프15.png" id="16_qqjtq"]
 [ext_resource type="Texture2D" uid="uid://daavx84srpvto" path="res://asat/쥐king/쥐왕-점프7.png" id="17_637hb"]
@@ -53,14 +59,25 @@
 [ext_resource type="Texture2D" uid="uid://t4gn86lu6oys" path="res://asat/쥐king/꼬리치기_쥐왕3.png" id="22_30r6t"]
 [ext_resource type="Texture2D" uid="uid://qatnjwwqp40s" path="res://asat/쥐king/쥐왕-에너지장2.png" id="22_31qyq"]
 [ext_resource type="Texture2D" uid="uid://cpqps6nad15p7" path="res://asat/쥐king/쥐왕-점프12.png" id="22_usqgp"]
+[ext_resource type="Texture2D" uid="uid://bl6t2elg4t2rl" path="res://asat/쥐king/쥐왕-강화베기1.png" id="23_3c8ju"]
 [ext_resource type="Texture2D" uid="uid://dwg24373nhv5s" path="res://asat/쥐king/꼬리치기_쥐왕4.png" id="23_5s5mj"]
 [ext_resource type="Texture2D" uid="uid://c8xjt408vvw2" path="res://asat/쥐king/쥐왕-점프13.png" id="23_0163y"]
 [ext_resource type="Texture2D" uid="uid://bdweu8ssy7n6u" path="res://asat/쥐king/쥐왕-에너지장6.png" id="23_iuxlu"]
 [ext_resource type="Texture2D" uid="uid://bke8y88ags4qn" path="res://asat/쥐king/꼬리치기_쥐왕5.png" id="24_f6cc5"]
 [ext_resource type="Texture2D" uid="uid://bpjqcvq0vlrch" path="res://asat/쥐king/쥐왕-점프14.png" id="24_iuxlu"]
+[ext_resource type="Texture2D" uid="uid://b700k5w84s0h3" path="res://asat/쥐king/쥐왕-강화베기2.png" id="24_yf227"]
 [ext_resource type="Texture2D" uid="uid://bhnnxq4iujlc4" path="res://asat/쥐king/꼬리치기_쥐왕6.png" id="25_n0jfq"]
+[ext_resource type="Texture2D" uid="uid://d3shvkf7l54km" path="res://asat/쥐king/쥐왕-강화베기3.png" id="25_skxhn"]
+[ext_resource type="Texture2D" uid="uid://b7e8e65jxlai4" path="res://asat/쥐king/쥐왕-강화베기4.png" id="26_0utr7"]
 [ext_resource type="Texture2D" uid="uid://dtgrtirrp2cna" path="res://asat/쥐king/꼬리치기_쥐왕7.png" id="26_4wlwb"]
 [ext_resource type="Script" uid="uid://c5vvwo5rgyffg" path="res://Status effect manager.gd" id="26_f2kut"]
+[ext_resource type="Texture2D" uid="uid://ccpnbi15siws2" path="res://asat/쥐king/쥐왕-강화베기5.png" id="27_h4385"]
+[ext_resource type="Texture2D" uid="uid://djoq1dgmvsbss" path="res://asat/쥐king/쥐왕-강화베기6.png" id="28_f88qv"]
+[ext_resource type="Texture2D" uid="uid://d3bevmdyg1fmq" path="res://asat/쥐king/쥐왕-강화베기7.png" id="29_kcpct"]
+[ext_resource type="Texture2D" uid="uid://libec271qsxg" path="res://asat/쥐king/쥐왕-궁1.png" id="40_3d7yi"]
+[ext_resource type="Texture2D" uid="uid://ycaby4obbjym" path="res://asat/쥐king/쥐왕-궁2.png" id="41_pltxa"]
+[ext_resource type="Texture2D" uid="uid://bch7ivlwpqb6n" path="res://asat/쥐king/쥐왕-궁3.png" id="42_ogsoj"]
+[ext_resource type="Texture2D" uid="uid://dn62xe6qj1dyw" path="res://asat/쥐king/쥐왕-궁4.png" id="43_ljspm"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_4kxuq"]
 animations = [{
@@ -90,6 +107,32 @@ animations = [{
 "loop": 1,
 "name": &"detect",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.2,
+"texture": ExtResource("23_3c8ju")
+}, {
+"duration": 1.7,
+"texture": ExtResource("24_yf227")
+}, {
+"duration": 1.9,
+"texture": ExtResource("25_skxhn")
+}, {
+"duration": 1.4,
+"texture": ExtResource("26_0utr7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_h4385")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_f88qv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_kcpct")
+}],
+"loop": 0,
+"name": &"enhanced_ready",
+"speed": 17.0
 }, {
 "frames": [{
 "duration": 1.2,
@@ -134,6 +177,23 @@ animations = [{
 "loop": 1,
 "name": &"field_slam",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("40_3d7yi")
+}, {
+"duration": 1.8,
+"texture": ExtResource("41_pltxa")
+}, {
+"duration": 3.0,
+"texture": ExtResource("42_ogsoj")
+}, {
+"duration": 3.0,
+"texture": ExtResource("43_ljspm")
+}],
+"loop": 0,
+"name": &"final_windup_time",
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -321,6 +381,7 @@ radius = 4550.2227
 collision_layer = 4
 script = ExtResource("1_wj24k")
 move_speed = 600.0
+boss_name = "쥐들의 왕"
 max_health = 2000.0
 slash_effect = ExtResource("2_jypbm")
 attack_range = 700.0
@@ -333,15 +394,25 @@ combo_gap = 0.2
 tail_range = 2500.0
 tail_sweep_effect = ExtResource("3_5s5mj")
 tail_slam_effect = ExtResource("4_f6cc5")
+phase2_recover_multiplier = 0.3
 phase2_sound = ExtResource("5_31qyq")
 field_effect = ExtResource("5_recym")
 field_big_effect = ExtResource("6_31qyq")
 field_cast_sound = ExtResource("8_qw1te")
+field_charge_sound = ExtResource("9_h4385")
 field_slam_sound = ExtResource("9_dm1g6")
+enhanced_slash_effect = ExtResource("10_yf227")
+enhanced_slash_radius = 700.0
+enhanced_slash_sound = ExtResource("11_skxhn")
+final_shelter_scene = ExtResource("13_ogsoj")
+final_wave_scene = ExtResource("14_ljspm")
+final_damage = 40.0
 telegraph_time = 0.3
 telegraph_thickness = 6.0
 telegraph_sound = ExtResource("5_052ye")
 slash_sound = ExtResource("6_7ddux")
+ranged_sound = ExtResource("15_f88qv")
+s_sound = ExtResource("15_f88qv")
 tail_sweep_sound = ExtResource("7_hiso3")
 tail_slam_sound = ExtResource("8_052ye")
 jump_sound = ExtResource("9_usqgp")
@@ -358,7 +429,9 @@ ranged_cast_duration = 0.3
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1895004115]
 sprite_frames = SubResource("SpriteFrames_4kxuq")
-animation = &"s_attack"
+animation = &"final_windup_time"
+frame = 3
+frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1061880903]
 position = Vector2(-44, 22)

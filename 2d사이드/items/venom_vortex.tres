@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b7dqgfysmrtgj"]
+
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_r3sh3"]
+
+[resource]
+script = ExtResource("1_r3sh3")
+id = &"극독성와류"
+display_name = "극독성와류"
+description = "겁.나.아.픕.니.다"
+move_speed_bonus_percent = 50.0
+poison_bonus_damage = 10.0
+poison_weaken_chance = 1.0
+synergy_requires = Array[StringName]([&"toxic_tack", &"mutant_leech", &"vevenom_syringe"])
+synergy_tag = &"톡시"
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

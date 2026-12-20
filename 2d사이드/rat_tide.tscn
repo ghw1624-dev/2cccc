@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://cmy47yx63t0up"]
+
+[ext_resource type="Script" uid="uid://tmaykxqysmyl" path="res://rat_tide.gd" id="1_j3tfd"]
+[ext_resource type="Texture2D" uid="uid://bt4y2m4clcvsy" path="res://asat/쥐king/쥐왕-궁5.png" id="2_nj3xg"]
+[ext_resource type="Texture2D" uid="uid://djr4k4y70t400" path="res://asat/쥐king/쥐왕-궁6.png" id="3_khouf"]
+[ext_resource type="Texture2D" uid="uid://qo77toi73cb1" path="res://asat/쥐king/쥐왕-궁7.png" id="4_jaw7i"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_nj3xg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_khouf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_jaw7i")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 14.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j04sc"]
+size = Vector2(2588, 2040)
+
+[node name="rat_tide" type="Node2D" unique_id=1601991812]
+script = ExtResource("1_j3tfd")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=55762748]
+position = Vector2(474, -595)
+scale = Vector2(1.5745, 2.1101851)
+sprite_frames = SubResource("SpriteFrames_jneew")
+frame_progress = 0.09574206
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1070625342]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1944763299]
+position = Vector2(434, -680)
+shape = SubResource("RectangleShape2D_j04sc")

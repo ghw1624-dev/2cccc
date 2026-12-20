@@ -167,17 +167,18 @@ size = Vector2(125, 125)
 radius = 133.01503
 
 [node name="player" type="CharacterBody2D" unique_id=1880813141]
+collision_layer = 2
 script = ExtResource("1_e5nb3")
 judgement_cut_scene = ExtResource("2_r7j0s")
 judgement_range = 1000.0
 judgement_cooldown = 1.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1405358425]
-position = Vector2(0, -2.9999924)
-scale = Vector2(0.229, 0.2)
+position = Vector2(-1, -73)
+scale = Vector2(0.374, 0.32)
 sprite_frames = SubResource("SpriteFrames_onrkg")
-animation = &"s3"
-frame_progress = 0.5498834
+animation = &"run"
+frame_progress = 0.3864491
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1264350365]
 position = Vector2(0.5, 0.5)

@@ -25,6 +25,7 @@ extends Node2D
 @onready var hitbox: Area2D = get_node_or_null("Hitbox") as Area2D
 @onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
+var guard_damage_ratio: float = -1.0  # 0 이상이면 방어 중인 대상이 받는 피해 비율을 이 값으로 정함 (예: 0.25 = 1/4). 보스의 강화 베기가 채워줌. -1이면 대상의 기본 방어 규칙
 var on_hit_reaction: Dictionary = {}  # 맞은 대상에게 줄 반응 {"launch": 위로 뜨는 속도, "stun": 못 움직이는 시간(초)} (보스의 내려찍기 등이 채워줌)
 var on_hit_status: Array = []  # 맞은 대상에게 걸 상태효과 [{"id": &"burn", "params": {}, "chance": 1.0}] (아이템 속성 부여용, 캐릭터가 채워줌)
 var _hit_targets: Array = []  # 맞춘 대상 목록. 여러 이펙트가 같은 목록을 공유하면(예: 땅 솟아오름 투사체) 대상당 한 번만 피해
@@ -113,7 +114,10 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 	_hit_targets.append(body)
 	# 대상이 take_damage(amount) 함수를 가지고 있을 때 피해를 줌
 	if body.has_method("take_damage"):
-		body.take_damage(damage)
+		if guard_damage_ratio >= 0.0:
+			body.take_damage(damage, &"normal", guard_damage_ratio)  # 방어 중 피해 비율을 함께 전달
+		else:
+			body.take_damage(damage)
 	_apply_hit_status(body)
 	if not on_hit_reaction.is_empty() and body.has_method("apply_hit_reaction"):
 		body.apply_hit_reaction(on_hit_reaction)  # 위로 뜨고 잠깐 못 움직이게 함
