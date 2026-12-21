@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3 uid="uid://b6vb5qp8btik8"]
+
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_7ry3n"]
+[ext_resource type="Texture2D" uid="uid://b5aaim0v3un4f" path="res://1000003003.png" id="2_k774y"]
+[ext_resource type="Texture2D" uid="uid://c00u57ft5n1rg" path="res://1000003004.png" id="3_eypts"]
+[ext_resource type="Texture2D" uid="uid://ced6hqii2py7u" path="res://1000003005.png" id="4_sfe4k"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nf8dm"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_k774y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_eypts")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_sfe4k")
+}],
+"loop": false,
+"name": &"attack2 effect",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k774y"]
+size = Vector2(642, 245)
+
+[node name="v-attack2_effect" type="Node2D"]
+script = ExtResource("1_7ry3n")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(152, -130)
+scale = Vector2(0.756348, 0.89209)
+sprite_frames = SubResource("SpriteFrames_nf8dm")
+animation = &"attack2 effect"
+frame = 2
+frame_progress = 1.0
+
+[node name="hitbox" type="Area2D" parent="."]
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="hitbox"]
+position = Vector2(198, -90)
+shape = SubResource("RectangleShape2D_k774y")

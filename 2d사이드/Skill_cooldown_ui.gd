@@ -3,7 +3,9 @@ extends CanvasLayer
 # 칸은 코드가 만들어요. 씬에 이 스크립트만 붙이면 됩니다.
 #
 # 사용법: 메인 씬에 CanvasLayer 노드를 추가하고 이 스크립트를 붙이세요.
-# "player" 그룹의 캐릭터(misa.gd)를 자동으로 찾아서 쿨타임을 읽어요.
+# "player" 그룹의 캐릭터(misa.gd, virgil.gd 등)를 자동으로 찾아서 쿨타임을 읽어요.
+# 캐릭터마다 변수 이름이 달라도 됩니다 (아래 configs 의 후보 이름 중 캐릭터에 있는 것을 씀).
+# 그 캐릭터에 없는 스킬 칸(예: 버질의 R)은 숨기고 나머지 칸을 앞으로 당겨 보여줘요.
 #
 # 칸의 모양
 #   - 사용 가능: 초록 테두리, 숫자 없음
@@ -26,6 +28,7 @@ extends CanvasLayer
 @export var recast_color: Color = Color(1.0, 0.8, 0.2)     # 스택으로 재사용 가능
 
 var _player: Node = null
+var _resolved_for: Node = null  # 칸 설정을 마친 캐릭터
 var _container: Control
 var _slots: Array[Dictionary] = []
 
@@ -37,12 +40,12 @@ func _ready() -> void:
 	_container.visible = false  # 플레이어를 찾기 전에는 숨김
 	add_child(_container)
 
-	# 각 칸이 읽을 미사의 변수 이름: 남은 쿨타임 / 전체 쿨타임 / 스택 재사용에 필요한 스택 수
+	# 각 칸이 읽을 캐릭터 변수 이름 후보: 남은 쿨타임 / 전체 쿨타임 / 스택 재사용에 필요한 스택 수
 	var configs: Array[Dictionary] = [
-		{"key": "Q", "left": "dash_cooldown_left", "total": "dash_cooldown", "cost": "", "icon": dash_icon},
-		{"key": "E", "left": "skill1_cooldown_left", "total": "skill1_cooldown", "cost": "skill1_recast_cost", "icon": skill1_icon},
-		{"key": "R", "left": "skill2_cooldown_left", "total": "skill2_cooldown", "cost": "", "icon": skill2_icon},
-		{"key": "T", "left": "ultimate_cooldown_left", "total": "ultimate_cooldown", "cost": "ultimate_recast_cost", "icon": ultimate_icon},
+		{"key": "Q", "left": ["dash_cooldown_left"], "total": ["dash_cooldown"], "cost": "", "icon": dash_icon},
+		{"key": "E", "left": ["skill1_cooldown_left", "judgement_cooldown_left"], "total": ["skill1_cooldown", "judgement_cooldown"], "cost": "skill1_recast_cost", "icon": skill1_icon},
+		{"key": "R", "left": ["skill2_cooldown_left", "rapid_slash_cooldown_left"], "total": ["skill2_cooldown", "rapid_slash_cooldown"], "cost": "", "icon": skill2_icon},
+		{"key": "T", "left": ["ultimate_cooldown_left", "judgement_end_cooldown_left"], "total": ["ultimate_cooldown", "judgement_end_cooldown"], "cost": "ultimate_recast_cost", "icon": ultimate_icon},
 	]
 	for i in configs.size():
 		_slots.append(_build_slot(configs[i], i))
@@ -102,9 +105,31 @@ func _build_slot(cfg: Dictionary, index: int) -> Dictionary:
 	root.add_child(key_label)
 
 	return {
-		"left": cfg["left"], "total": cfg["total"], "cost": cfg["cost"],
+		"root": root, "left_names": cfg["left"], "total_names": cfg["total"], "cost": cfg["cost"],
+		"left": "", "total": "",  # 캐릭터를 찾으면 _resolve_slots() 가 채움
 		"style": style, "cover": cover, "time": time_label,
 	}
+
+
+# 새 캐릭터를 찾았을 때: 각 칸이 읽을 변수 이름을 정하고, 없는 칸은 숨기고 나머지를 앞으로 당겨 배치
+func _resolve_slots() -> void:
+	var shown: int = 0
+	for slot in _slots:
+		slot["left"] = _first_existing(slot["left_names"])
+		slot["total"] = _first_existing(slot["total_names"])
+		var root: Control = slot["root"]
+		var available: bool = slot["left"] != "" and slot["total"] != ""
+		root.visible = available
+		if available:
+			root.position = margin + Vector2(shown * (slot_size.x + spacing), 0.0)
+			shown += 1
+
+
+func _first_existing(names: Array) -> String:
+	for n in names:
+		if _player.get(n) != null:
+			return n
+	return ""
 
 
 func _process(_delta: float) -> void:
@@ -114,9 +139,14 @@ func _process(_delta: float) -> void:
 	_container.visible = _player != null
 	if _player == null:
 		return
+	if _resolved_for != _player:
+		_resolved_for = _player
+		_resolve_slots()
 
 	var stacks = _player.get("stacks")
 	for slot in _slots:
+		if slot["left"] == "":
+			continue
 		var left = _player.get(slot["left"])
 		var total = _player.get(slot["total"])
 		if left == null or total == null:

@@ -21,6 +21,7 @@ extends Node2D
 @export var hit_start_frame: int = 0          # 이 프레임부터 판정 ON
 @export var fit_duration: float = 0.0         # 0보다 크면 애니메이션 전체가 이 시간(초)에 끝나도록 재생 속도를 조절
 @export var hit_end_frame: int = -1           # 이 프레임까지 판정 ON (-1이면 애니메이션 끝까지)
+@export var max_lifetime: float = 5.0         # 안전장치: 무슨 일이 있어도 이 시간(초)이 지나면 제거. 0이면 끔. 아주 오래 남아야 하는 이펙트만 늘리세요
 
 @onready var hitbox: Area2D = get_node_or_null("Hitbox") as Area2D
 @onready var sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
@@ -48,12 +49,19 @@ func _ready() -> void:
 		sprite.play(_anim_name)
 		var loops: bool = sprite.sprite_frames.get_animation_loop(_anim_name)
 		if loops and lifetime <= 0.0:
-			# 반복 애니메이션은 끝나지 않으므로 안전하게 1초 뒤 제거 (Loop를 끄거나 lifetime을 지정하세요)
-			push_warning("이펙트 애니메이션 '%s'가 반복(Loop) 상태예요. Loop를 끄거나 lifetime을 지정하세요." % _anim_name)
-			get_tree().create_timer(1.0).timeout.connect(queue_free)
+			# Godot 는 새 애니메이션을 기본으로 Loop 켜짐으로 만들어요. 시간 제한도 없으면 한 번만 재생하고 끝나면 제거
+			push_warning("이펙트 애니메이션 '%s'가 반복(Loop) 상태라 한 번만 재생하도록 바꿨어요. SpriteFrames 에서 Loop 를 꺼 두면 이 경고가 사라져요." % _anim_name)
+			sprite.sprite_frames.set_animation_loop(_anim_name, false)
+			sprite.stop()
+			sprite.play(_anim_name)
+			sprite.animation_finished.connect(queue_free)
 		elif free_on_animation_end or lifetime <= 0.0:
 			# 반복을 끈 애니메이션은 끝나면 animation_finished가 발생 → 바로 제거
 			sprite.animation_finished.connect(queue_free)
+
+	# 안전장치: 어떤 이유로든 안 지워지는 경우를 막음
+	if max_lifetime > 0.0:
+		get_tree().create_timer(max_lifetime).timeout.connect(queue_free)
 
 	# lifetime은 상한선: 애니메이션이 먼저 끝나면 그때 이미 제거됨
 	if lifetime > 0.0:
@@ -67,14 +75,15 @@ func _resolve_animation() -> StringName:
 	if sprite == null or sprite.sprite_frames == null:
 		return &""
 	var frames := sprite.sprite_frames
-	if frames.has_animation(effect_animation):
+	# 프레임이 하나도 없는 빈 애니메이션(새 SpriteFrames 의 기본 "default")을 고르면 끝나지 않으므로 건너뜀
+	if frames.has_animation(effect_animation) and frames.get_frame_count(effect_animation) > 0:
 		return effect_animation
 	push_warning("이펙트 애니메이션 '%s'를 찾지 못했어요. 대신 다른 애니메이션을 재생합니다. (SpriteFrames의 애니메이션 이름을 확인하세요)" % effect_animation)
-	if frames.has_animation(sprite.animation):
+	if frames.has_animation(sprite.animation) and frames.get_frame_count(sprite.animation) > 0:
 		return sprite.animation
-	var names := frames.get_animation_names()
-	if names.size() > 0:
-		return StringName(names[0])
+	for n in frames.get_animation_names():
+		if frames.get_frame_count(n) > 0:
+			return StringName(n)
 	return &""
 
 

@@ -1,9 +1,9 @@
 extends CharacterBody2D
 # 버질 (Godot 4.x)
-# 조작: Space 점프 / 마우스 왼쪽 기본공격 / E 저지먼트 컷 / T 저지먼트 컷 엔드 / Q 대시 / F 방어(패링)
+# 조작: Space 점프 / 마우스 왼쪽 기본공격 / E 저지먼트 컷 / R 래피드 슬래시 / T 저지먼트 컷 엔드 / Q 대시 / F 방어(패링)
 # 기본 시스템(체력, 피격 연출, 방어/패링, 기절, 사망, 아이템, 효과음)은 미사(misa.gd)의 구조를 따릅니다.
 
-enum State { NORMAL, DASH, GUARD, ATTACK, JUDGEMENT, JUDGEMENT_END, DEAD }
+enum State { NORMAL, DASH, GUARD, ATTACK, JUDGEMENT, JUDGEMENT_END, RAPID_SLASH, DEAD }
 
 # ---------- 이동 ----------
 @export var speed: float = 300.0
@@ -20,11 +20,27 @@ enum State { NORMAL, DASH, GUARD, ATTACK, JUDGEMENT, JUDGEMENT_END, DEAD }
 @export var max_health: float = 100.0
 signal health_changed(current: float, maximum: float)
 
-# ---------- 기본공격 (마우스 왼쪽) ----------
-@export var attack_effect: PackedScene
-@export var attack_damage: float = 10.0
-@export var attack_fallback_duration: float = 0.4
-@export var attack_cooldown: float = 0.2
+# ---------- 기본공격 (마우스 왼쪽) : 4연타 콤보 ----------
+# 클릭할 때마다 1타 → 2타 → 3타 → 4타 순서로 나가고, 4타(마지막)가 끝나면 1타로 돌아갑니다.
+# 마지막 타가 아니면 다음 타가 이어질 때까지 combo_reset_time 안에 다시 클릭해야 하고, 늦으면 1타부터 다시 시작해요.
+# 아래 배열들은 모두 1타, 2타, 3타, 4타 순서입니다. attack_damages 의 개수가 콤보의 타 수예요 (5개로 늘리면 5연타).
+@export var attack_effect: PackedScene               # attack_effects 에서 비어 있는 타가 대신 쓰는 기본 슬래시 이펙트
+@export var attack1_effect: PackedScene              # 1타 이펙트 씬 (저지먼트 컷처럼 따로 나뉜 씬). 비우면 아래 attack_effects[0] → attack_effect 순서로 대신 사용
+@export var attack2_effect: PackedScene              # 2타 이펙트 씬
+@export var attack3_effect: PackedScene              # 3타 이펙트 씬
+@export var attack4_effect: PackedScene              # 4타 이펙트 씬
+@export var attack_effect_offsets: Array[Vector2] = [Vector2(60, 0), Vector2(60, 0), Vector2(60, 0), Vector2(80, 0)]  # 타별 이펙트가 나타나는 위치: x = 캐릭터 앞으로 떨어진 거리(px, 왼쪽을 볼 땐 자동 반전), y = 위(-)/아래(+)
+@export var attack_effect_follow: bool = false       # false: 나타난 자리에 고정 (저지먼트 컷처럼 메인 씬에 생성) / true: 캐릭터를 따라다님
+@export var attack_effects: Array[PackedScene] = []  # 타별 슬래시 이펙트 (skill_effect.gd 씬). 인스펙터에서 크기를 4로 늘려 넣으세요
+@export var attack_damages: Array[float] = [10.0, 10.0, 12.0, 20.0]  # 타별 피해 (마지막 타를 크게)
+@export var attack_animations: Array[StringName] = [&"attack1", &"attack2", &"attack3", &"attack4"]  # 타별 애니메이션 (없으면 "attack" 으로 대신)
+@export var attack_lunge_speeds: Array[float] = [120.0, 120.0, 150.0, 260.0]  # 타마다 바라보는 방향으로 앞으로 나아가는 속도
+@export var attack_lunge_decel: float = 1800.0       # 앞으로 나아간 속도가 줄어드는 정도 (클수록 금방 멈춤)
+@export var attack_fallback_duration: float = 0.4    # 애니메이션이 없을 때 한 타에 걸리는 시간
+@export var attack_cooldown: float = 0.05            # 1~3타가 끝난 뒤 다음 클릭을 받기까지의 짧은 대기
+@export var combo_end_cooldown: float = 0.6          # 마지막 타가 끝난 뒤의 후딜 (이 시간 동안 다시 공격 못 함)
+@export var combo_reset_time: float = 1.0            # 한 타가 끝난 뒤 이 시간(초) 안에 다시 클릭해야 콤보가 이어짐. 넘기면 1타부터
+@export var combo_reset_on_other_actions: bool = true  # 대시, 방어, 스킬을 쓰면 콤보를 1타로 되돌림
 @export var attack_move_speed_ratio: float = 0.3  # 땅에서 기본공격하는 동안 이동 속도 (1 = 평소와 같음, 0 = 못 움직임)
 
 # ---------- 저지먼트 컷 (E) ----------
@@ -42,6 +58,32 @@ signal health_changed(current: float, maximum: float)
 @export var judgement_end_fallback: float = 1.0   # s3 애니메이션이 없을 때 서있는 시간
 @export var judgement_end_offset: Vector2 = Vector2.ZERO  # 버질 위치 기준 씬 생성 위치 오프셋
 
+# ---------- 래피드 슬래시 (R) ----------
+# 시전 애니메이션(rapid_slash_animation)을 재생하면서 이펙트 씬(skill_effect.gd)을 생성합니다.
+# 이펙트 하나가 여러 번 베는 애니메이션이면 spawn_count = 1 로 두고, 이펙트를 여러 번 나눠 소환하고 싶으면 spawn_count 를 늘리세요.
+@export var rapid_slash_scene: PackedScene        # 래피드 슬래시 이펙트 씬 (루트에 skill_effect.gd)
+@export var rapid_slash_animation: StringName = &"rapid_slash"  # 시전 애니메이션 이름 (없으면 서있기만 함)
+@export var rapid_slash_damage: float = 8.0       # 이펙트 한 번(소환 한 번)의 피해. 베는 프레임마다 맞는 건 skill_effect 의 hit 설정을 따름
+@export var rapid_slash_cooldown: float = 10.0
+@export var rapid_slash_cast_fallback: float = 0.8  # 시전 애니메이션이 없을 때 서있는 시간
+@export var rapid_slash_effect_offset: Vector2 = Vector2(60, 0)  # 이펙트가 나타나는 위치: x = 앞으로 떨어진 거리(px, 왼쪽을 볼 땐 자동 반전), y = 위(-)/아래(+)
+@export var rapid_slash_effect_follow: bool = true   # true: 돌진하는 캐릭터를 따라다님 / false: 나타난 자리에 고정
+@export var rapid_slash_spawn_count: int = 1      # 이펙트를 소환하는 횟수
+@export var rapid_slash_spawn_delay: float = 0.0  # 시전 시작 후 첫 소환까지의 시간(초). 시전 모션에 맞추세요
+@export var rapid_slash_spawn_interval: float = 0.1  # 소환 사이 간격(초) (spawn_count 가 2 이상일 때)
+@export var rapid_slash_target_enemy: bool = false  # true: 범위 안에서 가장 가까운 적 위치에 소환 (오프셋은 그 적 기준) / false: 캐릭터 앞에 소환
+@export var rapid_slash_range: float = 600.0      # target_enemy 일 때 적을 찾는 거리. 0이면 제한 없음
+@export var rapid_slash_dash_distance: float = 400.0  # 시전하는 동안 앞으로 돌진하는 총 거리(px). 0이면 제자리에서 시전만 함
+@export var rapid_slash_dash_delay: float = 0.0   # 시전 시작 후 돌진이 시작되기까지의 시간(초). 준비 동작이 있으면 그만큼 늦추세요
+@export var rapid_slash_dash_duration: float = 0.0  # 돌진하는 시간(초). 0이면 애니메이션이 끝날 때까지 (딜레이 제외)
+@export var rapid_slash_dash_decelerate: bool = true  # true: 처음엔 빠르고 점점 느려짐 (대시처럼) / false: 일정한 속도로 돌진
+@export var rapid_slash_ignore_gravity: bool = true   # 돌진하는 동안 중력을 받지 않고 수평으로 날아감
+@export var rapid_slash_invincible: bool = true       # 시전하는 동안 피해를 받지 않음
+@export var rapid_slash_stop_gap: float = 80.0    # target_enemy 가 켜져 있을 때, 적과 이 거리(px)를 남기고 멈춤 (돌진 거리가 더 짧으면 그 거리까지만)
+@export var rapid_slash_hit_reaction: Dictionary = {}  # 맞은 적에게 줄 반응. 예) {"launch": 150, "stun": 0.3} (비우면 없음. 적이 apply_hit_reaction 을 가져야 함)
+@export var rapid_slash_sound: AudioStream
+@export var rapid_slash_sound_volume_db: float = 0.0
+
 # ---------- 방어 / 패링 (F) ----------
 @export var guard_move_speed_ratio: float = 0.3   # 방어하는 동안 이동 속도
 @export var guard_damage_reduction: float = 0.7   # 방어 중 받는 피해 감소율 (0.7 = 70% 감소)
@@ -53,6 +95,10 @@ signal health_changed(current: float, maximum: float)
 signal parried
 signal died      # 체력이 0이 되어 쓰러졌을 때 발생 (게임오버 화면 등을 연결할 자리)
 signal attacked  # 기본 공격을 할 때마다 발생 (아이템의 "N번 공격마다" 조건용)
+signal attack1_used  # 콤보 1타가 나갈 때 (타마다 서로 다른 신호. 연출, 소리, 카메라 등을 연결할 자리)
+signal attack2_used  # 콤보 2타
+signal attack3_used  # 콤보 3타
+signal attack4_used  # 콤보 4타
 
 # ---------- 효과음 (비워두면 소리 없음) ----------
 @export var sfx_master_volume_db: float = 0.0     # 모든 효과음에 더해지는 전체 크기 (줄이려면 음수)
@@ -93,7 +139,16 @@ var dash_cooldown_left: float = 0.0
 var attack_cooldown_left: float = 0.0
 var judgement_cooldown_left: float = 0.0
 var judgement_end_cooldown_left: float = 0.0
+var rapid_slash_cooldown_left: float = 0.0
+var _rs_elapsed: float = 0.0
+var _rs_spawned: int = 0
+var _rs_dir: float = 1.0           # 돌진 방향
+var _rs_dist: float = 0.0          # 이번에 돌진할 총 거리
+var _rs_dash_len: float = 0.1      # 돌진하는 시간
 
+var combo_index: int = 0                 # 다음에 나갈 평타 번호 (0 = 1타)
+var _combo_time_left: float = 0.0        # 콤보가 이어질 수 있는 남은 시간
+var _attack_queued: bool = false         # 공격 중에 눌러 둔 다음 타 입력
 var guard_time: float = 0.0              # 방어를 시작한 뒤 지난 시간 (패링 판정용)
 var stun_time_left: float = 0.0          # 기절(못 움직임) 남은 시간
 var attack_elements: Array = []          # 아이템으로 부여된 공격 속성 목록 (ItemManager가 채움)
@@ -106,6 +161,7 @@ func _ready() -> void:
 	_ensure_key("jump", KEY_SPACE)
 	_ensure_key("dash", KEY_Q)
 	_ensure_key("skill1", KEY_E)
+	_ensure_key("skill2", KEY_R)
 	_ensure_key("ultimate", KEY_T)
 	_ensure_key("guard", KEY_F)
 	_ensure_mouse("attack", MOUSE_BUTTON_LEFT)
@@ -179,6 +235,8 @@ func heal(amount: float) -> void:
 func take_damage(amount: float, kind: StringName = &"normal", guard_ratio: float = -1.0) -> void:
 	if state == State.DEAD:
 		return
+	if state == State.RAPID_SLASH and rapid_slash_invincible:
+		return  # 래피드 슬래시 시전 중 무적
 	if state == State.GUARD:
 		if guard_time <= parry_window:
 			_on_parry()  # 패링 성공: 피해를 완전히 막음
@@ -197,6 +255,8 @@ func take_damage(amount: float, kind: StringName = &"normal", guard_ratio: float
 func apply_hit_reaction(reaction: Dictionary) -> void:
 	if state == State.DEAD or state == State.GUARD:
 		return
+	if state == State.RAPID_SLASH and rapid_slash_invincible:
+		return  # 무적 중에는 띄우기/기절도 무시
 	var launch: float = float(reaction.get("launch", 0.0))
 	var stun: float = float(reaction.get("stun", 0.0))
 	if launch > 0.0:
@@ -204,6 +264,7 @@ func apply_hit_reaction(reaction: Dictionary) -> void:
 	if stun > 0.0:
 		stun_time_left = maxf(stun_time_left, stun)
 		state = State.NORMAL  # 하던 동작(공격, 스킬 등)이 끊김
+		_reset_combo()  # 맞아서 끊기면 콤보도 처음부터
 
 
 # 패링 성공: 피해를 막고 뒤로 밀려남
@@ -291,6 +352,13 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown_left = max(attack_cooldown_left - delta, 0.0)
 	judgement_cooldown_left = max(judgement_cooldown_left - delta, 0.0)
 	judgement_end_cooldown_left = max(judgement_end_cooldown_left - delta, 0.0)
+	rapid_slash_cooldown_left = max(rapid_slash_cooldown_left - delta, 0.0)
+
+	# 콤보 리셋: 한 타가 끝난 뒤 combo_reset_time 안에 다음 클릭이 없으면 1타로 되돌림
+	if _combo_time_left > 0.0 and state != State.ATTACK:
+		_combo_time_left -= delta
+		if _combo_time_left <= 0.0:
+			combo_index = 0
 
 	# 쓰러진 뒤에는 입력을 받지 않고 제자리에서 중력만 받음
 	if state == State.DEAD:
@@ -323,6 +391,8 @@ func _physics_process(delta: float) -> void:
 			_judgement_state(delta)
 		State.JUDGEMENT_END:
 			_judgement_end_state(delta)
+		State.RAPID_SLASH:
+			_rapid_slash_state(delta)
 
 	move_and_slide()
 
@@ -357,6 +427,11 @@ func _normal_state(delta: float) -> void:
 		_start_judgement_end()
 		return
 
+	# 래피드 슬래시 (R) : 땅 위에서
+	if is_on_floor() and Input.is_action_just_pressed("skill2") and rapid_slash_cooldown_left <= 0.0:
+		_start_rapid_slash()
+		return
+
 	# 기본공격 (클릭) : 땅 위에서
 	if is_on_floor() and Input.is_action_just_pressed("attack") and attack_cooldown_left <= 0.0:
 		_start_attack()
@@ -366,6 +441,7 @@ func _normal_state(delta: float) -> void:
 	if Input.is_action_pressed("guard"):
 		state = State.GUARD
 		guard_time = 0.0
+		_reset_combo_on_action()
 		_play_sound(guard_sound, guard_sound_volume_db)
 		if is_on_floor():
 			velocity.x = 0.0
@@ -386,6 +462,7 @@ func _start_dash(input_dir: float) -> void:
 	sprite.flip_h = dash_dir < 0
 	dash_time_left = dash_duration
 	state = State.DASH
+	_reset_combo_on_action()
 	_play_anim("dash")
 	_play_sound(dash_sound, dash_sound_volume_db)
 
@@ -414,26 +491,118 @@ func _guard_state(delta: float) -> void:
 		state = State.NORMAL
 
 
-# ---------- 기본공격 ----------
+# ---------- 기본공격 (콤보) ----------
 func _start_attack() -> void:
 	state = State.ATTACK
-	velocity.x = 0.0
-	var anim_name: StringName = _play_anim_restart(&"attack")
+	_attack_queued = false
+	var i: int = combo_index
+	# 이어치는 도중에도 누르고 있는 방향으로 돌아서서 공격할 수 있음
+	var dir: float = Input.get_axis("move_left", "move_right")
+	if dir != 0.0:
+		sprite.flip_h = dir < 0.0
+	var anim_name: StringName = _play_anim_restart(_combo_value(attack_animations, i, &"attack"), &"attack")
 	state_time_left = _anim_length(anim_name, attack_fallback_duration)
-	_spawn_effect(attack_effect, _damage(attack_damage), -1.0)
+	velocity.x = _facing() * float(_combo_value(attack_lunge_speeds, i, 0.0))  # 타마다 앞으로 살짝 나아감
+	var scene: PackedScene = _attack_scene_for(i)
+	_spawn_attack_effect(scene, _damage(float(_combo_value(attack_damages, i, 10.0))), _combo_value(attack_effect_offsets, i, Vector2(60, 0)))
 	attacked.emit()
+	match i:  # 타마다 서로 다른 신호
+		0: attack1_used.emit()
+		1: attack2_used.emit()
+		2: attack3_used.emit()
+		3: attack4_used.emit()
 	_play_sound(attack_sound, attack_sound_volume_db)
 
 
 func _attack_state(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
-	# 공격 중에도 느리게 이동 가능 (바라보는 방향은 바뀌지 않음)
-	velocity.x = Input.get_axis("move_left", "move_right") * _current_speed() * attack_move_speed_ratio
+	# 앞으로 나아간 속도가 줄어들다가, 공격 중에도 느리게 이동 가능 (바라보는 방향은 바뀌지 않음)
+	var move_target: float = Input.get_axis("move_left", "move_right") * _current_speed() * attack_move_speed_ratio
+	velocity.x = move_toward(velocity.x, move_target, attack_lunge_decel * delta)
+	# 공격 중에 눌러 둔 클릭은 한 타가 끝나는 순간 바로 다음 타로 이어짐
+	if Input.is_action_just_pressed("attack"):
+		_attack_queued = true
 	state_time_left -= delta
 	if state_time_left <= 0.0:
-		attack_cooldown_left = attack_cooldown
-		state = State.NORMAL
+		_finish_attack_hit()
+
+
+# 한 타가 끝났을 때: 마지막 타면 후딜 후 1타로, 아니면 다음 타 준비 (눌러 둔 클릭이 있으면 바로 이어서 공격)
+func _finish_attack_hit() -> void:
+	state = State.NORMAL
+	if combo_index >= _combo_length() - 1:
+		combo_index = 0
+		_combo_time_left = 0.0
+		attack_cooldown_left = combo_end_cooldown
+		_attack_queued = false
+		return
+	combo_index += 1
+	_combo_time_left = combo_reset_time
+	attack_cooldown_left = attack_cooldown
+	if _attack_queued and is_on_floor():
+		attack_cooldown_left = 0.0
+		_start_attack()
+	_attack_queued = false
+
+
+# i번째 타(0부터)의 이펙트 씬: attackN_effect → attack_effects[i] → attack_effect 순서로 비어 있지 않은 것
+func _attack_scene_for(i: int) -> PackedScene:
+	var own: PackedScene = null
+	match i:
+		0: own = attack1_effect
+		1: own = attack2_effect
+		2: own = attack3_effect
+		3: own = attack4_effect
+	if own != null:
+		return own
+	if i < attack_effects.size() and attack_effects[i] != null:
+		return attack_effects[i]
+	return attack_effect
+
+
+# 평타 이펙트: 저지먼트 컷처럼 별도 씬을 캐릭터 앞(offset)에 생성. attack_effect_follow 가 false 면 메인 씬에 고정
+func _spawn_attack_effect(scene: PackedScene, damage: float, offset: Vector2) -> void:
+	if scene == null:
+		return  # 이펙트 씬이 아직 없으면 캐릭터 애니메이션만 재생
+	var effect := scene.instantiate()
+	if "damage" in effect:
+		effect.damage = damage
+	if "on_hit_status" in effect:
+		effect.on_hit_status = attack_elements  # 아이템 속성 부여
+	var local_offset := Vector2(offset.x * _facing(), offset.y)
+	if attack_effect_follow:
+		add_child(effect)
+		if effect is Node2D:
+			effect.position = local_offset
+	else:
+		get_parent().add_child(effect)
+		if effect is Node2D:
+			effect.global_position = global_position + local_offset
+	if effect is Node2D:
+		effect.scale.x *= _facing()  # 왼쪽을 볼 땐 좌우 반전
+
+
+func _combo_length() -> int:
+	return maxi(attack_damages.size(), 1)
+
+
+# 타 번호에 맞는 배열 값 (배열이 모자라면 마지막 값, 비었으면 기본값)
+func _combo_value(arr: Array, i: int, default_value: Variant) -> Variant:
+	if arr.is_empty():
+		return default_value
+	return arr[mini(i, arr.size() - 1)]
+
+
+func _reset_combo() -> void:
+	combo_index = 0
+	_combo_time_left = 0.0
+	_attack_queued = false
+
+
+func _reset_combo_on_action() -> void:
+	if combo_reset_on_other_actions:
+		_reset_combo()
 
 
 # ---------- 저지먼트 컷 (E) ----------
@@ -441,6 +610,7 @@ func _attack_state(delta: float) -> void:
 # 시전과 동시에 enemy 그룹의 적마다 저지먼트 컷 씬을 하나씩 생성
 func _start_judgement() -> void:
 	state = State.JUDGEMENT
+	_reset_combo_on_action()
 	velocity.x = 0.0
 	var anim_name: StringName = _play_anim_restart(&"s1")
 	state_time_left = _anim_length(anim_name, judgement_cast_fallback)
@@ -494,6 +664,7 @@ func _spawn_cut(enemy: Node2D) -> void:
 # (씬이 몇 프레임 뒤에 재생될지는 judgement_cut_end.gd 의 delay_frames 로 조절)
 func _start_judgement_end() -> void:
 	state = State.JUDGEMENT_END
+	_reset_combo_on_action()
 	velocity.x = 0.0
 	var anim_name: StringName = _play_anim_restart(&"s3")
 	state_time_left = _anim_length(anim_name, judgement_end_fallback)
@@ -514,6 +685,104 @@ func _judgement_end_state(delta: float) -> void:
 	if state_time_left <= 0.0:
 		judgement_end_cooldown_left = judgement_end_cooldown
 		state = State.NORMAL
+
+
+# ---------- 래피드 슬래시 (R) ----------
+# 가만히 서서 시전 애니메이션을 재생하고, 설정한 횟수/간격으로 이펙트 씬을 소환
+func _start_rapid_slash() -> void:
+	state = State.RAPID_SLASH
+	_reset_combo_on_action()
+	_rs_elapsed = 0.0
+	_rs_spawned = 0
+	# 돌진 방향: 방향키를 누르고 있으면 그쪽, 아니면 바라보는 방향 (적 추적이 켜져 있으면 가까운 적 쪽)
+	var in_dir: float = Input.get_axis("move_left", "move_right")
+	_rs_dir = signf(in_dir) if in_dir != 0.0 else _facing()
+	_rs_dist = rapid_slash_dash_distance
+	var target: Node2D = _rapid_slash_find_target() if rapid_slash_target_enemy else null
+	if target != null:
+		var dx: float = target.global_position.x - global_position.x
+		if absf(dx) > 4.0:
+			_rs_dir = signf(dx)  # 적 쪽으로
+			_rs_dist = minf(rapid_slash_dash_distance, maxf(absf(dx) - rapid_slash_stop_gap, 0.0))
+	sprite.flip_h = _rs_dir < 0.0
+	velocity.x = 0.0
+	var anim_name: StringName = _play_anim_restart(rapid_slash_animation)
+	var last_spawn_time: float = rapid_slash_spawn_delay + maxi(rapid_slash_spawn_count - 1, 0) * rapid_slash_spawn_interval
+	state_time_left = maxf(_anim_length(anim_name, rapid_slash_cast_fallback), last_spawn_time)
+	_rs_dash_len = rapid_slash_dash_duration if rapid_slash_dash_duration > 0.0 else maxf(state_time_left - rapid_slash_dash_delay, 0.05)
+	_play_sound(rapid_slash_sound, rapid_slash_sound_volume_db)
+
+
+func _rapid_slash_state(delta: float) -> void:
+	_rs_elapsed += delta
+	# 돌진: dash_delay 이후 dash_len 동안 앞으로 이동 (총 이동 거리 = _rs_dist)
+	var dash_t: float = _rs_elapsed - rapid_slash_dash_delay
+	if _rs_dist > 0.0 and dash_t >= 0.0 and dash_t < _rs_dash_len:
+		var speed_now: float
+		if rapid_slash_dash_decelerate:
+			speed_now = 2.0 * _rs_dist / _rs_dash_len * (1.0 - dash_t / _rs_dash_len)  # 선형으로 줄어들어 총 거리 = _rs_dist
+		else:
+			speed_now = _rs_dist / _rs_dash_len
+		velocity.x = _rs_dir * speed_now
+		if rapid_slash_ignore_gravity:
+			velocity.y = 0.0
+		elif not is_on_floor():
+			velocity.y += gravity * delta
+	else:
+		velocity.x = 0.0
+		if not is_on_floor():
+			velocity.y += gravity * delta
+	while _rs_spawned < rapid_slash_spawn_count and _rs_elapsed >= rapid_slash_spawn_delay + _rs_spawned * rapid_slash_spawn_interval:
+		_rs_spawned += 1
+		_spawn_rapid_slash_effect()
+	state_time_left -= delta
+	if state_time_left <= 0.0:
+		rapid_slash_cooldown_left = rapid_slash_cooldown
+		state = State.NORMAL
+
+
+func _rapid_slash_find_target() -> Node2D:
+	var best: Node2D = null
+	var best_d: float = INF
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Node2D
+		if enemy == null or not is_instance_valid(enemy):
+			continue
+		var d: float = global_position.distance_to(enemy.global_position)
+		if rapid_slash_range > 0.0 and d > rapid_slash_range:
+			continue
+		if d < best_d:
+			best_d = d
+			best = enemy
+	return best
+
+
+func _spawn_rapid_slash_effect() -> void:
+	if rapid_slash_scene == null:
+		return  # 씬이 아직 없으면 시전 모션만 재생
+	var effect := rapid_slash_scene.instantiate()
+	if "damage" in effect:
+		effect.damage = _damage(rapid_slash_damage)  # 아이템 공격력 증가 반영
+	if "on_hit_status" in effect:
+		effect.on_hit_status = attack_elements  # 아이템 속성 부여
+	if not rapid_slash_hit_reaction.is_empty() and "on_hit_reaction" in effect:
+		effect.on_hit_reaction = rapid_slash_hit_reaction
+	var local_offset := Vector2(rapid_slash_effect_offset.x * _facing(), rapid_slash_effect_offset.y)
+	var anchor: Vector2 = global_position
+	if rapid_slash_target_enemy:
+		var target: Node2D = _rapid_slash_find_target()
+		if target != null:
+			anchor = target.global_position
+	if rapid_slash_effect_follow and not rapid_slash_target_enemy:
+		add_child(effect)
+		if effect is Node2D:
+			effect.position = local_offset
+	else:
+		get_parent().add_child(effect)
+		if effect is Node2D:
+			effect.global_position = anchor + local_offset
+	if effect is Node2D:
+		effect.scale.x *= _facing()  # 왼쪽을 볼 땐 좌우 반전
 
 
 # ---------- 헬퍼 ----------

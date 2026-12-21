@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bv3gja5g5wifw"]
+[gd_scene load_steps=8 format=3 uid="uid://bv3gja5g5wifw"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_0c0jm"]
 [ext_resource type="Texture2D" uid="uid://b7pop8rcclj3n" path="res://misa/미사-평타.png" id="1_7yfhp"]
@@ -21,7 +21,7 @@ animations = [{
 "duration": 1.1,
 "texture": ExtResource("4_jdck2")
 }],
-"loop": 0,
+"loop": false,
 "name": &"Effect Animation",
 "speed": 15.0
 }]
@@ -29,21 +29,21 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
 size = Vector2(762, 433)
 
-[node name="SkillEffect" type="Node2D" unique_id=1105558847]
+[node name="SkillEffect" type="Node2D"]
 script = ExtResource("1_0c0jm")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=726831361]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 modulate = Color(1.825, 1.825, 1.825, 1)
 position = Vector2(460, 2)
-scale = Vector2(0.7832031, 0.53808594)
+scale = Vector2(0.783203, 0.538086)
 sprite_frames = SubResource("SpriteFrames_jneew")
 animation = &"Effect Animation"
 frame = 3
 frame_progress = 1.0
 
-[node name="Hitbox" type="Area2D" parent="." unique_id=1223562165]
+[node name="Hitbox" type="Area2D" parent="."]
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1737230576]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
 position = Vector2(467, -10)
 shape = SubResource("RectangleShape2D_jneew")

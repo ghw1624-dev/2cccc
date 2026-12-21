@@ -1,0 +1,52 @@
+[gd_scene load_steps=9 format=3 uid="uid://bbeqhf8bueejc"]
+
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_owv28"]
+[ext_resource type="Texture2D" uid="uid://bl7ky86hegv0o" path="res://1000003007.png" id="2_2slc2"]
+[ext_resource type="Texture2D" uid="uid://dihd6w74qmdf8" path="res://1000003008.png" id="3_falko"]
+[ext_resource type="Texture2D" uid="uid://6ks0ugwyivo6" path="res://1000003009.png" id="4_ix477"]
+[ext_resource type="Texture2D" uid="uid://bdw0gc7qh2g8r" path="res://1000003010.png" id="5_c0pgl"]
+[ext_resource type="Texture2D" uid="uid://cnv2vurawnqy3" path="res://1000003011.png" id="6_jpl3e"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nf8dm"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_2slc2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_falko")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_ix477")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_c0pgl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_jpl3e")
+}],
+"loop": false,
+"name": &"attack3 effect",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2slc2"]
+radius = 337.12
+
+[node name="v-attack3_effect" type="Node2D"]
+script = ExtResource("1_owv28")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(133, -83)
+scale = Vector2(0.636963, 0.672607)
+sprite_frames = SubResource("SpriteFrames_nf8dm")
+animation = &"attack3 effect"
+frame = 4
+frame_progress = 1.0
+
+[node name="hitbox" type="Area2D" parent="."]
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="hitbox"]
+position = Vector2(142, -91)
+shape = SubResource("CircleShape2D_2slc2")

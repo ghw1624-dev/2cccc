@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://d0k44higq1y1c"]
+[gd_scene load_steps=83 format=3 uid="uid://d0k44higq1y1c"]
 
 [ext_resource type="Texture2D" uid="uid://65uj0mgpm53i" path="res://asat/쥐king/쥐왕.png" id="1_qweqc"]
 [ext_resource type="Script" uid="uid://bjoif43khxbln" path="res://boss.gd" id="1_wj24k"]
@@ -89,7 +89,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("4_ygkkc")
 }],
-"loop": 0,
+"loop": false,
 "name": &"attack",
 "speed": 5.0
 }, {
@@ -97,7 +97,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("2_wj24k")
 }],
-"loop": 1,
+"loop": true,
 "name": &"attack_ready",
 "speed": 5.0
 }, {
@@ -105,7 +105,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("1_qweqc")
 }],
-"loop": 1,
+"loop": true,
 "name": &"detect",
 "speed": 5.0
 }, {
@@ -131,7 +131,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("29_kcpct")
 }],
-"loop": 0,
+"loop": false,
 "name": &"enhanced_ready",
 "speed": 17.0
 }, {
@@ -145,7 +145,7 @@ animations = [{
 "duration": 3.4,
 "texture": ExtResource("20_ly5hs")
 }],
-"loop": 0,
+"loop": false,
 "name": &"field_cast",
 "speed": 16.0
 }, {
@@ -156,7 +156,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("22_31qyq")
 }],
-"loop": 1,
+"loop": true,
 "name": &"field_charge",
 "speed": 5.0
 }, {
@@ -167,7 +167,7 @@ animations = [{
 "duration": 1.1,
 "texture": ExtResource("22_31qyq")
 }],
-"loop": 0,
+"loop": false,
 "name": &"field_ready",
 "speed": 12.0
 }, {
@@ -175,7 +175,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("23_iuxlu")
 }],
-"loop": 1,
+"loop": true,
 "name": &"field_slam",
 "speed": 5.0
 }, {
@@ -192,7 +192,7 @@ animations = [{
 "duration": 3.0,
 "texture": ExtResource("43_ljspm")
 }],
-"loop": 0,
+"loop": false,
 "name": &"final_windup_time",
 "speed": 12.0
 }, {
@@ -200,7 +200,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("1_qweqc")
 }],
-"loop": 1,
+"loop": true,
 "name": &"idle",
 "speed": 5.0
 }, {
@@ -220,7 +220,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("15_oaqgh")
 }],
-"loop": 0,
+"loop": false,
 "name": &"jump_ready",
 "speed": 18.0
 }, {
@@ -228,7 +228,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("16_qqjtq")
 }],
-"loop": 1,
+"loop": true,
 "name": &"jump_slam",
 "speed": 5.0
 }, {
@@ -260,7 +260,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("24_iuxlu")
 }],
-"loop": 0,
+"loop": false,
 "name": &"jump_up",
 "speed": 14.0
 }, {
@@ -274,7 +274,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("11_6rxw4")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ranged_attack",
 "speed": 5.0
 }, {
@@ -282,7 +282,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("8_ah7t3")
 }],
-"loop": 1,
+"loop": true,
 "name": &"ranged_ready",
 "speed": 5.0
 }, {
@@ -305,7 +305,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("11_gpskr")
 }],
-"loop": 1,
+"loop": true,
 "name": &"run",
 "speed": 4.0
 }, {
@@ -322,7 +322,7 @@ animations = [{
 "duration": 2.6,
 "texture": ExtResource("11_6rxw4")
 }],
-"loop": 0,
+"loop": false,
 "name": &"s_attack",
 "speed": 12.0
 }, {
@@ -330,7 +330,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("8_ah7t3")
 }],
-"loop": 1,
+"loop": true,
 "name": &"s_ready",
 "speed": 5.0
 }, {
@@ -347,7 +347,7 @@ animations = [{
 "duration": 2.5,
 "texture": ExtResource("26_4wlwb")
 }],
-"loop": 0,
+"loop": false,
 "name": &"tail_slam",
 "speed": 13.0
 }, {
@@ -358,7 +358,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("21_pw7sc")
 }],
-"loop": 0,
+"loop": false,
 "name": &"tail_spin",
 "speed": 5.0
 }, {
@@ -366,7 +366,7 @@ animations = [{
 "duration": 1.4,
 "texture": ExtResource("22_30r6t")
 }],
-"loop": 0,
+"loop": false,
 "name": &"tail_sweep",
 "speed": 13.0
 }]
@@ -376,9 +376,9 @@ radius = 389.0
 height = 934.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4kxuq"]
-radius = 4550.2227
+radius = 4550.22
 
-[node name="mouse king" type="CharacterBody2D" unique_id=1012963809]
+[node name="mouse king" type="CharacterBody2D"]
 collision_layer = 4
 script = ExtResource("1_wj24k")
 move_speed = 600.0
@@ -429,24 +429,24 @@ ranged_projectile = ExtResource("4_lsp1f")
 s_projectile = ExtResource("5_6rxw4")
 ranged_cast_duration = 0.3
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1895004115]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_4kxuq")
 animation = &"final_windup_time"
 frame = 3
 frame_progress = 1.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1061880903]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(-44, 22)
 shape = SubResource("CapsuleShape2D_4kxuq")
 
-[node name="DetectionArea" type="Area2D" parent="." unique_id=853744323]
+[node name="DetectionArea" type="Area2D" parent="."]
 collision_mask = 2
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1370567678]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
 position = Vector2(-39, 60)
 shape = SubResource("CircleShape2D_4kxuq")
 
-[node name="StatusEffects" type="Node2D" parent="." unique_id=1385241354]
+[node name="StatusEffects" type="Node2D" parent="."]
 script = ExtResource("26_f2kut")
 poison_effect = ExtResource("2_ksowb")
 shock_effect = ExtResource("79_ljspm")
