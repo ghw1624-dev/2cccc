@@ -1,0 +1,218 @@
+[gd_scene format=3 uid="uid://bwu357dt5kt1c"]
+
+[ext_resource type="Texture2D" uid="uid://dfa71d20df5qq" path="res://asat/빗길 속 이방인/1000003026.png" id="1_hfkah"]
+[ext_resource type="Script" uid="uid://65o0ywsb7ugl" path="res://stranger.gd" id="1_i0tb7"]
+[ext_resource type="Texture2D" uid="uid://di523c38id0fu" path="res://asat/빗길 속 이방인/1000002970.png" id="1_wqvu5"]
+[ext_resource type="Texture2D" uid="uid://b073yug7ek5b4" path="res://asat/빗길 속 이방인/1000002960.png" id="2_25rqo"]
+[ext_resource type="PackedScene" uid="uid://ch506rsm7bjo1" path="res://w_b.tscn" id="2_u8yj1"]
+[ext_resource type="Texture2D" uid="uid://w7gl54wwudno" path="res://asat/빗길 속 이방인/1000002971.png" id="2_uxrvb"]
+[ext_resource type="PackedScene" uid="uid://da83halj5ol6u" path="res://w_boom.tscn" id="2_vkeau"]
+[ext_resource type="Texture2D" uid="uid://c0umvaqb2i6nm" path="res://asat/빗길 속 이방인/1000002961.png" id="3_a580g"]
+[ext_resource type="Texture2D" uid="uid://8k8n0hyj2j5w" path="res://asat/빗길 속 이방인/1000002972.png" id="3_oxhko"]
+[ext_resource type="PackedScene" uid="uid://c1f4a58qm2f1e" path="res://w_explosion_effect.tscn" id="3_u8yj1"]
+[ext_resource type="Texture2D" uid="uid://810uhsqft6cn" path="res://asat/빗길 속 이방인/1000002973.png" id="4_jpyqm"]
+[ext_resource type="Texture2D" uid="uid://dev7aircffpbi" path="res://asat/빗길 속 이방인/1000002962.png" id="4_y0s2j"]
+[ext_resource type="Texture2D" uid="uid://cbiue1yntst5u" path="res://asat/빗길 속 이방인/1000002974.png" id="5_g7iby"]
+[ext_resource type="Texture2D" uid="uid://dt7tg1kes48ph" path="res://asat/빗길 속 이방인/1000002963.png" id="5_qyrwd"]
+[ext_resource type="PackedScene" uid="uid://b33lv6ld7saa3" path="res://w_boom_u.tscn" id="5_sl0fw"]
+[ext_resource type="Texture2D" uid="uid://dvsn8dgwo0s8n" path="res://asat/빗길 속 이방인/1000002964.png" id="6_bqgh4"]
+[ext_resource type="Texture2D" uid="uid://nup3wa81f66p" path="res://asat/빗길 속 이방인/1000002975.png" id="6_eh6qt"]
+[ext_resource type="PackedScene" uid="uid://c5a55f1kuqse4" path="res://w_explosion_effect_U.tscn" id="6_pe05n"]
+[ext_resource type="Script" uid="uid://c5vvwo5rgyffg" path="res://Status effect manager.gd" id="7_25rqo"]
+[ext_resource type="Texture2D" uid="uid://ba8hjstvtt13q" path="res://asat/빗길 속 이방인/1000002976.png" id="7_tl0dl"]
+[ext_resource type="Texture2D" uid="uid://b6tpue01hx2gb" path="res://asat/빗길 속 이방인/1000002982.png" id="9_g7iby"]
+[ext_resource type="Texture2D" uid="uid://dhijbolyhr0mw" path="res://asat/빗길 속 이방인/1000002977.png" id="15_86qar"]
+[ext_resource type="Texture2D" uid="uid://cmv5c2ruabsj" path="res://asat/빗길 속 이방인/1000002985.png" id="15_eh6qt"]
+[ext_resource type="Texture2D" uid="uid://deynbugl1ivo7" path="res://asat/빗길 속 이방인/1000002967.png" id="15_krvtq"]
+[ext_resource type="Texture2D" uid="uid://dwh1l5u408ypm" path="res://asat/빗길 속 이방인/1000002978.png" id="16_i0tb7"]
+[ext_resource type="Texture2D" uid="uid://d0vjlxtdglu37" path="res://asat/빗길 속 이방인/1000002968.png" id="16_myfsl"]
+[ext_resource type="Texture2D" uid="uid://docitnqkrhrw7" path="res://asat/빗길 속 이방인/1000002983.png" id="16_tl0dl"]
+[ext_resource type="Texture2D" uid="uid://bakjyskyxa5u" path="res://asat/빗길 속 이방인/1000002984.png" id="17_gj7pv"]
+[ext_resource type="Texture2D" uid="uid://nywjlr4eo5i5" path="res://asat/빗길 속 이방인/1000002969.png" id="17_k0v01"]
+[ext_resource type="Texture2D" uid="uid://xoita4my43c4" path="res://asat/빗길 속 이방인/1000002979.png" id="17_we3ic"]
+[ext_resource type="Texture2D" uid="uid://b7wqisg1hk4yg" path="res://asat/빗길 속 이방인/1000002966.png" id="18_j66po"]
+[ext_resource type="Texture2D" uid="uid://cypxcbyiy1kya" path="res://asat/빗길 속 이방인/1000002980.png" id="18_vkeau"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_wqvu5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_uxrvb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_oxhko")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_jpyqm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_g7iby")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_eh6qt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_tl0dl")
+}],
+"loop": 0,
+"name": &"aim",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_hfkah")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_oxhko")
+}],
+"loop": 1,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_g7iby")
+}],
+"loop": 1,
+"name": &"jump_ready",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_hfkah")
+}],
+"loop": 1,
+"name": &"land",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_25rqo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_a580g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_y0s2j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_qyrwd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_bqgh4")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_86qar")
+}, {
+"duration": 1.3,
+"texture": ExtResource("16_i0tb7")
+}, {
+"duration": 1.6,
+"texture": ExtResource("17_we3ic")
+}, {
+"duration": 2.0,
+"texture": ExtResource("18_vkeau")
+}],
+"loop": 0,
+"name": &"shoot",
+"speed": 13.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_krvtq")
+}, {
+"duration": 1.5,
+"texture": ExtResource("16_myfsl")
+}, {
+"duration": 2.5,
+"texture": ExtResource("17_k0v01")
+}],
+"loop": 0,
+"name": &"thrust",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_j66po")
+}],
+"loop": 0,
+"name": &"thrust_ready",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_eh6qt")
+}],
+"loop": 1,
+"name": &"umbrella_fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.2,
+"texture": ExtResource("16_tl0dl")
+}, {
+"duration": 1.7,
+"texture": ExtResource("17_gj7pv")
+}, {
+"duration": 2.4,
+"texture": ExtResource("15_eh6qt")
+}],
+"loop": 0,
+"name": &"umbrella_open",
+"speed": 11.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jneew"]
+radius = 120.0
+height = 638.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jneew"]
+radius = 7195.0024
+
+[node name="Stranger" type="CharacterBody2D" unique_id=1799788544]
+collision_layer = 4
+script = ExtResource("1_i0tb7")
+move_speed = 500.0
+max_health = 3000.0
+attack_range = 1500.0
+bullet_speed = 1600.0
+bullet_scene = ExtResource("2_u8yj1")
+bomb_scene = ExtResource("2_vkeau")
+explosion_effect = ExtResource("3_u8yj1")
+big_bomb_damage = 60.0
+big_bomb_trail_width = 300.0
+big_bomb_scene = ExtResource("5_sl0fw")
+big_explosion_effect = ExtResource("6_pe05n")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1399886626]
+sprite_frames = SubResource("SpriteFrames_jneew")
+animation = &"aim"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1137346896]
+position = Vector2(28, 60)
+shape = SubResource("CapsuleShape2D_jneew")
+
+[node name="StatusEffects" type="Node2D" parent="." unique_id=1820128827]
+script = ExtResource("7_25rqo")
+
+[node name="DetectionArea" type="Area2D" parent="." unique_id=719499754]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=117060060]
+shape = SubResource("CircleShape2D_jneew")
+
+[connection signal="body_entered" from="DetectionArea" to="." method="_on_detection_area_body_entered"]
+[connection signal="body_exited" from="DetectionArea" to="." method="_on_detection_area_body_exited"]

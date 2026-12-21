@@ -1,0 +1,536 @@
+[gd_scene format=3 uid="uid://d37gc7n0ym62x"]
+
+[ext_resource type="Script" uid="uid://bfysnuv2ye0r3" path="res://main.gd" id="1_n5ja4"]
+[ext_resource type="Texture2D" uid="uid://diwjnaq7ll0u0" path="res://asat/배경/b빗길.png" id="2_6p823"]
+[ext_resource type="Script" uid="uid://dlncrerpbb5vj" path="res://follow_camera.gd" id="4_qnfb2"]
+[ext_resource type="Script" uid="uid://b6qa2a5clis4u" path="res://Health bar.gd" id="5_25rv5"]
+[ext_resource type="Script" uid="uid://bbh1xckon5jjm" path="res://boss_health_bar.gd" id="6_w5u05"]
+[ext_resource type="Texture2D" uid="uid://52i0ber6qf81" path="res://asat/배경/b경.png" id="7_n5ja4"]
+[ext_resource type="Texture2D" uid="uid://df24qb4oh2sbn" path="res://asat/배경/R빛.png" id="9_qk5ar"]
+[ext_resource type="Texture2D" uid="uid://bxyuqgr4eubs5" path="res://icon.svg" id="10_btsr5"]
+[ext_resource type="PackedScene" uid="uid://bwu357dt5kt1c" path="res://stranger.tscn" id="12_6p823"]
+[ext_resource type="Script" uid="uid://tglmelvni7c8" path="res://Skill_cooldown_ui.gd" id="15_bud0o"]
+[ext_resource type="Script" uid="uid://dpf0bmelyhpyn" path="res://game_over_screen.gd" id="16_gu2ho"]
+[ext_resource type="Script" uid="uid://th4vqu5l610e" path="res://stage_dimmer.gd" id="17_f7hy6"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1bvp3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h2yge"]
+size = Vector2(1685, 204.07605)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0xm2m"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_6p823")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="Environment" id="Environment_jneew"]
+background_mode = 3
+background_canvas_max_layer = 1
+glow_enabled = true
+glow_strength = 1.04
+
+[node name="main" type="Node2D" unique_id=91948102]
+script = ExtResource("1_n5ja4")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=598315557]
+
+[node name="바닥1" type="StaticBody2D" parent="." unique_id=221680045]
+position = Vector2(386, 1500)
+physics_material_override = SubResource("PhysicsMaterial_1bvp3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="바닥1" unique_id=592547237]
+position = Vector2(-31.5, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="바닥1" unique_id=1357797222]
+position = Vector2(-4.999992, -263)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D2" type="Sprite2D" parent="바닥1" unique_id=1809209796]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-4.9999914, 217)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1340474404]
+zoom = Vector2(0.6, 0.6)
+script = ExtResource("4_qnfb2")
+follow_offset = Vector2(0, -300)
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1847065957]
+position = Vector2(-1752, -14)
+
+[node name="player" type="CanvasLayer" parent="." unique_id=1043030916]
+script = ExtResource("5_25rv5")
+
+[node name="boss_health_bar" type="CanvasLayer" parent="." unique_id=2042045692]
+script = ExtResource("6_w5u05")
+
+[node name="비와 비" type="Sprite2D" parent="." unique_id=412647668]
+z_index = -6
+position = Vector2(518, 65)
+scale = Vector2(2.645, 2.645)
+texture = ExtResource("7_n5ja4")
+
+[node name="R빛" type="Sprite2D" parent="." unique_id=1931268326]
+modulate = Color(2.0772512, 2.3039992, 2.1398044, 0.235)
+z_index = -2
+position = Vector2(4191, 29)
+scale = Vector2(3.855, 3.855)
+texture = ExtResource("9_qk5ar")
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=557353324]
+modulate = Color(0.00032440177, 5.5324507, 3.952842, 1)
+position = Vector2(4579, 1156)
+scale = Vector2(34.55, 0.125)
+texture = ExtResource("10_btsr5")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1687732468]
+environment = SubResource("Environment_jneew")
+
+[node name="ui" type="CanvasLayer" parent="." unique_id=1064841589]
+script = ExtResource("15_bud0o")
+
+[node name="Game over screen" type="CanvasLayer" parent="." unique_id=1920695339]
+script = ExtResource("16_gu2ho")
+
+[node name="stage_dimmer" type="Node2D" parent="." unique_id=452568818]
+script = ExtResource("17_f7hy6")
+dim_color = Color(0, 0, 0, 0.9490196)
+
+[node name="배경" type="Node2D" parent="." unique_id=1719171098]
+position = Vector2(-14149, -1443)
+scale = Vector2(1, 9.63)
+
+[node name="비와 비2" type="Sprite2D" parent="배경" unique_id=602482429]
+z_index = -6
+position = Vector2(19850, 156.59398)
+scale = Vector2(2.6450002, 0.27466255)
+texture = ExtResource("7_n5ja4")
+
+[node name="비와 비3" type="Sprite2D" parent="배경" unique_id=586164880]
+z_index = -6
+position = Vector2(25032, 156.59398)
+scale = Vector2(2.6450002, 0.27466255)
+texture = ExtResource("7_n5ja4")
+
+[node name="비와 비4" type="Sprite2D" parent="배경" unique_id=1364945830]
+z_index = -6
+position = Vector2(30215, 156.59398)
+scale = Vector2(2.645, 0.27466252)
+texture = ExtResource("7_n5ja4")
+
+[node name="비와 비5" type="Sprite2D" parent="배경" unique_id=1448139695]
+z_index = -6
+position = Vector2(9488, 156.59398)
+scale = Vector2(2.645, 0.27466252)
+texture = ExtResource("7_n5ja4")
+
+[node name="비와 비6" type="Sprite2D" parent="배경" unique_id=2036297902]
+z_index = -6
+position = Vector2(-855.9004, 156.62515)
+scale = Vector2(2.6450002, 0.27466255)
+texture = ExtResource("7_n5ja4")
+
+[node name="비와 비7" type="Sprite2D" parent="배경" unique_id=543704284]
+z_index = -6
+position = Vector2(4326.1006, 156.62515)
+scale = Vector2(2.6450002, 0.27466255)
+texture = ExtResource("7_n5ja4")
+
+[node name="비와 비8" type="Sprite2D" parent="배경" unique_id=329768258]
+z_index = -6
+position = Vector2(35396, 156.59398)
+scale = Vector2(2.6450002, 0.27466255)
+texture = ExtResource("7_n5ja4")
+
+[node name="바닥" type="Node2D" parent="." unique_id=1992578076]
+position = Vector2(2074, 1500)
+
+[node name="바닥3" type="StaticBody2D" parent="바닥" unique_id=1062199608]
+physics_material_override = SubResource("PhysicsMaterial_1bvp3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="바닥/바닥3" unique_id=436674]
+position = Vector2(-31.5, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=497969427]
+position = Vector2(-4.999992, -263)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D2" type="Sprite2D" parent="바닥/바닥3" unique_id=785092068]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-4.9999914, 217)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="바닥/바닥3" unique_id=617610609]
+position = Vector2(1657.5, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=539341365]
+position = Vector2(1684.0001, -262.49973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D3" type="Sprite2D" parent="바닥/바닥3" unique_id=854022089]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(1683.9999, 217.50023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="바닥/바닥3" unique_id=2039746591]
+position = Vector2(3342.5, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D3" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=56998897]
+position = Vector2(3369, -262.5)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D4" type="Sprite2D" parent="바닥/바닥3" unique_id=1320816205]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(3368.9998, 217.5)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="바닥/바닥3" unique_id=831477784]
+position = Vector2(5031.5, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D4" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=574202005]
+position = Vector2(5058.0005, -261.99973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D5" type="Sprite2D" parent="바닥/바닥3" unique_id=1767462080]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(5058, 218.00023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="바닥/바닥3" unique_id=658363136]
+position = Vector2(6720.5, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D5" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=1839226838]
+position = Vector2(6747, -262.5)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D6" type="Sprite2D" parent="바닥/바닥3" unique_id=284915381]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(6746.9995, 217.5)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="바닥/바닥3" unique_id=1131103087]
+position = Vector2(8409.5, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D6" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=914837576]
+position = Vector2(8436.001, -261.99973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D7" type="Sprite2D" parent="바닥/바닥3" unique_id=1045926883]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(8436, 218.00023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D7" type="CollisionShape2D" parent="바닥/바닥3" unique_id=1200414824]
+position = Vector2(10094.5, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D7" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=1253374036]
+position = Vector2(10121, -262)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D8" type="Sprite2D" parent="바닥/바닥3" unique_id=1917337800]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(10120.999, 218)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D8" type="CollisionShape2D" parent="바닥/바닥3" unique_id=1534235780]
+position = Vector2(11783.5, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D8" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=1307296480]
+position = Vector2(11810.002, -261.49973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D9" type="Sprite2D" parent="바닥/바닥3" unique_id=1464303308]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(11810, 218.50023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D9" type="CollisionShape2D" parent="바닥/바닥3" unique_id=572633130]
+position = Vector2(-15163.502, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D9" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=777242879]
+position = Vector2(-15137.002, -262.5)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D10" type="Sprite2D" parent="바닥/바닥3" unique_id=431738954]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-15137, 217.5)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D10" type="CollisionShape2D" parent="바닥/바닥3" unique_id=895556244]
+position = Vector2(-13474.502, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D10" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=1957540317]
+position = Vector2(-13448.004, -261.99973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D11" type="Sprite2D" parent="바닥/바닥3" unique_id=1197883378]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-13448.002, 218.00023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D11" type="CollisionShape2D" parent="바닥/바닥3" unique_id=1859923327]
+position = Vector2(-11789.502, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D11" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=49913547]
+position = Vector2(-11763.002, -262)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D12" type="Sprite2D" parent="바닥/바닥3" unique_id=718262444]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-11763.001, 218)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D12" type="CollisionShape2D" parent="바닥/바닥3" unique_id=1442122665]
+position = Vector2(-10100.502, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D12" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=1591681143]
+position = Vector2(-10074.003, -261.49973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D13" type="Sprite2D" parent="바닥/바닥3" unique_id=316312181]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-10074.002, 218.50023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D13" type="CollisionShape2D" parent="바닥/바닥3" unique_id=1803176311]
+position = Vector2(-8411.502, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D13" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=143777711]
+position = Vector2(-8385.002, -262)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D14" type="Sprite2D" parent="바닥/바닥3" unique_id=1430941279]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-8385.001, 218)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D14" type="CollisionShape2D" parent="바닥/바닥3" unique_id=1669712895]
+position = Vector2(-6722.502, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D14" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=1818003963]
+position = Vector2(-6696.0024, -261.49973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D15" type="Sprite2D" parent="바닥/바닥3" unique_id=70579011]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-6696.002, 218.50023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D15" type="CollisionShape2D" parent="바닥/바닥3" unique_id=306202753]
+position = Vector2(-5037.502, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D15" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=1887442736]
+position = Vector2(-5011.002, -261.5)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D16" type="Sprite2D" parent="바닥/바닥3" unique_id=2031814935]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-5011.0015, 218.5)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D16" type="CollisionShape2D" parent="바닥/바닥3" unique_id=844852846]
+position = Vector2(-3348.502, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D16" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=503755659]
+position = Vector2(-3322.0015, -260.99973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D17" type="Sprite2D" parent="바닥/바닥3" unique_id=850437728]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-3322.002, 219.00023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D17" type="CollisionShape2D" parent="바닥/바닥3" unique_id=751759615]
+position = Vector2(13466.501, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D17" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=959956530]
+position = Vector2(13493.001, -262.5)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D18" type="Sprite2D" parent="바닥/바닥3" unique_id=386364492]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(13493, 217.5)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D18" type="CollisionShape2D" parent="바닥/바닥3" unique_id=1768171550]
+position = Vector2(15155.501, -235)
+scale = Vector2(1, 1.0000002)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D18" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=1796282776]
+position = Vector2(15182.003, -261.99973)
+scale = Vector2(1.2005103, 1.0296298)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D19" type="Sprite2D" parent="바닥/바닥3" unique_id=1728778726]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(15182.001, 218.00023)
+scale = Vector2(1.2010202, 4.5101857)
+texture = ExtResource("2_6p823")
+
+[node name="CollisionShape2D19" type="CollisionShape2D" parent="바닥/바닥3" unique_id=2083679115]
+position = Vector2(16840.5, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D19" type="AnimatedSprite2D" parent="바닥/바닥3" unique_id=2042774437]
+position = Vector2(16867, -262)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D20" type="Sprite2D" parent="바닥/바닥3" unique_id=2058728904]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(16867, 218)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="바닥2" type="StaticBody2D" parent="바닥" unique_id=2004849963]
+position = Vector2(18100, -2943)
+scale = Vector2(1, 9.63)
+physics_material_override = SubResource("PhysicsMaterial_1bvp3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="바닥/바닥2" unique_id=1647840019]
+position = Vector2(-31.5, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="바닥/바닥2" unique_id=1978350355]
+position = Vector2(-4.999992, -263)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D2" type="Sprite2D" parent="바닥/바닥2" unique_id=1901994658]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-4.9999914, 217)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="바닥4" type="StaticBody2D" parent="바닥" unique_id=147223783]
+position = Vector2(-16223, -2943)
+scale = Vector2(1, 9.63)
+physics_material_override = SubResource("PhysicsMaterial_1bvp3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="바닥/바닥4" unique_id=1861387527]
+position = Vector2(-31.5, -235)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_h2yge")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="바닥/바닥4" unique_id=1030642567]
+position = Vector2(-4.999992, -263)
+scale = Vector2(1.2005103, 1.0296297)
+sprite_frames = SubResource("SpriteFrames_0xm2m")
+
+[node name="Sprite2D2" type="Sprite2D" parent="바닥/바닥4" unique_id=348011631]
+modulate = Color(0.033853278, 0.033853278, 0.033853274, 1)
+position = Vector2(-4.9999914, 217)
+scale = Vector2(1.2010202, 4.5101852)
+texture = ExtResource("2_6p823")
+
+[node name="R빛2" type="Sprite2D" parent="." unique_id=915875457]
+modulate = Color(2.0772512, 2.3039992, 2.1398044, 0.235)
+z_index = -2
+position = Vector2(5151.0005, -809)
+rotation = -0.18325958
+scale = Vector2(6.895, 6.895)
+texture = ExtResource("9_qk5ar")
+
+[node name="R빛3" type="Sprite2D" parent="." unique_id=1753330174]
+modulate = Color(2.0772512, 2.3039992, 2.1398044, 0.235)
+z_index = -2
+position = Vector2(-9180.001, -174.99994)
+rotation = -0.18325958
+scale = Vector2(6.895, 6.895)
+texture = ExtResource("9_qk5ar")
+flip_h = true
+
+[node name="Icon2" type="Sprite2D" parent="." unique_id=1810292]
+modulate = Color(0.00032440177, 5.5324507, 3.952842, 1)
+position = Vector2(-8270, 1156)
+scale = Vector2(34.55, 0.125)
+texture = ExtResource("10_btsr5")
+
+[node name="Stranger" parent="." unique_id=1799788544 instance=ExtResource("12_6p823")]
+position = Vector2(4562, -184)
+scale = Vector2(0.425, 0.425)
+bullet_speed = 1500.0
+umbrella_jump_drift = 400.0
+umbrella_fall_speed = 500.0
+umbrella_fall_drift = 140.0

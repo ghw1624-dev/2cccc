@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://f0y86fvoievm"]
 
 [ext_resource type="Script" uid="uid://bwmsrsdcrl8wd" path="res://Projectile.gd" id="1_47oes"]
-[ext_resource type="Texture2D" uid="uid://b6l7j4nuib64g" path="res://misa/궁투사체.png" id="1_b83l4"]
-[ext_resource type="Texture2D" uid="uid://bcvxu7lfgbegk" path="res://misa/미사파티클.png" id="2_511ys"]
-[ext_resource type="Texture2D" uid="uid://ibsqssks6qif" path="res://misa/미사 스킬파티클.png" id="4_telp0"]
+[ext_resource type="Texture2D" uid="uid://b6l7j4nuib64g" path="res://asat/misa/궁투사체.png" id="1_b83l4"]
+[ext_resource type="Texture2D" uid="uid://bcvxu7lfgbegk" path="res://asat/misa/미사파티클.png" id="2_511ys"]
+[ext_resource type="Texture2D" uid="uid://ibsqssks6qif" path="res://asat/misa/미사 스킬파티클.png" id="4_telp0"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_47oes"]
 animations = [{

@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://pp6vhkfx2q3c"]
 
-[ext_resource type="Texture2D" uid="uid://cqjan7kk53ryp" path="res://godo/g스킬1.png" id="1_5uo7a"]
+[ext_resource type="Texture2D" uid="uid://cqjan7kk53ryp" path="res://asat/godo/g스킬1.png" id="1_5uo7a"]
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_kcxqo"]
-[ext_resource type="Texture2D" uid="uid://i2av7qwx7dih" path="res://godo/g스킬2.png" id="2_kcxqo"]
-[ext_resource type="Texture2D" uid="uid://cyi2cqmudtcim" path="res://godo/g스킬3.png" id="3_8h7m1"]
-[ext_resource type="Texture2D" uid="uid://dritook727w22" path="res://godo/g스킬4.png" id="4_r0xm0"]
+[ext_resource type="Texture2D" uid="uid://i2av7qwx7dih" path="res://asat/godo/g스킬2.png" id="2_kcxqo"]
+[ext_resource type="Texture2D" uid="uid://cyi2cqmudtcim" path="res://asat/godo/g스킬3.png" id="3_8h7m1"]
+[ext_resource type="Texture2D" uid="uid://dritook727w22" path="res://asat/godo/g스킬4.png" id="4_r0xm0"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{

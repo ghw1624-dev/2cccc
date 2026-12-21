@@ -1,6 +1,6 @@
 extends CharacterBody2D
 # 버질 (Godot 4.x)
-# 조작: Space 점프 / 마우스 왼쪽 기본공격 / E 저지먼트 컷 / R 래피드 슬래시 / T 저지먼트 컷 엔드 / Q 대시 / F 방어(패링)
+# 조작: Space 점프 / 마우스 왼쪽 기본공격 / E 저지먼트 컷 / R 래피드 슬래시 / F 저지먼트 컷 엔드 / Shift 대시 / 마우스 오른쪽 방어(패링)
 # 기본 시스템(체력, 피격 연출, 방어/패링, 기절, 사망, 아이템, 효과음)은 미사(misa.gd)의 구조를 따릅니다.
 
 enum State { NORMAL, DASH, GUARD, ATTACK, JUDGEMENT, JUDGEMENT_END, RAPID_SLASH, DEAD }
@@ -11,7 +11,7 @@ enum State { NORMAL, DASH, GUARD, ATTACK, JUDGEMENT, JUDGEMENT_END, RAPID_SLASH,
 @export var gravity: float = 980.0
 @export var friction: float = 1600.0
 
-# ---------- 대시 (Q) ----------
+# ---------- 대시 (Shift) ----------
 @export var dash_distance: float = 200.0
 @export var dash_duration: float = 0.15
 @export var dash_cooldown: float = 0.5
@@ -51,7 +51,7 @@ signal health_changed(current: float, maximum: float)
 @export var judgement_cast_fallback: float = 0.5  # 시전 애니메이션이 없을 때 서있는 시간
 @export var judgement_stagger: float = 0.0        # 적마다 컷이 순서대로 나가는 간격(초). 0이면 동시에
 
-# ---------- 저지먼트 컷 엔드 (T) ----------
+# ---------- 저지먼트 컷 엔드 (F) ----------
 @export var judgement_end_scene: PackedScene = preload("res://judgement_cut_end.tscn")  # 기본으로 연결됨 (경로가 다르면 수정)
 @export var judgement_end_damage: float = 100.0
 @export var judgement_end_cooldown: float = 20.0
@@ -84,7 +84,7 @@ signal health_changed(current: float, maximum: float)
 @export var rapid_slash_sound: AudioStream
 @export var rapid_slash_sound_volume_db: float = 0.0
 
-# ---------- 방어 / 패링 (F) ----------
+# ---------- 방어 / 패링 (우클릭) ----------
 @export var guard_move_speed_ratio: float = 0.3   # 방어하는 동안 이동 속도
 @export var guard_damage_reduction: float = 0.7   # 방어 중 받는 피해 감소율 (0.7 = 70% 감소)
 @export var parry_window: float = 0.2             # 방어를 누른 직후 이 시간(초) 안에 맞으면 패링 성공 (피해 0)
@@ -92,6 +92,7 @@ signal health_changed(current: float, maximum: float)
 @export var parry_effect: PackedScene             # 패링 성공 이펙트 씬 (skill_effect.gd 를 붙인 씬)
 @export var parry_sound: AudioStream
 @export var parry_sound_volume_db: float = 0.0
+@export var parry_hit_stop_time: float = 0.15  # 패링 성공 시 화면이 멈추는 시간(초). 0이면 끔 (0.1~0.3 추천)
 signal parried
 signal died      # 체력이 0이 되어 쓰러졌을 때 발생 (게임오버 화면 등을 연결할 자리)
 signal attacked  # 기본 공격을 할 때마다 발생 (아이템의 "N번 공격마다" 조건용)
@@ -159,12 +160,12 @@ var _hit_flash: HitFlash = null          # 피격 시 하얗게 번쩍이는 효
 
 func _ready() -> void:
 	_ensure_key("jump", KEY_SPACE)
-	_ensure_key("dash", KEY_Q)
-	_ensure_key("skill1", KEY_E)
-	_ensure_key("skill2", KEY_R)
-	_ensure_key("ultimate", KEY_T)
-	_ensure_key("guard", KEY_F)
-	_ensure_mouse("attack", MOUSE_BUTTON_LEFT)
+	_bind_key("dash", KEY_SHIFT)
+	_bind_key("skill1", KEY_E)
+	_bind_key("skill2", KEY_R)
+	_bind_key("ultimate", KEY_F)
+	_bind_mouse("guard", MOUSE_BUTTON_RIGHT)
+	_bind_mouse("attack", MOUSE_BUTTON_LEFT)
 	add_to_group("player")  # 보스가 이 그룹을 감지합니다
 	health = max_health
 	_apply_item_loadout()  # 시작 때 고른 아이템 효과 적용
@@ -183,6 +184,25 @@ func _ensure_key(action: StringName, key: Key) -> void:
 	var new_ev := InputEventKey.new()
 	new_ev.physical_keycode = key
 	InputMap.action_add_event(action, new_ev)
+
+
+# 키 설정을 이 키 하나로 바꿈 (예전에 등록된 키/프로젝트 설정의 키는 지움. 같은 키가 두 동작에 겹치지 않게 함)
+func _bind_key(action: StringName, key: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	InputMap.action_erase_events(action)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = key
+	InputMap.action_add_event(action, ev)
+
+
+func _bind_mouse(action: StringName, button: MouseButton) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	InputMap.action_erase_events(action)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = button
+	InputMap.action_add_event(action, ev)
 
 
 func _ensure_mouse(action: StringName, button: MouseButton) -> void:
@@ -273,6 +293,8 @@ func _on_parry() -> void:
 	velocity.x = -_facing() * parry_knockback_speed
 	_spawn_effect(parry_effect, 0.0, -1.0)  # 패링 이펙트 (피해 없는 순수 시각 효과)
 	_play_sound(parry_sound, parry_sound_volume_db)
+	if parry_hit_stop_time > 0.0:
+		HitStop.freeze(get_tree(), parry_hit_stop_time)  # 패링 성공 타격감: 화면 잠깐 멈춤
 	parried.emit()
 
 
@@ -412,7 +434,7 @@ func _normal_state(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0, friction * delta)
 
-	# 대시 (Q) : 공중에서도 가능
+	# 대시 (Shift) : 공중에서도 가능
 	if Input.is_action_just_pressed("dash") and dash_cooldown_left <= 0.0:
 		_start_dash(direction)
 		return
@@ -422,7 +444,7 @@ func _normal_state(delta: float) -> void:
 		_start_judgement()
 		return
 
-	# 저지먼트 컷 엔드 (T) : 땅 위에서
+	# 저지먼트 컷 엔드 (F) : 땅 위에서
 	if is_on_floor() and Input.is_action_just_pressed("ultimate") and judgement_end_cooldown_left <= 0.0:
 		_start_judgement_end()
 		return
@@ -437,7 +459,7 @@ func _normal_state(delta: float) -> void:
 		_start_attack()
 		return
 
-	# 방어 (F 누르고 있는 동안) : 땅/공중 모두 가능
+	# 방어 (우클릭 누르고 있는 동안) : 땅/공중 모두 가능
 	if Input.is_action_pressed("guard"):
 		state = State.GUARD
 		guard_time = 0.0
@@ -659,7 +681,7 @@ func _spawn_cut(enemy: Node2D) -> void:
 	get_parent().add_child(cut)  # 캐릭터가 아니라 메인 씬에 생성 (적을 따라다니므로)
 
 
-# ---------- 저지먼트 컷 엔드 (T) ----------
+# ---------- 저지먼트 컷 엔드 (F) ----------
 # 가만히 서서 s3 애니메이션을 재생하고, 동시에 저지먼트 컷 엔드 씬을 생성
 # (씬이 몇 프레임 뒤에 재생될지는 judgement_cut_end.gd 의 delay_frames 로 조절)
 func _start_judgement_end() -> void:

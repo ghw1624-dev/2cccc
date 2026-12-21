@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://b7yv84836gt1k" path="res://asat/아이템/극독성 와류/극와2-4.png" id="9_b656s"]
 [ext_resource type="Texture2D" uid="uid://dw1a3isp2taa" path="res://asat/아이템/극독성 와류/극와2-5.png" id="10_avnq6"]
 [ext_resource type="Texture2D" uid="uid://suxjcdwltpex" path="res://asat/아이템/극독성 와류/극와2-6.png" id="11_f3mpr"]
-[ext_resource type="Texture2D" uid="uid://ibsqssks6qif" path="res://misa/미사 스킬파티클.png" id="12_2nhgk"]
+[ext_resource type="Texture2D" uid="uid://ibsqssks6qif" path="res://asat/misa/미사 스킬파티클.png" id="12_2nhgk"]
 [ext_resource type="Texture2D" uid="uid://dagxxsckh8k8h" path="res://asat/A반짝.png" id="13_hk78q"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://cpasv1hwx6nkf"]
+[gd_scene format=3 uid="uid://cpasv1hwx6nkf"]
 
 [ext_resource type="Script" uid="uid://brahhlygmr0ui" path="res://character_select.gd" id="1_tddig"]
 [ext_resource type="Texture2D" uid="uid://bxyuqgr4eubs5" path="res://icon.svg" id="2_5duen"]
@@ -9,19 +9,19 @@
 [ext_resource type="Texture2D" uid="uid://confwlbsjukf6" path="res://asat/잡/벙질2.png" id="5_lqqhx"]
 [ext_resource type="Script" uid="uid://cymiegtbhebif" path="res://map_selector.gd" id="8_lqqhx"]
 
-[node name="CharacterSelect" type="Control"]
+[node name="CharacterSelect" type="Control" unique_id=1552286082]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_tddig")
 
-[node name="SelectedLabel" type="Label" parent="."]
+[node name="SelectedLabel" type="Label" parent="." unique_id=1030706653]
 layout_mode = 0
 offset_left = 445.0
 offset_top = 432.0
 offset_right = 700.0
 offset_bottom = 464.0
 
-[node name="StartButton" type="Button" parent="."]
+[node name="StartButton" type="Button" parent="." unique_id=1942289754]
 layout_mode = 0
 offset_left = 122.0
 offset_top = 608.0
@@ -29,32 +29,32 @@ offset_right = 400.0
 offset_bottom = 786.0
 icon = ExtResource("2_7yigr")
 
-[node name="CharacterButtons" type="HBoxContainer" parent="."]
+[node name="CharacterButtons" type="HBoxContainer" parent="." unique_id=1037275373]
 layout_mode = 0
 offset_left = 120.0
 offset_top = 110.0
 offset_right = 835.0
 offset_bottom = 400.0
 
-[node name="godo" type="Button" parent="CharacterButtons"]
+[node name="godo" type="Button" parent="CharacterButtons" unique_id=659813738]
 layout_mode = 2
 icon = ExtResource("2_5duen")
 
-[node name="misa" type="Button" parent="CharacterButtons"]
+[node name="misa" type="Button" parent="CharacterButtons" unique_id=435374426]
 layout_mode = 2
 icon = ExtResource("4_4hbjg")
 
-[node name="vergil" type="Button" parent="CharacterButtons"]
+[node name="vergil" type="Button" parent="CharacterButtons" unique_id=1616291662]
 layout_mode = 2
 icon = ExtResource("5_lqqhx")
 
-[node name="1000002899" type="Sprite2D" parent="."]
+[node name="1000002899" type="Sprite2D" parent="." unique_id=136396539]
 visible = false
 z_index = -5
 position = Vector2(905, 497)
 texture = ExtResource("3_6yhuy")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=498314147]
 layout_mode = 0
 offset_left = 1422.0
 offset_top = 530.0
@@ -64,10 +64,10 @@ script = ExtResource("4_aoibv")
 button_size = Vector2(100, 100)
 start_button_path = NodePath("../StartButton")
 
-[node name="item" type="Marker2D" parent="."]
+[node name="item" type="Marker2D" parent="." unique_id=523733277]
 position = Vector2(1177, 386)
 
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=2069776214]
 layout_mode = 0
 offset_left = 1182.0
 offset_top = 170.0

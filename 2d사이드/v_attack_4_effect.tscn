@@ -1,14 +1,14 @@
-[gd_scene load_steps=12 format=3 uid="uid://bd2cxjncu85vf"]
+[gd_scene format=3 uid="uid://bd2cxjncu85vf"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_nwtup"]
-[ext_resource type="Texture2D" uid="uid://8syx4bu6wuoc" path="res://1000003012.png" id="2_n5xjc"]
-[ext_resource type="Texture2D" uid="uid://cnr0cfsfcbb1g" path="res://1000003013.png" id="3_x3q71"]
-[ext_resource type="Texture2D" uid="uid://bj7xyrmfmoeb3" path="res://1000003014.png" id="4_ron5q"]
-[ext_resource type="Texture2D" uid="uid://cijtgc2gy76l6" path="res://1000003015.png" id="5_sj8jl"]
-[ext_resource type="Texture2D" uid="uid://cdbspflyle7rm" path="res://1000003016.png" id="6_l1pbv"]
-[ext_resource type="Texture2D" uid="uid://dkllogrmd1wj0" path="res://1000003017.png" id="7_7shdm"]
-[ext_resource type="Texture2D" uid="uid://bdw0gc7qh2g8r" path="res://1000003010.png" id="8_sdi3f"]
-[ext_resource type="Texture2D" uid="uid://cnv2vurawnqy3" path="res://1000003011.png" id="9_rsrtx"]
+[ext_resource type="Texture2D" uid="uid://8syx4bu6wuoc" path="res://asat/vergil/1000003012.png" id="2_n5xjc"]
+[ext_resource type="Texture2D" uid="uid://cnr0cfsfcbb1g" path="res://asat/vergil/1000003013.png" id="3_x3q71"]
+[ext_resource type="Texture2D" uid="uid://bj7xyrmfmoeb3" path="res://asat/vergil/1000003014.png" id="4_ron5q"]
+[ext_resource type="Texture2D" uid="uid://cijtgc2gy76l6" path="res://asat/vergil/1000003015.png" id="5_sj8jl"]
+[ext_resource type="Texture2D" uid="uid://cdbspflyle7rm" path="res://asat/vergil/1000003016.png" id="6_l1pbv"]
+[ext_resource type="Texture2D" uid="uid://dkllogrmd1wj0" path="res://asat/vergil/1000003017.png" id="7_7shdm"]
+[ext_resource type="Texture2D" uid="uid://bdw0gc7qh2g8r" path="res://asat/vergil/1000003010.png" id="8_sdi3f"]
+[ext_resource type="Texture2D" uid="uid://cnv2vurawnqy3" path="res://asat/vergil/1000003011.png" id="9_rsrtx"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_nf8dm"]
 animations = [{
@@ -97,7 +97,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("9_rsrtx")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack4 effect",
 "speed": 13.0
 }]
@@ -106,10 +106,10 @@ animations = [{
 radius = 241.096
 height = 654.185
 
-[node name="v-attack4_effect" type="Node2D"]
+[node name="v-attack4_effect" type="Node2D" unique_id=1774009618]
 script = ExtResource("1_nwtup")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2134286977]
 position = Vector2(98, -126)
 scale = Vector2(0.643555, 0.540039)
 sprite_frames = SubResource("SpriteFrames_nf8dm")
@@ -117,10 +117,10 @@ animation = &"attack4 effect"
 frame = 27
 frame_progress = 1.0
 
-[node name="hitbox" type="Area2D" parent="."]
+[node name="Hitbox" type="Area2D" parent="." unique_id=2105235971]
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="hitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=647104968]
 position = Vector2(104, -123)
 rotation = 4.70366
 shape = SubResource("CapsuleShape2D_n5xjc")

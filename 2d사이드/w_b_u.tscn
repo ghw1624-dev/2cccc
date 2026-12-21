@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://bvv3hmfilewho"]
+
+[ext_resource type="Script" uid="uid://dr8prpfiajra1" path="res://StrangerBullet.gd" id="1_rky2f"]
+[ext_resource type="Texture2D" uid="uid://cga0wgyh4pee" path="res://asat/빗길 속 이방인/w물폭1.png" id="2_ltnsn"]
+[ext_resource type="Texture2D" uid="uid://d2tgun0kr36cn" path="res://asat/빗길 속 이방인/w물폭2.png" id="3_50u11"]
+[ext_resource type="Texture2D" uid="uid://b8qwa12atsymt" path="res://asat/빗길 속 이방인/w물폭3.png" id="4_xq5w5"]
+[ext_resource type="Texture2D" uid="uid://7e4hkt771o80" path="res://asat/빗길 속 이방인/w물폭4.png" id="5_5u23u"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ltnsn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_50u11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_xq5w5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_5u23u")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 12.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
+size = Vector2(417, 144)
+
+[node name="w-b" type="Area2D" unique_id=2143459366]
+script = ExtResource("1_rky2f")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1269026035]
+modulate = Color(1.353256, 1.353256, 1.353256, 1)
+position = Vector2(8.999985, -7.000001)
+scale = Vector2(1.9013672, 1)
+sprite_frames = SubResource("SpriteFrames_jneew")
+frame_progress = 0.58494556
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1009608351]
+position = Vector2(171, -9)
+shape = SubResource("RectangleShape2D_jneew")

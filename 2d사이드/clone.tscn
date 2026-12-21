@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dtsa2o4t4rkja"]
 
 [ext_resource type="Script" uid="uid://1lhb87c3m747" path="res://ShadowClone.gd" id="1_cqhld"]
-[ext_resource type="Texture2D" uid="uid://c7qdcvb8u5bjs" path="res://godo/g도.png" id="2_hsaem"]
+[ext_resource type="Texture2D" uid="uid://c7qdcvb8u5bjs" path="res://asat/godo/g도.png" id="2_hsaem"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{

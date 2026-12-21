@@ -42,10 +42,10 @@ func _ready() -> void:
 
 	# 각 칸이 읽을 캐릭터 변수 이름 후보: 남은 쿨타임 / 전체 쿨타임 / 스택 재사용에 필요한 스택 수
 	var configs: Array[Dictionary] = [
-		{"key": "Q", "left": ["dash_cooldown_left"], "total": ["dash_cooldown"], "cost": "", "icon": dash_icon},
+		{"key": "Shift", "left": ["dash_cooldown_left"], "total": ["dash_cooldown"], "cost": "", "icon": dash_icon},
 		{"key": "E", "left": ["skill1_cooldown_left", "judgement_cooldown_left"], "total": ["skill1_cooldown", "judgement_cooldown"], "cost": "skill1_recast_cost", "icon": skill1_icon},
 		{"key": "R", "left": ["skill2_cooldown_left", "rapid_slash_cooldown_left"], "total": ["skill2_cooldown", "rapid_slash_cooldown"], "cost": "", "icon": skill2_icon},
-		{"key": "T", "left": ["ultimate_cooldown_left", "judgement_end_cooldown_left"], "total": ["ultimate_cooldown", "judgement_end_cooldown"], "cost": "ultimate_recast_cost", "icon": ultimate_icon},
+		{"key": "F", "left": ["ultimate_cooldown_left", "judgement_end_cooldown_left"], "total": ["ultimate_cooldown", "judgement_end_cooldown"], "cost": "ultimate_recast_cost", "icon": ultimate_icon},
 	]
 	for i in configs.size():
 		_slots.append(_build_slot(configs[i], i))

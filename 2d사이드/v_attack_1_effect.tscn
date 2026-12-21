@@ -1,9 +1,9 @@
-[gd_scene load_steps=7 format=3 uid="uid://bhndtl1ptcndv"]
+[gd_scene format=3 uid="uid://bhndtl1ptcndv"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_ej2u0"]
-[ext_resource type="Texture2D" uid="uid://dyupvgm4jaal0" path="res://1000002999.png" id="2_mq2f6"]
-[ext_resource type="Texture2D" uid="uid://mbensjwjss8" path="res://1000003000.png" id="3_ni1aa"]
-[ext_resource type="Texture2D" uid="uid://da6q40te8wefo" path="res://1000003002.png" id="4_x5kld"]
+[ext_resource type="Texture2D" uid="uid://dyupvgm4jaal0" path="res://asat/vergil/1000002999.png" id="2_mq2f6"]
+[ext_resource type="Texture2D" uid="uid://mbensjwjss8" path="res://asat/vergil/1000003000.png" id="3_ni1aa"]
+[ext_resource type="Texture2D" uid="uid://da6q40te8wefo" path="res://asat/vergil/1000003002.png" id="4_x5kld"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_nf8dm"]
 animations = [{
@@ -20,7 +20,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("4_x5kld")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attack1 effect",
 "speed": 5.0
 }]
@@ -28,11 +28,11 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mq2f6"]
 size = Vector2(767.5, 244)
 
-[node name="v-attack1_effect" type="Node2D"]
+[node name="v_attack_1_effect" type="Node2D" unique_id=1421044776]
 position = Vector2(400, -100)
 script = ExtResource("1_ej2u0")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=240127856]
 position = Vector2(91, -133)
 scale = Vector2(0.71875, 0.817383)
 sprite_frames = SubResource("SpriteFrames_nf8dm")
@@ -40,9 +40,9 @@ animation = &"attack1 effect"
 frame = 3
 frame_progress = 1.0
 
-[node name="hitbox" type="Area2D" parent="."]
+[node name="Hitbox" type="Area2D" parent="." unique_id=1833453638]
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="hitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1577056770]
 position = Vector2(88, -79)
 shape = SubResource("RectangleShape2D_mq2f6")

@@ -17,8 +17,8 @@ const CHARACTERS: Dictionary = {
 # 각 맵 씬은 main.gd 를 붙인 메인 씬과 같은 구조(PlayerSpawn 등)로 만들면 돼요.
 const MAPS: Dictionary = {
 	"Stage1": {"name": "스테이지 1", "scene": "res://main.tscn"},
-	# 새 스테이지를 만들면 아래처럼 한 줄 추가하세요
-	# "Stage2": {"name": "스테이지 2", "scene": "res://main2.tscn"},
+	"Stage2": {"name": "스테이지 2 - 빗길", "scene": "res://stage2_rain.tscn"},
+	# 새 스테이지를 만들면 위처럼 한 줄 추가하세요
 }
 
 # 선택 내용

@@ -1,10 +1,10 @@
-[gd_scene load_steps=8 format=3 uid="uid://fxbpr8gajppu"]
+[gd_scene format=3 uid="uid://fxbpr8gajppu"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_8d8r0"]
-[ext_resource type="Texture2D" uid="uid://cc20fj3onh6po" path="res://1000003020.png" id="1_yafx0"]
-[ext_resource type="Texture2D" uid="uid://dvcikvjmk0kts" path="res://1000003021.png" id="2_8d8r0"]
-[ext_resource type="Texture2D" uid="uid://cnv2vurawnqy3" path="res://1000003011.png" id="5_8rdia"]
-[ext_resource type="Texture2D" uid="uid://d3x21y5ex8vd6" path="res://1000003025.png" id="6_jh5ie"]
+[ext_resource type="Texture2D" uid="uid://cc20fj3onh6po" path="res://asat/vergil/1000003020.png" id="1_yafx0"]
+[ext_resource type="Texture2D" uid="uid://dvcikvjmk0kts" path="res://asat/vergil/1000003021.png" id="2_8d8r0"]
+[ext_resource type="Texture2D" uid="uid://cnv2vurawnqy3" path="res://asat/vergil/1000003011.png" id="5_8rdia"]
+[ext_resource type="Texture2D" uid="uid://d3x21y5ex8vd6" path="res://asat/vergil/1000003025.png" id="6_jh5ie"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_0ggft"]
 animations = [{
@@ -36,7 +36,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("2_8d8r0")
 }],
-"loop": false,
+"loop": 0,
 "name": &"default",
 "speed": 5.0
 }]
@@ -45,19 +45,20 @@ animations = [{
 radius = 182.0
 height = 594.0
 
-[node name="rapid slash" type="Node2D"]
+[node name="rapid slash" type="Node2D" unique_id=575854819]
 script = ExtResource("1_8d8r0")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1557036311]
 position = Vector2(411, -148)
 scale = Vector2(1.39941, 0.771484)
 sprite_frames = SubResource("SpriteFrames_0ggft")
 frame = 8
 frame_progress = 1.0
 
-[node name="hitbox" type="Area2D" parent="."]
+[node name="Hitbox" type="Area2D" parent="." unique_id=1460575767]
+collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="hitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1401205980]
 position = Vector2(-21, -88)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_yafx0")

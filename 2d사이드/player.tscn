@@ -7,9 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://dtsa2o4t4rkja" path="res://clone.tscn" id="5_q13i1"]
 [ext_resource type="PackedScene" uid="uid://c1pf4kdsq6j36" path="res://parry_effect.tscn" id="6_pylmc"]
 [ext_resource type="AudioStream" uid="uid://dfwp10i54fwpa" path="res://asat/효과음/mixkit-heavy-sword-hit-2794.wav" id="7_pbfsw"]
-[ext_resource type="Texture2D" uid="uid://dfd8btbm0rlyi" path="res://godo/g도 대쉬.png" id="8_n7ghd"]
-[ext_resource type="Texture2D" uid="uid://c7qdcvb8u5bjs" path="res://godo/g도.png" id="9_nvl01"]
-[ext_resource type="Texture2D" uid="uid://8jkb0x2lytmd" path="res://godo/g도 방어.png" id="10_ivps1"]
+[ext_resource type="Texture2D" uid="uid://dfd8btbm0rlyi" path="res://asat/godo/g도 대쉬.png" id="8_n7ghd"]
+[ext_resource type="Texture2D" uid="uid://c7qdcvb8u5bjs" path="res://asat/godo/g도.png" id="9_nvl01"]
+[ext_resource type="Texture2D" uid="uid://8jkb0x2lytmd" path="res://asat/godo/g도 방어.png" id="10_ivps1"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_onrkg"]
 animations = [{

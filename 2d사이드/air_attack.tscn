@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://7sr3afda4xe4"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_kfr34"]
-[ext_resource type="Texture2D" uid="uid://dvwd01oj26adf" path="res://misa/낙평.png" id="1_n5gfl"]
+[ext_resource type="Texture2D" uid="uid://dvwd01oj26adf" path="res://asat/misa/낙평.png" id="1_n5gfl"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{

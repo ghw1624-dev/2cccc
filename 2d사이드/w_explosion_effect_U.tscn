@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://c5a55f1kuqse4"]
+
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_4bqcn"]
+[ext_resource type="Texture2D" uid="uid://ctucchynulank" path="res://asat/빗길 속 이방인/w와따르쾅1.png" id="2_m5ln3"]
+[ext_resource type="Texture2D" uid="uid://bueqr2hu5oswm" path="res://asat/빗길 속 이방인/w와따르쾅2.png" id="3_2ukqx"]
+[ext_resource type="Texture2D" uid="uid://dklpgcv76erdp" path="res://asat/빗길 속 이방인/w와따르쾅3.png" id="4_axfkk"]
+[ext_resource type="Texture2D" uid="uid://drngjn1hca3f5" path="res://asat/빗길 속 이방인/w와따르쾅4.png" id="5_fnj8m"]
+[ext_resource type="Texture2D" uid="uid://bd5uuv3sdobhb" path="res://asat/빗길 속 이방인/w와따르쾅5].png" id="6_nmqbo"]
+[ext_resource type="Texture2D" uid="uid://c1s2p25fldqnk" path="res://asat/빗길 속 이방인/w와따르쾅6.png" id="7_b58ii"]
+[ext_resource type="Texture2D" uid="uid://cplc1yx58g2la" path="res://asat/빗길 속 이방인/w와따르쾅7.png" id="8_ikuv4"]
+[ext_resource type="Texture2D" uid="uid://5xvtkhfxnuvc" path="res://asat/빗길 속 이방인/w와따르쾅8.png" id="9_c4uxi"]
+[ext_resource type="Texture2D" uid="uid://dcwytj6hgpi5u" path="res://asat/빗길 속 이방인/w와따르쾅9.png" id="10_oht5q"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
+animations = [{
+"frames": [{
+"duration": 1.2,
+"texture": ExtResource("2_m5ln3")
+}, {
+"duration": 1.8,
+"texture": ExtResource("3_2ukqx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_axfkk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_fnj8m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_nmqbo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_b58ii")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ikuv4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_c4uxi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_oht5q")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 10.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
+size = Vector2(1246, 866)
+
+[node name="w_explosion_effect" type="Node2D" unique_id=969126886]
+script = ExtResource("1_4bqcn")
+damage = 300.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=203089053]
+modulate = Color(1.8247963, 1.8247963, 1.8247963, 1)
+position = Vector2(46, 237.00003)
+scale = Vector2(1.6171875, 1.7109375)
+sprite_frames = SubResource("SpriteFrames_jneew")
+frame = 1
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=966500376]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=375905442]
+position = Vector2(-5, 215)
+shape = SubResource("RectangleShape2D_jneew")

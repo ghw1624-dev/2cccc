@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://b6ftnsbrdxkg"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_ggsmw"]
-[ext_resource type="Texture2D" uid="uid://dcdy7dp3gktky" path="res://misa/미사 스킬1-1.png" id="2_4fin0"]
-[ext_resource type="Texture2D" uid="uid://b43coggqmbfj" path="res://misa/미사 스킬1-2.png" id="3_4y6uc"]
-[ext_resource type="Texture2D" uid="uid://dvft41j72fk33" path="res://misa/미사 스킬1-3.png" id="4_wf53t"]
+[ext_resource type="Texture2D" uid="uid://dcdy7dp3gktky" path="res://asat/misa/미사 스킬1-1.png" id="2_4fin0"]
+[ext_resource type="Texture2D" uid="uid://b43coggqmbfj" path="res://asat/misa/미사 스킬1-2.png" id="3_4y6uc"]
+[ext_resource type="Texture2D" uid="uid://dvft41j72fk33" path="res://asat/misa/미사 스킬1-3.png" id="4_wf53t"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_j04sc"]
 animations = [{

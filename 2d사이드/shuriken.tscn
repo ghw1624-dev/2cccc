@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://t7olrexgsg17"]
 
 [ext_resource type="Script" uid="uid://cdej1ocavveel" path="res://shuriken.gd" id="1_foqx7"]
-[ext_resource type="Texture2D" uid="uid://csybnjgh2fbg8" path="res://godo/g수리검.png" id="2_tu8ef"]
+[ext_resource type="Texture2D" uid="uid://csybnjgh2fbg8" path="res://asat/godo/g수리검.png" id="2_tu8ef"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{

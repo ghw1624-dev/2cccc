@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://dna47hstehb3n"]
 
-[ext_resource type="Texture2D" uid="uid://cmr8xm4bo4wfb" path="res://misa/궁2.png" id="1_qmmj0"]
+[ext_resource type="Texture2D" uid="uid://cmr8xm4bo4wfb" path="res://asat/misa/궁2.png" id="1_qmmj0"]
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_uhv0q"]
-[ext_resource type="Texture2D" uid="uid://cpcc7k6nyq2sa" path="res://misa/궁3.png" id="2_uhv0q"]
-[ext_resource type="Texture2D" uid="uid://0arp51qoloww" path="res://misa/궁4.png" id="3_gpej1"]
-[ext_resource type="Texture2D" uid="uid://chhclfsvq44ah" path="res://misa/궁5.png" id="4_uao46"]
+[ext_resource type="Texture2D" uid="uid://cpcc7k6nyq2sa" path="res://asat/misa/궁3.png" id="2_uhv0q"]
+[ext_resource type="Texture2D" uid="uid://0arp51qoloww" path="res://asat/misa/궁4.png" id="3_gpej1"]
+[ext_resource type="Texture2D" uid="uid://chhclfsvq44ah" path="res://asat/misa/궁5.png" id="4_uao46"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ehec3"]
 animations = [{

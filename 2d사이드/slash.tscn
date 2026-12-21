@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://gnlltcjku211"]
 
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_g6ky6"]
-[ext_resource type="Texture2D" uid="uid://dl81yp2gb8epi" path="res://godo/g베기1.png" id="1_glx33"]
-[ext_resource type="Texture2D" uid="uid://b83egppy006a5" path="res://godo/g베기2.png" id="2_g6ky6"]
-[ext_resource type="Texture2D" uid="uid://c17bodj8uddxq" path="res://godo/g베기3.png" id="3_yhlrr"]
+[ext_resource type="Texture2D" uid="uid://dl81yp2gb8epi" path="res://asat/godo/g베기1.png" id="1_glx33"]
+[ext_resource type="Texture2D" uid="uid://b83egppy006a5" path="res://asat/godo/g베기2.png" id="2_g6ky6"]
+[ext_resource type="Texture2D" uid="uid://c17bodj8uddxq" path="res://asat/godo/g베기3.png" id="3_yhlrr"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://2pndon3mlpol"]
+[gd_scene format=3 uid="uid://2pndon3mlpol"]
 
 [ext_resource type="Texture2D" uid="uid://d0fnlyfam0c5a" path="res://asat/vergil/v_u_e1.png" id="1_ki41u"]
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_u4jh3"]
@@ -57,12 +57,12 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("13_yju8c")
 }],
-"loop": false,
+"loop": 0,
 "name": &"judgement cut end",
 "speed": 10.0
 }, {
 "frames": [],
-"loop": true,
+"loop": 1,
 "name": &"new_animation",
 "speed": 5.0
 }]
@@ -70,11 +70,11 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_mti6b"]
 radius = 1920.15
 
-[node name="judgement_cut_end" type="Area2D"]
+[node name="judgement_cut_end" type="Area2D" unique_id=266033892]
 collision_mask = 4
 script = ExtResource("1_u4jh3")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1565086507]
 position = Vector2(-24, -448)
 scale = Vector2(3.43, 3.43)
 sprite_frames = SubResource("SpriteFrames_4kxuq")
@@ -82,6 +82,6 @@ animation = &"judgement cut end"
 frame = 12
 frame_progress = 1.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1795297347]
 position = Vector2(-2, -313)
 shape = SubResource("CircleShape2D_mti6b")

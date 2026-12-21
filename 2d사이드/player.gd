@@ -1,6 +1,6 @@
 extends CharacterBody2D
 # godo (Godot 4.x) - 미사와 같은 기본 구조 (체력/패링/기절/사망/아이템/스택/피격 연출)
-# 조작: Space 점프 / 마우스 왼쪽 기본공격(베기) / E 스킬1(표창) / R 스킬2(전기 부여) / T 궁극기(분신술) / Q 대시 / F 방어
+# 조작: Space 점프 / 마우스 왼쪽 기본공격(베기) / E 스킬1(표창) / R 스킬2(전기 부여) / F 궁극기(분신술) / Shift 대시 / 마우스 오른쪽 방어
 #   기본공격, 스킬1, 스킬2, 궁극기, 대시, 방어는 공중에서도 사용 가능
 
 enum State {
@@ -15,7 +15,7 @@ enum State {
 @export var gravity: float = 980.0
 @export var friction: float = 1600.0
 
-# ---------- 대시 (Q) ----------
+# ---------- 대시 (Shift) ----------
 @export var dash_distance: float = 200.0
 @export var dash_duration: float = 0.15
 @export var dash_cooldown: float = 0.5
@@ -50,7 +50,7 @@ signal health_changed(current: float, maximum: float)
 @export var skill2_fallback_duration: float = 0.5
 @export var skill2_cooldown: float = 10.0
 
-# ---------- 궁극기 (T) : 분신술 ----------
+# ---------- 궁극기 (F) : 분신술 ----------
 @export var clone_scene: PackedScene              # 분신 씬 (shadow_clone.gd). 비워두면 플레이어 모습을 복사해서 자동 생성
 @export var clone_count: int = 5
 @export var clone_spacing: float = 70.0           # 분신이 처음 서는 간격(px)
@@ -97,7 +97,7 @@ signal health_changed(current: float, maximum: float)
 @export var hit_vibration_strong: float = 0.8
 @export var hit_vibration_duration: float = 0.25
 
-# ---------- 방어 / 패링 (F) ----------
+# ---------- 방어 / 패링 (우클릭) ----------
 @export var guard_move_speed_ratio: float = 0.3
 @export var guard_damage_reduction: float = 0.7
 @export var parry_window: float = 0.2
@@ -105,6 +105,7 @@ signal health_changed(current: float, maximum: float)
 @export var parry_effect: PackedScene
 @export var parry_sound: AudioStream
 @export var parry_sound_volume_db: float = 0.0
+@export var parry_hit_stop_time: float = 0.15  # 패링 성공 시 화면이 멈추는 시간(초). 0이면 끔 (0.1~0.3 추천)
 signal parried
 signal died
 signal attacked  # 기본 공격을 할 때마다 발생 (아이템의 "N번 공격마다" 조건용)
@@ -141,12 +142,12 @@ var _electric_fx: Node = null
 
 func _ready() -> void:
 	_ensure_key("jump", KEY_SPACE)
-	_ensure_key("dash", KEY_Q)
-	_ensure_key("skill1", KEY_E)
-	_ensure_key("skill2", KEY_R)
-	_ensure_key("ultimate", KEY_T)
-	_ensure_key("guard", KEY_F)
-	_ensure_mouse("attack", MOUSE_BUTTON_LEFT)
+	_bind_key("dash", KEY_SHIFT)
+	_bind_key("skill1", KEY_E)
+	_bind_key("skill2", KEY_R)
+	_bind_key("ultimate", KEY_F)
+	_bind_mouse("guard", MOUSE_BUTTON_RIGHT)
+	_bind_mouse("attack", MOUSE_BUTTON_LEFT)
 	add_to_group("player")  # 보스가 이 그룹을 감지합니다
 	health = max_health
 	_apply_item_loadout()
@@ -165,6 +166,25 @@ func _ensure_key(action: StringName, key: Key) -> void:
 	var new_ev := InputEventKey.new()
 	new_ev.physical_keycode = key
 	InputMap.action_add_event(action, new_ev)
+
+
+# 키 설정을 이 키 하나로 바꿈 (예전에 등록된 키/프로젝트 설정의 키는 지움. 같은 키가 두 동작에 겹치지 않게 함)
+func _bind_key(action: StringName, key: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	InputMap.action_erase_events(action)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = key
+	InputMap.action_add_event(action, ev)
+
+
+func _bind_mouse(action: StringName, button: MouseButton) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	InputMap.action_erase_events(action)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = button
+	InputMap.action_add_event(action, ev)
 
 
 func _ensure_mouse(action: StringName, button: MouseButton) -> void:
@@ -326,6 +346,8 @@ func _on_parry() -> void:
 	velocity.x = -_facing() * parry_knockback_speed
 	_spawn_effect(parry_effect, 0.0, -1.0)
 	_play_sound(parry_sound, parry_sound_volume_db)
+	if parry_hit_stop_time > 0.0:
+		HitStop.freeze(get_tree(), parry_hit_stop_time)  # 패링 성공 타격감: 화면 잠깐 멈춤
 	parried.emit()
 
 
