@@ -15,6 +15,7 @@ enum State { NORMAL, DASH, GUARD, ATTACK, JUDGEMENT, JUDGEMENT_END, RAPID_SLASH,
 @export var dash_distance: float = 200.0
 @export var dash_duration: float = 0.15
 @export var dash_cooldown: float = 0.5
+@export var dash_invincible_time: float = 0.2    # 대시를 시작하고 이 시간(초) 동안 피해/기절을 받지 않음 (0이면 끔)
 
 # ---------- 체력 ----------
 @export var max_health: float = 100.0
@@ -137,6 +138,7 @@ var state_time_left: float = 0.0
 var dash_time_left: float = 0.0
 var dash_dir: float = 1.0
 var dash_cooldown_left: float = 0.0
+var _dash_invincible_left: float = 0.0  # 대시 무적이 남은 시간
 var attack_cooldown_left: float = 0.0
 var judgement_cooldown_left: float = 0.0
 var judgement_end_cooldown_left: float = 0.0
@@ -271,6 +273,8 @@ func take_damage(amount: float, kind: StringName = &"normal", guard_ratio: float
 		return
 	if state == State.RAPID_SLASH and rapid_slash_invincible:
 		return  # 래피드 슬래시 시전 중 무적
+	if _dash_invincible_left > 0.0 and amount > 0.0:
+		return  # 대시 무적 중에는 피해를 받지 않음
 	if state != State.GUARD and _helper_block(amount):
 		return  # 조력자(찐빵이)가 대신 막아줌: 피해 0
 	if state == State.GUARD:
@@ -291,6 +295,8 @@ func take_damage(amount: float, kind: StringName = &"normal", guard_ratio: float
 func apply_hit_reaction(reaction: Dictionary) -> void:
 	if state == State.DEAD or state == State.GUARD:
 		return
+	if _dash_invincible_left > 0.0:
+		return  # 대시 무적 중에는 띄우기/기절도 무시
 	if Time.get_ticks_msec() < _block_react_until:
 		return  # 조력자가 막아준 직후의 띄우기/기절도 무시
 	if state == State.RAPID_SLASH and rapid_slash_invincible:
@@ -389,6 +395,7 @@ func _play_sound_detached(stream: AudioStream, volume_db: float = 0.0) -> void:
 
 func _physics_process(delta: float) -> void:
 	dash_cooldown_left = max(dash_cooldown_left - delta, 0.0)
+	_dash_invincible_left = max(_dash_invincible_left - delta, 0.0)
 	attack_cooldown_left = max(attack_cooldown_left - delta, 0.0)
 	judgement_cooldown_left = max(judgement_cooldown_left - delta, 0.0)
 	judgement_end_cooldown_left = max(judgement_end_cooldown_left - delta, 0.0)
@@ -502,6 +509,7 @@ func _start_dash(input_dir: float) -> void:
 	sprite.flip_h = dash_dir < 0
 	dash_time_left = dash_duration
 	state = State.DASH
+	_dash_invincible_left = dash_invincible_time  # 대시 무적 시작
 	_reset_combo_on_action()
 	_play_anim("dash")
 	_play_sound(dash_sound, dash_sound_volume_db)
@@ -536,10 +544,7 @@ func _start_attack() -> void:
 	state = State.ATTACK
 	_attack_queued = false
 	var i: int = combo_index
-	# 이어치는 도중에도 누르고 있는 방향으로 돌아서서 공격할 수 있음
-	var dir: float = Input.get_axis("move_left", "move_right")
-	if dir != 0.0:
-		sprite.flip_h = dir < 0.0
+	_face_mouse()  # 이어치는 도중에도 마우스가 있는 쪽(좌/우)으로 돌아서서 공격함
 	var anim_name: StringName = _play_anim_restart(_combo_value(attack_animations, i, &"attack"), &"attack")
 	state_time_left = _anim_length(anim_name, attack_fallback_duration)
 	velocity.x = _facing() * float(_combo_value(attack_lunge_speeds, i, 0.0))  # 타마다 앞으로 살짝 나아감
@@ -826,6 +831,13 @@ func _spawn_rapid_slash_effect() -> void:
 
 
 # ---------- 헬퍼 ----------
+# 마우스가 캐릭터의 왼쪽/오른쪽 어느 쪽에 있는지에 따라 바라보는 방향을 정함
+func _face_mouse() -> void:
+	var dx: float = get_global_mouse_position().x - global_position.x
+	if absf(dx) > 4.0:  # 마우스가 캐릭터 바로 위/아래일 때 떨림 방지
+		sprite.flip_h = dx < 0.0
+
+
 func _facing() -> float:
 	return -1.0 if sprite.flip_h else 1.0
 

@@ -193,6 +193,7 @@ bullet_scene = ExtResource("2_u8yj1")
 bomb_scene = ExtResource("2_vkeau")
 explosion_effect = ExtResource("3_u8yj1")
 big_bomb_damage = 60.0
+big_bomb_radius = 600.0
 big_bomb_trail_width = 300.0
 big_bomb_scene = ExtResource("5_sl0fw")
 big_explosion_effect = ExtResource("6_pe05n")

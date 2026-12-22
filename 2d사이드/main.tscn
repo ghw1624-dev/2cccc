@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bfysnuv2ye0r3" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="Texture2D" uid="uid://bxyuqgr4eubs5" path="res://icon.svg" id="1_ig7tw"]
 [ext_resource type="Texture2D" uid="uid://hbsh0cnt0d0v" path="res://asat/배경/지하수도-바닥.png" id="2_272bh"]
+[ext_resource type="AudioStream" uid="uid://bpcw8tc2mygp1" path="res://asat/효과음/음악/No flower blooms forever.mp3" id="2_cegan"]
 [ext_resource type="PackedScene" uid="uid://d0k44higq1y1c" path="res://mouse_king.tscn" id="3_h2yge"]
 [ext_resource type="Script" uid="uid://dlncrerpbb5vj" path="res://follow_camera.gd" id="4_1bvp3"]
 [ext_resource type="Script" uid="uid://b6qa2a5clis4u" path="res://Health bar.gd" id="6_7mycd"]
@@ -46,6 +47,7 @@ glow_strength = 1.04
 
 [node name="main" type="Node2D" unique_id=91948102]
 script = ExtResource("1_h2yge")
+music = ExtResource("2_cegan")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=598315557]
 
