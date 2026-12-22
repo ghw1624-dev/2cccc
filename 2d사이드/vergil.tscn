@@ -23,9 +23,12 @@
 [ext_resource type="Texture2D" uid="uid://bkbt5ukh0t87m" path="res://asat/vergil/1000002914.png" id="7_jjngp"]
 [ext_resource type="Texture2D" uid="uid://cmtle260mg6u0" path="res://asat/vergil/1000002915.png" id="8_e5nb3"]
 [ext_resource type="Texture2D" uid="uid://cvclgkkxggeep" path="res://asat/vergil/v.png" id="8_pfb43"]
+[ext_resource type="AudioStream" uid="uid://cs1a3y8qij67f" path="res://rapier-slash-made-with-Voicemod.mp3" id="9_kkuim"]
 [ext_resource type="Texture2D" uid="uid://c8227exvfup3a" path="res://asat/vergil/1000002916.png" id="9_kqcdg"]
 [ext_resource type="Texture2D" uid="uid://byxsd5e8lnbvr" path="res://asat/vergil/1000002997.png" id="9_oiasy"]
+[ext_resource type="AudioStream" uid="uid://cra1ytpnxmyeq" path="res://All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec].mp3" id="10_0a2ul"]
 [ext_resource type="Texture2D" uid="uid://iffvfdwelw7u" path="res://asat/vergil/1000002998.png" id="10_fvww4"]
+[ext_resource type="AudioStream" uid="uid://cvahle4oqnmip" path="res://parry_uL0Ifrr.mp3" id="10_oiasy"]
 [ext_resource type="Texture2D" uid="uid://bx6har55lutaf" path="res://asat/vergil/1000002917.png" id="10_v2clu"]
 [ext_resource type="Texture2D" uid="uid://ct6y1yma5r1j2" path="res://asat/vergil/1000002990.png" id="12_2p5sb"]
 [ext_resource type="Texture2D" uid="uid://bbm50cp3a2tme" path="res://asat/vergil/1000002992.png" id="14_8wc0y"]
@@ -327,7 +330,10 @@ rapid_slash_scene = ExtResource("7_458i1")
 rapid_slash_damage = 500.0
 rapid_slash_cooldown = 5.0
 rapid_slash_dash_distance = 2000.0
+rapid_slash_sound = ExtResource("9_kkuim")
 parry_window = 0.4
+parry_sound = ExtResource("10_oiasy")
+attack_sound = ExtResource("10_0a2ul")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=845510891]
 position = Vector2(-1, -73)

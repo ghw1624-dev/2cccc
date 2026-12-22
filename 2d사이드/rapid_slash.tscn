@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_8d8r0"]
 [ext_resource type="Texture2D" uid="uid://cc20fj3onh6po" path="res://asat/vergil/1000003020.png" id="1_yafx0"]
 [ext_resource type="Texture2D" uid="uid://dvcikvjmk0kts" path="res://asat/vergil/1000003021.png" id="2_8d8r0"]
-[ext_resource type="Texture2D" uid="uid://cnv2vurawnqy3" path="res://asat/vergil/1000003011.png" id="5_8rdia"]
 [ext_resource type="Texture2D" uid="uid://d3x21y5ex8vd6" path="res://asat/vergil/1000003025.png" id="6_jh5ie"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_0ggft"]
@@ -16,19 +15,7 @@ animations = [{
 "texture": ExtResource("2_8d8r0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_8rdia")
-}, {
-"duration": 1.0,
 "texture": ExtResource("6_jh5ie")
-}, {
-"duration": 1.0,
-"texture": ExtResource("5_8rdia")
-}, {
-"duration": 1.0,
-"texture": ExtResource("5_8rdia")
-}, {
-"duration": 1.0,
-"texture": ExtResource("5_8rdia")
 }, {
 "duration": 1.0,
 "texture": ExtResource("1_yafx0")
@@ -52,7 +39,7 @@ script = ExtResource("1_8d8r0")
 position = Vector2(411, -148)
 scale = Vector2(1.39941, 0.771484)
 sprite_frames = SubResource("SpriteFrames_0ggft")
-frame = 8
+frame = 4
 frame_progress = 1.0
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1460575767]
