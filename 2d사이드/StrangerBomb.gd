@@ -8,6 +8,8 @@ extends Area2D
 # 폭발 모습은 stranger.gd 의 explosion_effect (skill_effect.gd 씬, 시각 효과용) 에 넣으면 됩니다. 피해는 이 스크립트가 줍니다.
 # 주의: Area2D 에는 gravity 라는 내장 속성이 있어서, 이 폭탄의 중력은 fall_gravity 라는 이름을 씁니다.
 
+signal exploded  # 폭발하는 순간 발생 (보스가 큰 폭탄이 터질 때 배경을 다시 밝히는 데 씀)
+
 @export var damage: float = 18.0
 @export var radius: float = 110.0                # 폭발 범위(반지름, px)
 @export var velocity: Vector2 = Vector2.ZERO     # 날아가는 속도 (보스가 포물선에 맞게 계산해서 넣어줌)
@@ -110,6 +112,7 @@ func _on_body_entered(body: Node) -> void:
 
 func _explode() -> void:
 	_exploded = true
+	exploded.emit()
 	_pending_explode = false
 	set_deferred("monitoring", false)
 	# 폭발 범위 안의 플레이어에게 피해 (한 명에게 한 번)

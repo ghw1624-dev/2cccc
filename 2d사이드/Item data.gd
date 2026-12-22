@@ -51,6 +51,12 @@ enum ConsumableEffect { HEAL, ADD_STACK }
 @export var ally_damage_bonus_percent: float = 0.0      # 조력자(분신 등 "helper" 그룹)의 공격 피해 증가 % (30 = +30%). 조력자가 공격할 때 ItemManager 에게 물어봐서 적용됨
 @export var electric_damage_bonus_percent: float = 0.0  # 전기(감전) 속성이 붙은 공격의 피해 증가 % (30 = +30%). 스킬2로 전기를 부여했을 때와 감전 속성 아이템을 가졌을 때 적용
 
+@export_group("조력자 소환 (아무 종류에나 가능)")
+@export var summon_helper: bool = false             # true 면 게임을 시작할 때 조력자 '찐빵이'가 플레이어 곁에 나타남 (고용증명서)
+@export var summon_scene: PackedScene               # 직접 만든 찐빵이 씬 (루트에 jjinppang.gd). 비우면 코드가 기본 찐빵이(빵 모양, 근접 공격)를 만듦. 이걸 연결하면 summon_helper 를 안 켜도 소환됨
+@export var summon_count: int = 1                   # 한 번에 소환하는 수 (같은 아이템 효과)
+@export var summon_spacing: float = 60.0            # 여러 명일 때 서로 떨어지는 간격(px)
+
 @export_group("시너지 (재료 쪽)")
 @export var synergy_tags: Array[StringName] = []        # 이 아이템이 속한 시너지 계열 이름. 예) [&"cthulhu"]. 같은 계열을 N개 모으면 시너지 아이템이 추가됨
 

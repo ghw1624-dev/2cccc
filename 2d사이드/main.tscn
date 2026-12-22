@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://y4llrywbjmiw" path="res://asat/배경/지하수도.png" id="7_5vw27"]
 [ext_resource type="Script" uid="uid://bbh1xckon5jjm" path="res://boss_health_bar.gd" id="7_272bh"]
 [ext_resource type="Texture2D" uid="uid://ddnl4wrordae5" path="res://asat/배경/R기둥.png" id="8_5vw27"]
+[ext_resource type="Script" uid="uid://3n37e8f5vcxh" path="res://BackgroundLayer.gd" id="8_074og"]
 [ext_resource type="Texture2D" uid="uid://df24qb4oh2sbn" path="res://asat/배경/R빛.png" id="9_kek77"]
 [ext_resource type="Texture2D" uid="uid://cuxcskfbhesm" path="res://asat/배경/R문.png" id="11_w48qg"]
 [ext_resource type="Texture2D" uid="uid://b18ib6liqlmw1" path="res://asat/배경/R사슬.png" id="12_vivmo"]
@@ -33,6 +34,9 @@ animations = [{
 "name": &"default",
 "speed": 5.0
 }]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_074og"]
+size = Vector2(1811, 6483)
 
 [sub_resource type="Environment" id="Environment_jneew"]
 background_mode = 3
@@ -76,37 +80,6 @@ script = ExtResource("6_7mycd")
 
 [node name="boss_health_bar" type="CanvasLayer" parent="." unique_id=2042045692]
 script = ExtResource("7_272bh")
-
-[node name="지하수도" type="Sprite2D" parent="." unique_id=412647668]
-z_index = -6
-position = Vector2(518, 65)
-scale = Vector2(2.645, 2.645)
-texture = ExtResource("7_5vw27")
-
-[node name="지하수도2" type="Sprite2D" parent="지하수도" unique_id=286469388]
-z_index = -6
-position = Vector2(1947.4481, 0)
-texture = ExtResource("7_5vw27")
-
-[node name="지하수도3" type="Sprite2D" parent="지하수도" unique_id=1995290423]
-z_index = -6
-position = Vector2(-3699.3955, 0.11343956)
-texture = ExtResource("7_5vw27")
-
-[node name="지하수도4" type="Sprite2D" parent="지하수도" unique_id=1445441960]
-z_index = -6
-position = Vector2(-1751.9473, 0.11343956)
-texture = ExtResource("7_5vw27")
-
-[node name="지하수도5" type="Sprite2D" parent="지하수도" unique_id=1245415502]
-z_index = -6
-position = Vector2(3898.3364, 0.11343956)
-texture = ExtResource("7_5vw27")
-
-[node name="지하수도6" type="Sprite2D" parent="지하수도" unique_id=905333577]
-z_index = -6
-position = Vector2(5845.7847, 0.11343956)
-texture = ExtResource("7_5vw27")
 
 [node name="바닥2" type="StaticBody2D" parent="." unique_id=56311729]
 position = Vector2(2070, 1016)
@@ -203,8 +176,8 @@ scale = Vector2(1, 1.0000001)
 shape = SubResource("RectangleShape2D_h2yge")
 
 [node name="AnimatedSprite2D10" type="AnimatedSprite2D" parent="바닥2" unique_id=802643252]
-position = Vector2(16852, -197)
-scale = Vector2(1, 1.0000001)
+position = Vector2(16852, -2110)
+scale = Vector2(1, 21.36)
 sprite_frames = SubResource("SpriteFrames_0xm2m")
 
 [node name="CollisionShape2D10" type="CollisionShape2D" parent="바닥2" unique_id=1789919255]
@@ -283,8 +256,8 @@ scale = Vector2(1, 1.0000001)
 shape = SubResource("RectangleShape2D_h2yge")
 
 [node name="AnimatedSprite2D18" type="AnimatedSprite2D" parent="바닥2" unique_id=1658043144]
-position = Vector2(-14245, -197)
-scale = Vector2(1, 1.0000001)
+position = Vector2(-14199, -2110)
+scale = Vector2(1, 21.360184)
 sprite_frames = SubResource("SpriteFrames_0xm2m")
 
 [node name="CollisionShape2D18" type="CollisionShape2D" parent="바닥2" unique_id=1070508248]
@@ -302,75 +275,13 @@ position = Vector2(15127.5, -235)
 scale = Vector2(1, 1.0000001)
 shape = SubResource("RectangleShape2D_h2yge")
 
-[node name="R기둥" type="Sprite2D" parent="." unique_id=2072348964]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(-2271, -119)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
+[node name="CollisionShape2D20" type="CollisionShape2D" parent="바닥2" unique_id=2079999253]
+position = Vector2(-14278.5, -1928.5)
+shape = SubResource("RectangleShape2D_074og")
 
-[node name="R기둥2" type="Sprite2D" parent="." unique_id=2135587295]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(1271, -119)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
-
-[node name="R기둥3" type="Sprite2D" parent="." unique_id=975726060]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(4271, -119.32007)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
-
-[node name="R기둥4" type="Sprite2D" parent="." unique_id=2097778878]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(7813, -119.32007)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
-
-[node name="R기둥5" type="Sprite2D" parent="." unique_id=918255167]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(-12332, -119)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
-
-[node name="R기둥6" type="Sprite2D" parent="." unique_id=1572093982]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(-8790, -119)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
-
-[node name="R기둥7" type="Sprite2D" parent="." unique_id=56328055]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(-5790, -119.32007)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
-
-[node name="R기둥9" type="Sprite2D" parent="." unique_id=1645200773]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(11328, -119)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
-
-[node name="R기둥10" type="Sprite2D" parent="." unique_id=1893954160]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(14328, -119.32007)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
-
-[node name="R기둥11" type="Sprite2D" parent="." unique_id=1264374964]
-modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
-z_index = 12
-position = Vector2(17870, -119.32007)
-scale = Vector2(1, 4.39)
-texture = ExtResource("8_5vw27")
+[node name="CollisionShape2D21" type="CollisionShape2D" parent="바닥2" unique_id=59316074]
+position = Vector2(16819, -1862)
+shape = SubResource("RectangleShape2D_074og")
 
 [node name="R빛" type="Sprite2D" parent="." unique_id=1931268326]
 modulate = Color(2.2512293, 2.303838, 1.5497814, 0.50980395)
@@ -388,51 +299,6 @@ texture = ExtResource("1_ig7tw")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1687732468]
 environment = SubResource("Environment_jneew")
 
-[node name="R문" type="Sprite2D" parent="." unique_id=1948718181]
-z_index = -6
-position = Vector2(1706, 330)
-texture = ExtResource("11_w48qg")
-
-[node name="R문" type="Sprite2D" parent="R문" unique_id=1195952991]
-z_index = -6
-position = Vector2(-4982, -18)
-texture = ExtResource("11_w48qg")
-
-[node name="R사슬" type="Sprite2D" parent="R문" unique_id=1848516294]
-position = Vector2(-6689, -1096)
-scale = Vector2(0.96, 1.455)
-texture = ExtResource("12_vivmo")
-
-[node name="R사슬" type="Sprite2D" parent="R문/R사슬" unique_id=2103349898]
-position = Vector2(5556.25, 169.75964)
-scale = Vector2(0.96, 1.455)
-texture = ExtResource("12_vivmo")
-
-[node name="R사슬" type="Sprite2D" parent="." unique_id=1285803952]
-position = Vector2(751, -736)
-scale = Vector2(0.96, 1.455)
-texture = ExtResource("12_vivmo")
-
-[node name="R사슬2" type="Sprite2D" parent="." unique_id=1908849274]
-position = Vector2(3710, -855.00006)
-scale = Vector2(1.19, 1.45)
-texture = ExtResource("12_vivmo")
-
-[node name="R벽돌" type="Sprite2D" parent="." unique_id=1414345460]
-position = Vector2(1159, -41.000004)
-rotation = 0.02617994
-texture = ExtResource("13_2cqfq")
-
-[node name="R벽돌2" type="Sprite2D" parent="." unique_id=384754756]
-position = Vector2(-2636.9998, 88)
-rotation = 0.05235988
-texture = ExtResource("14_yaehf")
-
-[node name="R벽돌3" type="Sprite2D" parent="." unique_id=1657391930]
-position = Vector2(-7365.9995, -667)
-scale = Vector2(1.695, 0.89)
-texture = ExtResource("14_yaehf")
-
 [node name="ui" type="CanvasLayer" parent="." unique_id=1064841589]
 script = ExtResource("15_vivmo")
 
@@ -442,3 +308,164 @@ script = ExtResource("16_2cqfq")
 [node name="stage_dimmer" type="Node2D" parent="." unique_id=452568818]
 script = ExtResource("17_yaehf")
 dim_color = Color(0, 0, 0, 0.9490196)
+
+[node name="background_layer" type="Node2D" parent="." unique_id=740157523]
+script = ExtResource("8_074og")
+repeat_width = 5078.4
+
+[node name="지하수도" type="Sprite2D" parent="background_layer" unique_id=412647668]
+z_index = -6
+position = Vector2(518, 65)
+scale = Vector2(2.645, 2.645)
+texture = ExtResource("7_5vw27")
+
+[node name="지하수도2" type="Sprite2D" parent="background_layer/지하수도" unique_id=286469388]
+visible = false
+z_index = -6
+position = Vector2(1947.4481, 0)
+texture = ExtResource("7_5vw27")
+
+[node name="지하수도3" type="Sprite2D" parent="background_layer/지하수도" unique_id=1995290423]
+visible = false
+z_index = -6
+position = Vector2(-3699.3955, 0.11343956)
+texture = ExtResource("7_5vw27")
+
+[node name="지하수도4" type="Sprite2D" parent="background_layer/지하수도" unique_id=1445441960]
+visible = false
+z_index = -6
+position = Vector2(-1751.9473, 0.11343956)
+texture = ExtResource("7_5vw27")
+
+[node name="지하수도5" type="Sprite2D" parent="background_layer/지하수도" unique_id=1245415502]
+visible = false
+z_index = -6
+position = Vector2(3898.3364, 0.11343956)
+texture = ExtResource("7_5vw27")
+
+[node name="지하수도6" type="Sprite2D" parent="background_layer/지하수도" unique_id=905333577]
+visible = false
+z_index = -6
+position = Vector2(5845.7847, 0.11343956)
+texture = ExtResource("7_5vw27")
+
+[node name="R문" type="Sprite2D" parent="background_layer" unique_id=1948718181]
+z_index = -6
+position = Vector2(1706, 330)
+texture = ExtResource("11_w48qg")
+
+[node name="R문" type="Sprite2D" parent="background_layer/R문" unique_id=1195952991]
+z_index = -6
+position = Vector2(-4982, -18)
+texture = ExtResource("11_w48qg")
+
+[node name="R사슬" type="Sprite2D" parent="background_layer/R문" unique_id=1848516294]
+position = Vector2(-6689, -1096)
+scale = Vector2(0.96, 1.455)
+texture = ExtResource("12_vivmo")
+
+[node name="R사슬" type="Sprite2D" parent="background_layer/R문/R사슬" unique_id=2103349898]
+position = Vector2(5556.25, 169.75964)
+scale = Vector2(0.96, 1.455)
+texture = ExtResource("12_vivmo")
+
+[node name="R사슬" type="Sprite2D" parent="background_layer" unique_id=1285803952]
+position = Vector2(751, -736)
+scale = Vector2(0.96, 1.455)
+texture = ExtResource("12_vivmo")
+
+[node name="R사슬2" type="Sprite2D" parent="background_layer" unique_id=1908849274]
+position = Vector2(3710, -855.00006)
+scale = Vector2(1.19, 1.45)
+texture = ExtResource("12_vivmo")
+
+[node name="R벽돌" type="Sprite2D" parent="background_layer" unique_id=1414345460]
+position = Vector2(1159, -41.000004)
+rotation = 0.02617994
+texture = ExtResource("13_2cqfq")
+
+[node name="R벽돌2" type="Sprite2D" parent="background_layer" unique_id=384754756]
+position = Vector2(-2636.9998, 88)
+rotation = 0.052359883
+texture = ExtResource("14_yaehf")
+
+[node name="R벽돌3" type="Sprite2D" parent="background_layer" unique_id=1657391930]
+position = Vector2(-7365.9995, -667)
+scale = Vector2(1.695, 0.89)
+texture = ExtResource("14_yaehf")
+
+[node name="기둥" type="Node2D" parent="." unique_id=62949374]
+script = ExtResource("8_074og")
+move_ratio = 1.1
+
+[node name="R기둥" type="Sprite2D" parent="기둥" unique_id=2072348964]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(-2271, -119)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥2" type="Sprite2D" parent="기둥" unique_id=2135587295]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(1271, -119)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥3" type="Sprite2D" parent="기둥" unique_id=975726060]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(4271, -119.32007)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥4" type="Sprite2D" parent="기둥" unique_id=2097778878]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(7813, -119.32007)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥5" type="Sprite2D" parent="기둥" unique_id=918255167]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(-12332, -119)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥6" type="Sprite2D" parent="기둥" unique_id=1572093982]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(-8790, -119)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥7" type="Sprite2D" parent="기둥" unique_id=56328055]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(-5790, -119.32007)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥9" type="Sprite2D" parent="기둥" unique_id=1645200773]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(11328, -119)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥10" type="Sprite2D" parent="기둥" unique_id=1893954160]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(14328, -119.32007)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="R기둥11" type="Sprite2D" parent="기둥" unique_id=1264374964]
+modulate = Color(0.09803922, 0.09803922, 0.09803922, 0.95686275)
+z_index = 12
+position = Vector2(17870, -119.32007)
+scale = Vector2(1, 4.39)
+texture = ExtResource("8_5vw27")
+
+[node name="Node2D" type="Node2D" parent="." unique_id=406195078]

@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" uid="uid://df24qb4oh2sbn" path="res://asat/배경/R빛.png" id="9_qk5ar"]
 [ext_resource type="Texture2D" uid="uid://bxyuqgr4eubs5" path="res://icon.svg" id="10_btsr5"]
 [ext_resource type="PackedScene" uid="uid://bwu357dt5kt1c" path="res://stranger.tscn" id="12_6p823"]
+[ext_resource type="Script" uid="uid://3n37e8f5vcxh" path="res://BackgroundLayer.gd" id="13_8ixnv"]
+[ext_resource type="Script" uid="uid://dyhjqr7jdpduy" path="res://RainEffect.gd" id="14_gst4n"]
 [ext_resource type="Script" uid="uid://tglmelvni7c8" path="res://Skill_cooldown_ui.gd" id="15_bud0o"]
 [ext_resource type="Script" uid="uid://dpf0bmelyhpyn" path="res://game_over_screen.gd" id="16_gu2ho"]
 [ext_resource type="Script" uid="uid://th4vqu5l610e" path="res://stage_dimmer.gd" id="17_f7hy6"]
@@ -74,12 +76,6 @@ script = ExtResource("5_25rv5")
 [node name="boss_health_bar" type="CanvasLayer" parent="." unique_id=2042045692]
 script = ExtResource("6_w5u05")
 
-[node name="비와 비" type="Sprite2D" parent="." unique_id=412647668]
-z_index = -6
-position = Vector2(518, 65)
-scale = Vector2(2.645, 2.645)
-texture = ExtResource("7_n5ja4")
-
 [node name="R빛" type="Sprite2D" parent="." unique_id=1931268326]
 modulate = Color(2.0772512, 2.3039992, 2.1398044, 0.235)
 z_index = -2
@@ -107,6 +103,7 @@ script = ExtResource("17_f7hy6")
 dim_color = Color(0, 0, 0, 0.9490196)
 
 [node name="배경" type="Node2D" parent="." unique_id=1719171098]
+visible = false
 position = Vector2(-14149, -1443)
 scale = Vector2(1, 9.63)
 
@@ -530,7 +527,21 @@ texture = ExtResource("10_btsr5")
 [node name="Stranger" parent="." unique_id=1799788544 instance=ExtResource("12_6p823")]
 position = Vector2(4562, -184)
 scale = Vector2(0.425, 0.425)
+max_health = 1500.0
 bullet_speed = 1500.0
 umbrella_jump_drift = 400.0
 umbrella_fall_speed = 500.0
 umbrella_fall_drift = 140.0
+
+[node name="뒷배경\\" type="Node2D" parent="." unique_id=1543109991]
+script = ExtResource("13_8ixnv")
+repeat_width = 5078.4
+
+[node name="비와 비" type="Sprite2D" parent="뒷배경\\" unique_id=412647668]
+z_index = -6
+position = Vector2(518, 65)
+scale = Vector2(2.645, 2.645)
+texture = ExtResource("7_n5ja4")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1465650298]
+script = ExtResource("14_gst4n")

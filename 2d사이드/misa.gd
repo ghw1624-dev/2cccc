@@ -484,6 +484,8 @@ func _play_sound_detached(stream: AudioStream, volume_db: float = 0.0) -> void:
 func apply_hit_reaction(reaction: Dictionary) -> void:
 	if state == State.DEAD or state == State.GUARD:
 		return
+	if Time.get_ticks_msec() < _block_react_until:
+		return  # 조력자가 막아준 직후의 띄우기/기절도 무시
 	var launch: float = float(reaction.get("launch", 0.0))
 	var stun: float = float(reaction.get("stun", 0.0))
 	if launch > 0.0:
@@ -522,11 +524,27 @@ func _on_parry() -> void:
 	parried.emit()
 
 
+var _block_react_until: int = 0  # 조력자가 막아준 직후 이 시각(ms)까지는 띄우기/기절 반응을 무시
+
+
+# 조력자("damage_blocker" 그룹, 찐빵이 등)가 이번 피해를 대신 막아줬는지. true 면 이번 피해는 0
+func _helper_block(amount: float) -> bool:
+	if amount <= 0.0:
+		return false
+	for n in get_tree().get_nodes_in_group(&"damage_blocker"):
+		if is_instance_valid(n) and n.has_method("try_block_for") and n.try_block_for(self, amount):
+			_block_react_until = Time.get_ticks_msec() + 200
+			return true
+	return false
+
+
 # 피해를 받음 (보스 공격 등에서 호출). 체력이 바뀌면 health_changed 시그널로 체력바가 갱신됨
 # guard_ratio: 0 이상이면 방어 중일 때 받는 피해 비율을 이 값으로 정함 (보스의 강화 베기가 0.25 를 보냄). -1이면 guard_damage_reduction 사용
 func take_damage(amount: float, kind: StringName = &"normal", guard_ratio: float = -1.0) -> void:
 	if state == State.DEAD:
 		return
+	if state != State.GUARD and _helper_block(amount):
+		return  # 조력자(찐빵이)가 대신 막아줌: 피해 0
 	if state == State.GUARD:
 		if guard_time <= parry_window:
 			_on_parry()  # 패링 성공: 피해를 완전히 막음

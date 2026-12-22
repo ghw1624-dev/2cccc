@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://duvqpfqf68wtn"]
+[gd_scene format=3 uid="uid://duvqpfqf68wtn"]
 
 [ext_resource type="Script" uid="uid://dxf5fxvmj4lqg" path="res://judgement_cut.gd" id="1_gno6t"]
 [ext_resource type="Texture2D" uid="uid://cqxgu6xme2kb3" path="res://asat/vergil/1000002912.png" id="2_6kabm"]
@@ -29,15 +29,15 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("7_8qhxh")
 }],
-"loop": false,
+"loop": 0,
 "name": &"judgement cut",
 "speed": 5.0
 }]
 
-[node name="JudgementCut" type="Node2D"]
+[node name="JudgementCut" type="Node2D" unique_id=1550452067]
 script = ExtResource("1_gno6t")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1218220887]
 position = Vector2(-2, 0.999998)
 scale = Vector2(0.179395, 0.167969)
 sprite_frames = SubResource("SpriteFrames_4kxuq")
