@@ -68,15 +68,15 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_mti6b"]
-radius = 1920.15
+radius = 3080.5645
 
 [node name="judgement_cut_end" type="Area2D" unique_id=266033892]
 collision_mask = 4
 script = ExtResource("1_u4jh3")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1565086507]
-position = Vector2(-24, -448)
-scale = Vector2(3.43, 3.43)
+position = Vector2(43, -1099)
+scale = Vector2(5.5372653, 3.9571874)
 sprite_frames = SubResource("SpriteFrames_4kxuq")
 animation = &"judgement cut end"
 frame = 12
