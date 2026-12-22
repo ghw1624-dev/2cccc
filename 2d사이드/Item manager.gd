@@ -37,6 +37,8 @@ var _electric_damage_percent: float = 0.0    # 전기 속성 공격 피해 증�
 var _final_flat_damage: float = 0.0          # 모든 직접 공격에 마지막으로 더해지는 추가 피해 (고른 아이템들의 합)
 var _weaken_rules: Array[Dictionary] = []    # 독을 걸 때 약화를 거는 규칙들 {chance, bonus_percent, duration}
 var _vortex_rules: Array[Dictionary] = []    # 독을 걸 때 독 와류 장판을 만드는 규칙들 {scene, chance, cooldown, left}
+var _summon_rules: Array[Dictionary] = []    # 조력자 소환 규칙들 {scene, count, spacing} (고용증명서 등)
+var _summons: Array = []                     # 지금 소환돼 있는 조력자들 (다시 적용할 때 정리)
 
 
 func _ready() -> void:
@@ -219,6 +221,7 @@ func apply_loadout_to(player: Node) -> void:
 	_electric_damage_percent = 0.0
 	_weaken_rules.clear()
 	_vortex_rules.clear()
+	_summon_rules.clear()
 	_update_synergies()
 
 	var bonus_health: float = 0.0
@@ -234,6 +237,8 @@ func apply_loadout_to(player: Node) -> void:
 		_electric_damage_percent += item.electric_damage_bonus_percent
 		if item.poison_weaken_chance > 0.0:
 			_weaken_rules.append({"chance": item.poison_weaken_chance, "bonus_percent": item.poison_weaken_bonus_percent, "duration": item.poison_weaken_duration})
+		if item.summon_helper or item.summon_scene != null:
+			_summon_rules.append({"scene": item.summon_scene, "count": maxi(item.summon_count, 1), "spacing": item.summon_spacing})
 		if item.vortex_scene != null:
 			_vortex_rules.append({"scene": item.vortex_scene, "chance": item.vortex_chance, "cooldown": item.vortex_cooldown, "left": 0.0})
 		# 종류별 if 로 각각 검사하므로, 한 아이템에 여러 효과를 합칠 수 있음 (STAT 수치는 0이면 영향 없음)
@@ -261,6 +266,30 @@ func apply_loadout_to(player: Node) -> void:
 		player.connect("attacked", _on_player_attacked)
 
 	reset_run_state()
+	_spawn_summons.call_deferred(player)  # 플레이어가 아직 씬에 들어오는 중일 수 있어서 한 프레임 뒤에 소환
+
+
+# 조력자(찐빵이) 소환: 이전에 소환한 조력자는 정리하고, 아이템 규칙대로 플레이어 곁에 만듦
+func _spawn_summons(player: Node) -> void:
+	for h in _summons:
+		if is_instance_valid(h):
+			h.queue_free()
+	_summons.clear()
+	if _summon_rules.is_empty() or not is_instance_valid(player) or not (player is Node2D) or player.get_parent() == null:
+		return
+	var slot: int = 0
+	for rule in _summon_rules:
+		var scene: PackedScene = rule.get("scene")
+		for i in int(rule["count"]):
+			var h: Node = scene.instantiate() if scene != null else Jjinppang.new()
+			var offset_x: float = -60.0 - slot * float(rule["spacing"])  # 플레이어 뒤쪽부터 줄지어 섬
+			if h.has_method("setup"):
+				h.setup(player, slot, offset_x)
+			player.get_parent().add_child(h)  # 플레이어 다음 순서로 추가 (카메라/아이템이 본체를 먼저 찾음)
+			if h is Node2D:
+				h.global_position = (player as Node2D).global_position + Vector2(offset_x, 0.0)
+			_summons.append(h)
+			slot += 1
 
 
 # ---------- 조건 발동 ----------

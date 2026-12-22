@@ -27,18 +27,19 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jneew"]
-size = Vector2(417, 144)
+size = Vector2(321.5, 62)
 
 [node name="w-b" type="Area2D" unique_id=2143459366]
+scale = Vector2(0.695, 0.695)
 script = ExtResource("1_rky2f")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1269026035]
 modulate = Color(1.353256, 1.353256, 1.353256, 1)
-position = Vector2(8.999985, -7.000001)
-scale = Vector2(1.9013672, 1)
+position = Vector2(43, 0)
+scale = Vector2(1.0512695, 0.43164063)
 sprite_frames = SubResource("SpriteFrames_jneew")
 frame_progress = 0.58494556
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1009608351]
-position = Vector2(171, -9)
+position = Vector2(84.25, -5)
 shape = SubResource("RectangleShape2D_jneew")

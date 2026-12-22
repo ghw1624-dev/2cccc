@@ -71,8 +71,11 @@ signal engaged  # 플레이어를 처음 감지했을 때 한 번 발생 (보스
 @export var phase2_shake_strength: float = 12.0              # 변신할 때 화면 흔들림 세기(px)
 @export var phase2_damage_multiplier: float = 1.5            # 2페이즈 피해 배율 (_phase_damage() 로 공격 피해에 곱하세요)
 @export var phase2_speed_multiplier: float = 1.5             # 2페이즈 이동 속도 배율
-@export var phase2_attack_cooldown: float = 0.5              # 2페이즈에서 공격이 끝난 뒤 다음 공격까지의 대기시간(초). 1페이즈는 attack_cooldown
+@export var phase2_attack_cooldown: float = 0.25             # 2페이즈에서 공격이 끝난 뒤 다음 공격까지의 대기시간(초). 1페이즈는 attack_cooldown (큰 물 폭탄 뒤에는 attack_cooldown 을 씀)
+@export var phase2_delay_multiplier: float = 0.5             # 2페이즈에서 큰 물 폭탄을 뺀 공격들의 예고/대기/후딜 시간에 곱함 (0.5 = 절반으로 짧아짐, 1 = 1페이즈와 같음)
 @export var phase2_sound: AudioStream                        # 변신할 때 효과음
+signal dim_background(duration: float)     # 배경을 서서히 어둡게 해 달라는 신호 (stage_dimmer.gd 가 받음). 큰 물 폭탄에 쓰임
+signal restore_background(duration: float) # 배경을 원래대로 돌려 달라는 신호
 signal phase_changed(new_phase: int)                         # 2페이즈에 진입했을 때 발생 (음악 변경 등에 연결)
 
 # ---------- 공격 예고 (하얀 외곽선) ----------
@@ -154,7 +157,7 @@ signal phase_changed(new_phase: int)                         # 2페이즈에 진
 @export var bomb_scatter: float = 120.0             # 목표(플레이어 위치)에서 좌우로 흩어지는 범위(±px). 첫 폭탄은 정확히 플레이어 위치로 날아감
 @export var bomb_arc_height_min: float = 250.0      # 포물선 꼭대기 높이(던지는 위치보다 몇 px 위까지 솟는지)의 최소/최대. 폭탄마다 무작위 → 클수록 크고 높은 포물선
 @export var bomb_arc_height_max: float = 420.0
-@export var bomb_gravity: float = 2600.0            # 폭탄이 받는 중력. 클수록 빠르게 솟았다가 빠르게 떨어짐 (높이가 같아도 훨씬 빠른 폭탄이 됨)
+@export var bomb_gravity: float = 4000.0            # 폭탄이 받는 중력. 클수록 빠르게 솟았다가 빠르게 '떨어짐' (높이가 같아도 훨씬 빠른 폭탄이 됨. 기존 2600 → 4000)
 @export var bomb_spawn_offset: Vector2 = Vector2(0, -110)  # 폭탄이 나오는 위치 (우산 위치. 보스 위치에서)
 @export var bomb_damage: float = 18.0
 @export var bomb_radius: float = 110.0              # 폭발 범위(반지름, px)
@@ -174,6 +177,7 @@ signal phase_changed(new_phase: int)                         # 2페이즈에 진
 @export var big_bomb_radius: float = 300.0          # 폭발 범위(반지름, px)
 @export var big_bomb_hit_radius: float = 38.0       # 큰 폭탄 그림/판정 크기(반지름, px)
 @export var big_bomb_arc_height: float = 650.0      # 포물선 꼭대기 높이 (일반 폭탄보다 훨씬 높게)
+@export var big_bomb_gravity: float = 3200.0        # 큰 폭탄이 받는 중력 (일반 폭탄보다 약간 느리게 떨어져서 피할 시간이 있음. 클수록 빠름)
 @export var big_bomb_trail_width: float = 40.0      # 먹 잔상 굵기
 @export var big_bomb_hit_reaction: Dictionary = {"launch": 300.0, "stun": 0.6}  # 큰 폭발에 맞은 플레이어에게 줄 반응 (비우면 없음)
 @export var big_explosion_shake: float = 12.0       # 폭발할 때 화면 흔들림 세기(px)
@@ -181,6 +185,9 @@ signal phase_changed(new_phase: int)                         # 2페이즈에 진
 @export var big_explosion_effect: PackedScene       # 큰 폭발 이펙트 씬 (skill_effect.gd, 시각 효과용). 비우면 explosion_effect, 그것도 없으면 코드가 그림
 @export var big_explosion_sound: AudioStream
 @export var big_throw_sound: AudioStream
+@export var big_dim_enabled: bool = true            # 큰 물 폭탄을 모을 때 배경이 어두워지고, 폭탄이 터지면 다시 밝아짐 (맵에 StageDimmer 노드가 있어야 함)
+@export var big_dim_time: float = 0.8               # 어두워지는 데 걸리는 시간(초)
+@export var big_restore_time: float = 0.4           # 폭탄이 터진 뒤 밝아지는 데 걸리는 시간(초)
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var detection_area: Area2D = $DetectionArea
@@ -218,6 +225,7 @@ var _shot_timer: float = 0.0
 var _bombs_left: int = 0
 var _bomb_total: int = 0
 var _bomb_timer: float = 0.0
+var _bg_dimmed: bool = false      # 큰 물 폭탄 연출로 배경을 어둡게 한 상태인지
 
 const OUTLINE_SHADER := "shader_type canvas_item;\nuniform vec4 line_color : source_color = vec4(1.0);\nuniform float thickness = 3.0;\nvoid fragment() {\n\tfloat a = texture(TEXTURE, UV).a;\n\tvec2 px = TEXTURE_PIXEL_SIZE * thickness;\n\tfloat n = 0.0;\n\tn = max(n, texture(TEXTURE, UV + vec2(px.x, 0.0)).a);\n\tn = max(n, texture(TEXTURE, UV - vec2(px.x, 0.0)).a);\n\tn = max(n, texture(TEXTURE, UV + vec2(0.0, px.y)).a);\n\tn = max(n, texture(TEXTURE, UV - vec2(0.0, px.y)).a);\n\tn = max(n, texture(TEXTURE, UV + px).a);\n\tn = max(n, texture(TEXTURE, UV - px).a);\n\tn = max(n, texture(TEXTURE, UV + vec2(px.x, -px.y)).a);\n\tn = max(n, texture(TEXTURE, UV + vec2(-px.x, px.y)).a);\n\tCOLOR = vec4(line_color.rgb, line_color.a * n * (1.0 - a));\n}\n"
 
@@ -379,15 +387,18 @@ func _finish_attack() -> void:
 # 공격이 끊기거나 끝날 때 남은 연출을 정리 (2페이즈 변신, 사망, 정상 종료)
 func _cleanup_attack() -> void:
 	_set_telegraph(false)
+	_restore_bg()
 	_show_aim_line(false)
 	_bombs_left = 0
 	_shots_left = 0
 	_thrust_left = 0
 
 
-# 2페이즈에서는 대기/후딜이 짧아짐
+# 2페이즈에서는 큰 물 폭탄을 뺀 공격들의 대기/후딜이 짧아짐 (phase2_delay_multiplier)
 func _scaled(t: float) -> float:
-	return t / maxf(_phase_speed(), 0.1)
+	if phase == 2 and attack_kind != AttackKind.BIG_BOMB:
+		return t * phase2_delay_multiplier  # 큰 물 폭탄은 2페이즈여도 예고/대기 시간이 그대로
+	return t
 
 
 # 공통 후딜
@@ -685,6 +696,9 @@ func _begin_open() -> void:
 		phase_time_left = _scaled(big_charge_time)
 		_bombs_left = 0
 		_set_telegraph(true)
+		if big_dim_enabled:
+			_bg_dimmed = true
+			dim_background.emit(big_dim_time)  # 힘을 모으는 동안 배경이 어두워짐
 		_play_sfx(umbrella_open_sound)
 		if anim.sprite_frames.has_animation(big_charge_animation):
 			_play_restart(big_charge_animation)
@@ -750,15 +764,15 @@ func _tick_bombs(delta: float) -> void:
 	while _bombs_left > 0 and _bomb_timer <= 0.0:
 		_launch_bomb(_bomb_total - _bombs_left)
 		_bombs_left -= 1
-		_bomb_timer += bomb_interval
+		_bomb_timer += _scaled(bomb_interval)
 		if bomb_interval <= 0.0:
 			_bomb_timer = 0.0
 
 
 # 큰 포물선: 꼭대기 높이(height)를 먼저 정하고, 그 높이까지 솟았다가 목표(goal)에 정확히 떨어지는 속도를 계산함
 #   위로 솟는 속도 vy = -√(2·g·올라가는 높이), 올라가는 시간 = |vy|/g, 내려오는 시간 = √(2·내려가는 높이/g),  vx = 가로 거리 / 전체 시간
-func _arc_velocity(origin: Vector2, goal: Vector2, height: float) -> Vector2:
-	var g: float = maxf(bomb_gravity, 1.0)
+func _arc_velocity(origin: Vector2, goal: Vector2, height: float, gravity_value: float) -> Vector2:
+	var g: float = maxf(gravity_value, 1.0)
 	var apex_y: float = minf(origin.y - maxf(height, 10.0), goal.y - 40.0)  # 꼭대기(작을수록 위). 목표가 더 높은 곳이어도 그 위로 솟음
 	var up: float = origin.y - apex_y
 	var vy: float = -sqrt(2.0 * g * up)
@@ -768,7 +782,7 @@ func _arc_velocity(origin: Vector2, goal: Vector2, height: float) -> Vector2:
 
 
 # 폭탄 노드 하나를 만들어 던짐
-func _spawn_bomb(scene: PackedScene, origin: Vector2, vel: Vector2, dmg: float, radius: float, hit_r: float, reaction: Dictionary, effect: PackedScene, sound: AudioStream, shake: float, trail_w: float) -> void:
+func _spawn_bomb(scene: PackedScene, origin: Vector2, vel: Vector2, dmg: float, radius: float, hit_r: float, reaction: Dictionary, effect: PackedScene, sound: AudioStream, shake: float, trail_w: float, grav: float) -> Node:
 	var bomb: Node = scene.instantiate() if scene != null else StrangerBomb.new()
 	if "damage" in bomb:
 		bomb.damage = dmg * _phase_damage()
@@ -777,7 +791,7 @@ func _spawn_bomb(scene: PackedScene, origin: Vector2, vel: Vector2, dmg: float, 
 	if "velocity" in bomb:
 		bomb.velocity = vel
 	if "fall_gravity" in bomb:
-		bomb.fall_gravity = bomb_gravity
+		bomb.fall_gravity = grav
 	if "target_group" in bomb:
 		bomb.target_group = player_group
 	if "hit_mask" in bomb:
@@ -797,6 +811,7 @@ func _spawn_bomb(scene: PackedScene, origin: Vector2, vel: Vector2, dmg: float, 
 	get_parent().add_child(bomb)
 	if bomb is Node2D:
 		bomb.global_position = origin
+	return bomb
 
 
 # 우산 낙하의 폭탄 한 개: 플레이어 위치(+흩어짐)를 향해 무작위 높이의 큰 포물선으로 빠르게 날아감 (첫 폭탄은 정확히 플레이어 위치)
@@ -809,7 +824,7 @@ func _launch_bomb(index: int) -> void:
 	var h: float = randf_range(minf(bomb_arc_height_min, bomb_arc_height_max), maxf(bomb_arc_height_min, bomb_arc_height_max))
 	if bomb_throw_animation != &"" and anim.sprite_frames.has_animation(bomb_throw_animation):
 		_play_restart(bomb_throw_animation)
-	_spawn_bomb(bomb_scene, origin, _arc_velocity(origin, goal, h), bomb_damage, bomb_radius, bomb_hit_radius, bomb_hit_reaction, explosion_effect, explosion_sound, 0.0, 0.0)
+	_spawn_bomb(bomb_scene, origin, _arc_velocity(origin, goal, h, bomb_gravity), bomb_damage, bomb_radius, bomb_hit_radius, bomb_hit_reaction, explosion_effect, explosion_sound, 0.0, 0.0, bomb_gravity)
 
 
 # 큰 물 폭탄: 플레이어 위치로 한 발. 폭발이 크고 화면이 크게 흔들림
@@ -823,7 +838,20 @@ func _throw_big_bomb() -> void:
 	_play_sfx(big_throw_sound)
 	var fx: PackedScene = big_explosion_effect if big_explosion_effect != null else explosion_effect
 	var snd: AudioStream = big_explosion_sound if big_explosion_sound != null else explosion_sound
-	_spawn_bomb(big_bomb_scene, origin, _arc_velocity(origin, goal, big_bomb_arc_height), big_bomb_damage, big_bomb_radius, big_bomb_hit_radius, big_bomb_hit_reaction, fx, snd, big_explosion_shake, big_bomb_trail_width)
+	var big: Node = _spawn_bomb(big_bomb_scene, origin, _arc_velocity(origin, goal, big_bomb_arc_height, big_bomb_gravity), big_bomb_damage, big_bomb_radius, big_bomb_hit_radius, big_bomb_hit_reaction, fx, snd, big_explosion_shake, big_bomb_trail_width, big_bomb_gravity)
+	if _bg_dimmed:
+		# 큰 폭탄이 터지면 배경이 다시 밝아짐 (폭탄 씬에 exploded 신호가 없으면 일정 시간 뒤에)
+		if big != null and big.has_signal("exploded"):
+			big.connect("exploded", _restore_bg, CONNECT_ONE_SHOT)
+		else:
+			get_tree().create_timer(2.0).timeout.connect(_restore_bg)
+
+
+# 배경이 어두워진 상태면 원래대로 돌리라는 신호를 보냄 (큰 폭탄이 터질 때, 공격이 끊기거나 쓰러질 때)
+func _restore_bg() -> void:
+	if _bg_dimmed:
+		_bg_dimmed = false
+		restore_background.emit(big_restore_time)
 
 
 # 폭탄의 목표: 플레이어 위치(+몸통 높이). 플레이어가 없으면 바라보는 방향의 앞쪽 땅
@@ -944,7 +972,7 @@ func _phase_damage() -> float:
 
 # 공격이 끝난 뒤 다음 공격까지의 대기시간 (2페이즈는 phase2_attack_cooldown)
 func _post_attack_cooldown() -> float:
-	return phase2_attack_cooldown if phase == 2 else attack_cooldown
+	return phase2_attack_cooldown if (phase == 2 and attack_kind != AttackKind.BIG_BOMB) else attack_cooldown
 
 
 # 2페이즈 진입: 하던 공격을 끊고 변신 연출 → 끝나면 색이 바뀐 외형으로 강화된 상태로 이어짐
