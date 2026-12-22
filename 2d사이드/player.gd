@@ -19,12 +19,13 @@ enum State {
 @export var dash_distance: float = 200.0
 @export var dash_duration: float = 0.15
 @export var dash_cooldown: float = 0.5
+@export var dash_invincible_time: float = 0.2    # 대시를 시작하고 이 시간(초) 동안 피해/기절을 받지 않음 (0이면 끔)
 
 # ---------- 체력 ----------
 @export var max_health: float = 100.0
 signal health_changed(current: float, maximum: float)
 
-# ---------- 기본공격 (마우스 왼쪽) : 바라보는 방향으로 베기, 땅/공중 모두 가능 ----------
+# ---------- 기본공격 (마우스 왼쪽) : 마우스가 있는 쪽(좌/우)으로 베기, 땅/공중 모두 가능 ----------
 @export var attack_effect: PackedScene            # 슬래시 이펙트 씬 (skill_effect.gd)
 @export var attack_damage: float = 10.0
 @export var attack_fallback_duration: float = 0.35
@@ -122,6 +123,7 @@ var _active_effect: Node = null
 var dash_time_left: float = 0.0
 var dash_dir: float = 1.0
 var dash_cooldown_left: float = 0.0
+var _dash_invincible_left: float = 0.0  # 대시 무적이 남은 시간
 var attack_cooldown_left: float = 0.0
 var skill1_cooldown_left: float = 0.0
 var skill2_cooldown_left: float = 0.0
@@ -318,6 +320,8 @@ func _die() -> void:
 func apply_hit_reaction(reaction: Dictionary) -> void:
 	if state == State.DEAD or state == State.GUARD:
 		return
+	if _dash_invincible_left > 0.0:
+		return  # 대시 무적 중에는 띄우기/기절도 무시
 	if Time.get_ticks_msec() < _block_react_until:
 		return  # 조력자가 막아준 직후의 띄우기/기절도 무시
 	var launch: float = float(reaction.get("launch", 0.0))
@@ -370,6 +374,8 @@ func _helper_block(amount: float) -> bool:
 func take_damage(amount: float, kind: StringName = &"normal", guard_ratio: float = -1.0) -> void:
 	if state == State.DEAD:
 		return
+	if _dash_invincible_left > 0.0 and amount > 0.0:
+		return  # 대시 무적 중에는 피해를 받지 않음
 	if state != State.GUARD and _helper_block(amount):
 		return  # 조력자(찐빵이)가 대신 막아줌: 피해 0
 	if state == State.GUARD:
@@ -388,6 +394,7 @@ func take_damage(amount: float, kind: StringName = &"normal", guard_ratio: float
 
 func _physics_process(delta: float) -> void:
 	dash_cooldown_left = max(dash_cooldown_left - delta, 0.0)
+	_dash_invincible_left = max(_dash_invincible_left - delta, 0.0)
 	attack_cooldown_left = max(attack_cooldown_left - delta, 0.0)
 	skill1_cooldown_left = max(skill1_cooldown_left - delta, 0.0)
 	skill2_cooldown_left = max(skill2_cooldown_left - delta, 0.0)
@@ -490,6 +497,7 @@ func _start_dash(input_dir: float) -> void:
 	sprite.flip_h = dash_dir < 0
 	dash_time_left = dash_duration
 	state = State.DASH
+	_dash_invincible_left = dash_invincible_time  # 대시 무적 시작
 	_play_anim("dash")
 	_play_sound(dash_sound, dash_sound_volume_db)
 
@@ -518,9 +526,10 @@ func _guard_state(delta: float) -> void:
 		state = State.NORMAL
 
 
-# ---------- 기본공격: 바라보는 방향으로 베기 (땅/공중) ----------
+# ---------- 기본공격: 마우스가 있는 쪽으로 베기 (땅/공중) ----------
 func _start_attack() -> void:
-	state = State.ATTACK  # 마우스가 아니라 캐릭터가 바라보는 방향으로 벤다
+	_face_mouse()  # 마우스가 있는 쪽(좌/우)을 보고 벤다
+	state = State.ATTACK
 	var anim_name: StringName = _play_anim_restart(&"attack" if is_on_floor() else &"air_attack", &"attack")
 	state_time_left = _anim_length(anim_name, attack_fallback_duration)
 	_spawn_effect(attack_effect, _damage(attack_damage), -1.0)

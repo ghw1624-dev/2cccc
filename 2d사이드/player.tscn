@@ -7,15 +7,22 @@
 [ext_resource type="PackedScene" uid="uid://dtsa2o4t4rkja" path="res://clone.tscn" id="5_q13i1"]
 [ext_resource type="PackedScene" uid="uid://c1pf4kdsq6j36" path="res://parry_effect.tscn" id="6_pylmc"]
 [ext_resource type="AudioStream" uid="uid://dfwp10i54fwpa" path="res://asat/효과음/mixkit-heavy-sword-hit-2794.wav" id="7_pbfsw"]
-[ext_resource type="Texture2D" uid="uid://dfd8btbm0rlyi" path="res://asat/godo/g도 대쉬.png" id="8_n7ghd"]
-[ext_resource type="Texture2D" uid="uid://c7qdcvb8u5bjs" path="res://asat/godo/g도.png" id="9_nvl01"]
-[ext_resource type="Texture2D" uid="uid://8jkb0x2lytmd" path="res://asat/godo/g도 방어.png" id="10_ivps1"]
+[ext_resource type="Texture2D" uid="uid://bthlveruyl3y5" path="res://asat/고도와 잡다한것들/1000003035.png" id="8_op7ga"]
+[ext_resource type="Texture2D" uid="uid://b6pb5eqib7sc5" path="res://asat/고도와 잡다한것들/1000003034.png" id="9_q13i1"]
+[ext_resource type="Texture2D" uid="uid://bcfinnwj7g8y5" path="res://asat/고도와 잡다한것들/1000003050.png" id="10_q13i1"]
+[ext_resource type="Texture2D" uid="uid://bg8pp8vl1bmkl" path="res://asat/고도와 잡다한것들/1000003028.png" id="11_nvl01"]
+[ext_resource type="Texture2D" uid="uid://dcnvtawn0wwr6" path="res://asat/고도와 잡다한것들/1000003029.png" id="12_606se"]
+[ext_resource type="Texture2D" uid="uid://252qe5cljks6" path="res://asat/고도와 잡다한것들/1000003030.png" id="13_u1c27"]
+[ext_resource type="Texture2D" uid="uid://oqu573wj0h28" path="res://asat/고도와 잡다한것들/1000003031.png" id="14_op7ga"]
+[ext_resource type="Texture2D" uid="uid://lqv73ms6nnyu" path="res://asat/고도와 잡다한것들/1000003032.png" id="15_q13i1"]
+[ext_resource type="Texture2D" uid="uid://bwx17yjied1hc" path="res://asat/고도와 잡다한것들/1000003037.png" id="16_op7ga"]
+[ext_resource type="Texture2D" uid="uid://slo80hyymo1" path="res://asat/고도와 잡다한것들/1000003038.png" id="17_q13i1"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_onrkg"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_n7ghd")
+"texture": ExtResource("8_op7ga")
 }],
 "loop": 1,
 "name": &"attack",
@@ -23,7 +30,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_n7ghd")
+"texture": ExtResource("9_q13i1")
 }],
 "loop": 1,
 "name": &"dash",
@@ -31,7 +38,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_nvl01")
+"texture": ExtResource("10_q13i1")
 }],
 "loop": 1,
 "name": &"die",
@@ -39,7 +46,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("10_ivps1")
+"texture": ExtResource("10_q13i1")
 }],
 "loop": 1,
 "name": &"guard",
@@ -47,7 +54,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_nvl01")
+"texture": ExtResource("10_q13i1")
 }],
 "loop": 1,
 "name": &"hurt",
@@ -55,7 +62,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_nvl01")
+"texture": ExtResource("11_nvl01")
 }],
 "loop": 1,
 "name": &"idle",
@@ -63,7 +70,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_nvl01")
+"texture": ExtResource("8_op7ga")
 }],
 "loop": 1,
 "name": &"jump",
@@ -71,7 +78,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("10_ivps1")
+"texture": ExtResource("8_op7ga")
 }],
 "loop": 1,
 "name": &"parry",
@@ -79,15 +86,24 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_nvl01")
+"texture": ExtResource("12_606se")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_u1c27")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_op7ga")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_q13i1")
 }],
 "loop": 1,
 "name": &"run",
-"speed": 11.0
+"speed": 21.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("10_ivps1")
+"texture": ExtResource("16_op7ga")
 }],
 "loop": 1,
 "name": &"skill1",
@@ -95,7 +111,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_nvl01")
+"texture": ExtResource("10_q13i1")
 }],
 "loop": 1,
 "name": &"skill2",
@@ -103,10 +119,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_n7ghd")
-}, {
-"duration": 1.0,
-"texture": ExtResource("9_nvl01")
+"texture": ExtResource("17_q13i1")
 }],
 "loop": 0,
 "name": &"ultimate",
@@ -140,11 +153,10 @@ parry_effect = ExtResource("6_pylmc")
 parry_sound = ExtResource("7_pbfsw")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1405358425]
-position = Vector2(-1.9999962, 33)
-scale = Vector2(0.9289698, 0.9194482)
+position = Vector2(10, -93)
+scale = Vector2(0.45148072, 0.4035052)
 sprite_frames = SubResource("SpriteFrames_onrkg")
 animation = &"ultimate"
-frame = 1
 frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1264350365]

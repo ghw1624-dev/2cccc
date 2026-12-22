@@ -180,7 +180,8 @@ signal phase_changed(new_phase: int)                         # 2페이즈에 진
 @export var big_bomb_gravity: float = 3200.0        # 큰 폭탄이 받는 중력 (일반 폭탄보다 약간 느리게 떨어져서 피할 시간이 있음. 클수록 빠름)
 @export var big_bomb_trail_width: float = 40.0      # 먹 잔상 굵기
 @export var big_bomb_hit_reaction: Dictionary = {"launch": 300.0, "stun": 0.6}  # 큰 폭발에 맞은 플레이어에게 줄 반응 (비우면 없음)
-@export var big_explosion_shake: float = 12.0       # 폭발할 때 화면 흔들림 세기(px)
+@export var big_explosion_shake: float = 28.0       # 폭발할 때 화면 흔들림 세기(px)
+@export var big_explosion_shake_time: float = 0.8   # 화면 흔들림이 이어지는 시간(초). 점점 약해지며 멈춤
 @export var big_bomb_scene: PackedScene             # 큰 폭탄 씬 (루트에 stranger_bomb.gd). 비우면 기본 물방울을 크게 그림
 @export var big_explosion_effect: PackedScene       # 큰 폭발 이펙트 씬 (skill_effect.gd, 시각 효과용). 비우면 explosion_effect, 그것도 없으면 코드가 그림
 @export var big_explosion_sound: AudioStream
@@ -808,6 +809,8 @@ func _spawn_bomb(scene: PackedScene, origin: Vector2, vel: Vector2, dmg: float, 
 		bomb.explosion_sound = sound
 	if "shake_strength" in bomb and shake > 0.0:
 		bomb.shake_strength = shake
+		if "shake_duration" in bomb:
+			bomb.shake_duration = big_explosion_shake_time
 	get_parent().add_child(bomb)
 	if bomb is Node2D:
 		bomb.global_position = origin

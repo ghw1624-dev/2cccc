@@ -12,6 +12,7 @@ signal exploded  # 폭발하는 순간 발생 (보스가 큰 폭탄이 터질 �
 
 @export var damage: float = 18.0
 @export var radius: float = 110.0                # 폭발 범위(반지름, px)
+@export var victim_margin: float = 40.0          # 폭발 중심에서 (범위 + 이 값) 안에 있는 대상은 피해를 입음 (캐릭터 몸 크기 보정)
 @export var velocity: Vector2 = Vector2.ZERO     # 날아가는 속도 (보스가 포물선에 맞게 계산해서 넣어줌)
 @export var fall_gravity: float = 2600.0         # 폭탄이 받는 중력 (보스의 bomb_gravity 로 덮어씀)
 @export var spin_speed: float = 6.0              # 날아가는 동안 빙글 도는 속도(라디안/초). 0이면 회전 없음
@@ -122,12 +123,18 @@ func _explode() -> void:
 	params.shape = shape
 	params.transform = Transform2D(0.0, global_position)
 	params.collision_mask = hit_mask
-	var seen: Array = []
-	for h in get_world_2d().direct_space_state.intersect_shape(params, 32):
+	var victims: Array = []
+	# 1) 폭발 범위와 겹친 물체 검사. 범위가 크면 바닥(타일맵) 충돌체가 결과 개수 제한을 다 채워서
+	#    플레이어가 빠질 수 있으므로 결과 개수를 넉넉하게 잡음
+	for h in get_world_2d().direct_space_state.intersect_shape(params, 512):
 		var b = h.get("collider")
-		if b == null or not (b is Node) or seen.has(b) or not b.is_in_group(target_group):
-			continue
-		seen.append(b)
+		if b != null and b is Node and not victims.has(b) and b.is_in_group(target_group):
+			victims.append(b)
+	# 2) 안전장치: 대상 그룹의 노드가 폭발 범위 안(몸 크기 여유 포함)에 있으면 판정에 포함
+	for n in get_tree().get_nodes_in_group(target_group):
+		if n is Node2D and not victims.has(n) and n.global_position.distance_to(global_position) <= radius + victim_margin:
+			victims.append(n)
+	for b in victims:
 		if b.has_method("take_damage"):
 			b.take_damage(damage)
 		if not hit_reaction.is_empty() and b.has_method("apply_hit_reaction"):

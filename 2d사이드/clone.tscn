@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://dtsa2o4t4rkja"]
 
 [ext_resource type="Script" uid="uid://1lhb87c3m747" path="res://ShadowClone.gd" id="1_cqhld"]
-[ext_resource type="Texture2D" uid="uid://c7qdcvb8u5bjs" path="res://asat/godo/g도.png" id="2_hsaem"]
+[ext_resource type="Texture2D" uid="uid://slo80hyymo1" path="res://asat/고도와 잡다한것들/1000003038.png" id="2_cqhld"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_hsaem")
+"texture": ExtResource("2_cqhld")
 }],
 "loop": 1,
 "name": &"default",
@@ -26,6 +26,8 @@ script = ExtResource("1_cqhld")
 electric_tint = Color(0.75126946, 1.0182375, 1.353256, 1)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1154285206]
+position = Vector2(14, -145.00002)
+scale = Vector2(0.7636719, 0.6640625)
 sprite_frames = SubResource("SpriteFrames_jneew")
 
 [node name="DetectionArea" type="Area2D" parent="." unique_id=1684525693]
