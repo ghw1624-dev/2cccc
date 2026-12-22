@@ -50,6 +50,8 @@ signal health_changed(current: float, maximum: float)
 @export var judgement_cooldown: float = 6.0
 @export var judgement_cast_fallback: float = 0.5  # 시전 애니메이션이 없을 때 서있는 시간
 @export var judgement_stagger: float = 0.0        # 적마다 컷이 순서대로 나가는 간격(초). 0이면 동시에
+@export var judgement_sound: AudioStream          # 저지먼트 컷 효과음 (E를 누르는 순간 한 번 재생)
+@export var judgement_sound_volume_db: float = 0.0
 
 # ---------- 저지먼트 컷 엔드 (F) ----------
 @export var judgement_end_scene: PackedScene = preload("res://judgement_cut_end.tscn")  # 기본으로 연결됨 (경로가 다르면 수정)
@@ -57,6 +59,8 @@ signal health_changed(current: float, maximum: float)
 @export var judgement_end_cooldown: float = 20.0
 @export var judgement_end_fallback: float = 1.0   # s3 애니메이션이 없을 때 서있는 시간
 @export var judgement_end_offset: Vector2 = Vector2.ZERO  # 버질 위치 기준 씬 생성 위치 오프셋
+@export var judgement_end_sound: AudioStream      # 저지먼트 컷 엔드 효과음 (F를 누르는 순간 재생)
+@export var judgement_end_sound_volume_db: float = 0.0
 
 # ---------- 래피드 슬래시 (R) ----------
 # 시전 애니메이션(rapid_slash_animation)을 재생하면서 이펙트 씬(skill_effect.gd)을 생성합니다.
@@ -108,6 +112,15 @@ signal attack4_used  # 콤보 4타
 @export var dash_sound_volume_db: float = 0.0
 @export var attack_sound: AudioStream
 @export var attack_sound_volume_db: float = 0.0
+# 타별 기본공격 효과음. 비워둔 타는 위의 attack_sound 를 대신 재생
+@export var attack1_sound: AudioStream
+@export var attack1_sound_volume_db: float = 0.0
+@export var attack2_sound: AudioStream
+@export var attack2_sound_volume_db: float = 0.0
+@export var attack3_sound: AudioStream
+@export var attack3_sound_volume_db: float = 0.0
+@export var attack4_sound: AudioStream
+@export var attack4_sound_volume_db: float = 0.0
 @export var guard_sound: AudioStream
 @export var guard_sound_volume_db: float = 0.0
 
@@ -551,7 +564,7 @@ func _start_attack() -> void:
 		1: attack2_used.emit()
 		2: attack3_used.emit()
 		3: attack4_used.emit()
-	_play_sound(attack_sound, attack_sound_volume_db)
+	_play_attack_sound(i)
 
 
 func _attack_state(delta: float) -> void:
@@ -599,6 +612,29 @@ func _attack_scene_for(i: int) -> PackedScene:
 	if i < attack_effects.size() and attack_effects[i] != null:
 		return attack_effects[i]
 	return attack_effect
+
+
+# i번째 타(0부터)의 효과음: attackN_sound 가 비어 있으면 attack_sound 를 재생
+func _play_attack_sound(i: int) -> void:
+	var stream: AudioStream = null
+	var volume_db: float = 0.0
+	match i:
+		0:
+			stream = attack1_sound
+			volume_db = attack1_sound_volume_db
+		1:
+			stream = attack2_sound
+			volume_db = attack2_sound_volume_db
+		2:
+			stream = attack3_sound
+			volume_db = attack3_sound_volume_db
+		3:
+			stream = attack4_sound
+			volume_db = attack4_sound_volume_db
+	if stream == null:
+		stream = attack_sound
+		volume_db = attack_sound_volume_db
+	_play_sound(stream, volume_db)
 
 
 # 평타 이펙트: 저지먼트 컷처럼 별도 씬을 캐릭터 앞(offset)에 생성. attack_effect_follow 가 false 면 메인 씬에 고정
@@ -654,6 +690,7 @@ func _start_judgement() -> void:
 	velocity.x = 0.0
 	var anim_name: StringName = _play_anim_restart(&"s1")
 	state_time_left = _anim_length(anim_name, judgement_cast_fallback)
+	_play_sound(judgement_sound, judgement_sound_volume_db)
 	_cast_judgement_cuts()
 
 
@@ -708,6 +745,7 @@ func _start_judgement_end() -> void:
 	velocity.x = 0.0
 	var anim_name: StringName = _play_anim_restart(&"s3")
 	state_time_left = _anim_length(anim_name, judgement_end_fallback)
+	_play_sound(judgement_end_sound, judgement_end_sound_volume_db)
 	if judgement_end_scene != null:
 		var end_fx := judgement_end_scene.instantiate()
 		end_fx.damage = _damage(judgement_end_damage)

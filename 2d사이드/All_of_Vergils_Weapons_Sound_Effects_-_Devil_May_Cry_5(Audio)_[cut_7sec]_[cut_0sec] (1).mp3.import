@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bfv1bwem7bi1o"
+path="res://.godot/imported/All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec]_[cut_0sec] (1).mp3-a6b76b41f1df88505196648099d345a8.mp3str"
+
+[deps]
+
+source_file="res://All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec]_[cut_0sec] (1).mp3"
+dest_files=["res://.godot/imported/All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec]_[cut_0sec] (1).mp3-a6b76b41f1df88505196648099d345a8.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

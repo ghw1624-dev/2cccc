@@ -20,22 +20,27 @@
 [ext_resource type="PackedScene" uid="uid://dsh38elrl6sgo" path="res://judgementcut_endd.tscn" id="7_4xqqt"]
 [ext_resource type="PackedScene" uid="uid://fxbpr8gajppu" path="res://rapid_slash.tscn" id="7_458i1"]
 [ext_resource type="Texture2D" uid="uid://yjkb8svo8f5r" path="res://asat/vergil/1000002991.png" id="7_e56bi"]
+[ext_resource type="AudioStream" uid="uid://phonb6xmv5gx" path="res://judgment_cut.mp3" id="7_fvww4"]
 [ext_resource type="Texture2D" uid="uid://bkbt5ukh0t87m" path="res://asat/vergil/1000002914.png" id="7_jjngp"]
 [ext_resource type="Texture2D" uid="uid://cmtle260mg6u0" path="res://asat/vergil/1000002915.png" id="8_e5nb3"]
 [ext_resource type="Texture2D" uid="uid://cvclgkkxggeep" path="res://asat/vergil/v.png" id="8_pfb43"]
+[ext_resource type="AudioStream" uid="uid://cxjwx3brjqne6" path="res://vergil-judgement-cut-end-made-with-Voicemod.mp3" id="9_2p5sb"]
 [ext_resource type="AudioStream" uid="uid://cs1a3y8qij67f" path="res://rapier-slash-made-with-Voicemod.mp3" id="9_kkuim"]
 [ext_resource type="Texture2D" uid="uid://c8227exvfup3a" path="res://asat/vergil/1000002916.png" id="9_kqcdg"]
 [ext_resource type="Texture2D" uid="uid://byxsd5e8lnbvr" path="res://asat/vergil/1000002997.png" id="9_oiasy"]
-[ext_resource type="AudioStream" uid="uid://cra1ytpnxmyeq" path="res://All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec].mp3" id="10_0a2ul"]
 [ext_resource type="Texture2D" uid="uid://iffvfdwelw7u" path="res://asat/vergil/1000002998.png" id="10_fvww4"]
 [ext_resource type="AudioStream" uid="uid://cvahle4oqnmip" path="res://parry_uL0Ifrr.mp3" id="10_oiasy"]
 [ext_resource type="Texture2D" uid="uid://bx6har55lutaf" path="res://asat/vergil/1000002917.png" id="10_v2clu"]
 [ext_resource type="Texture2D" uid="uid://ct6y1yma5r1j2" path="res://asat/vergil/1000002990.png" id="12_2p5sb"]
+[ext_resource type="AudioStream" uid="uid://bfv1bwem7bi1o" path="res://All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec]_[cut_0sec] (1).mp3" id="13_3daug"]
+[ext_resource type="AudioStream" uid="uid://c4mpwli7g6l5p" path="res://All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec]_[cut_1sec] (1).mp3" id="13_hg06u"]
+[ext_resource type="AudioStream" uid="uid://dn8lebxjp5jf5" path="res://All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec]_[cut_0sec].mp3" id="14_3daug"]
 [ext_resource type="Texture2D" uid="uid://bbm50cp3a2tme" path="res://asat/vergil/1000002992.png" id="14_8wc0y"]
 [ext_resource type="Texture2D" uid="uid://balph2qtxols8" path="res://asat/vergil/v_move1.png" id="15_0g55f"]
 [ext_resource type="Texture2D" uid="uid://b7v866wqrym0w" path="res://asat/vergil/1000002993.png" id="15_xsm7s"]
 [ext_resource type="Texture2D" uid="uid://b2hsv35d4bcp0" path="res://asat/vergil/v_move2.png" id="16_d56q0"]
 [ext_resource type="Texture2D" uid="uid://cifvbwcfy2mjv" path="res://asat/vergil/1000002994.png" id="16_hg06u"]
+[ext_resource type="AudioStream" uid="uid://btenyox0xrku8" path="res://All_of_Vergils_Weapons_Sound_Effects_-_Devil_May_Cry_5(Audio)_[cut_7sec]_[cut_2sec].mp3" id="16_hpnsr"]
 [ext_resource type="Texture2D" uid="uid://croh0rrftkuh5" path="res://asat/vergil/1000002995.png" id="17_3daug"]
 [ext_resource type="Texture2D" uid="uid://b8slilipj8usv" path="res://asat/vergil/v_move3.png" id="17_vyiow"]
 [ext_resource type="Texture2D" uid="uid://dqf1ayx0i613l" path="res://asat/vergil/v_move4.png" id="18_ybr4y"]
@@ -225,7 +230,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"rapid_slash",
-"speed": 7.0
+"speed": 20.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -297,8 +302,11 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("25_8joym")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_8joym")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"s3",
 "speed": 5.0
 }]
@@ -324,8 +332,10 @@ attack4_effect = ExtResource("5_4xqqt")
 judgement_cut_scene = ExtResource("2_r7j0s")
 judgement_range = 1000.0
 judgement_cooldown = 0.2
+judgement_sound = ExtResource("7_fvww4")
 judgement_end_scene = ExtResource("7_4xqqt")
 judgement_end_damage = 1000.0
+judgement_end_sound = ExtResource("9_2p5sb")
 rapid_slash_scene = ExtResource("7_458i1")
 rapid_slash_damage = 500.0
 rapid_slash_cooldown = 5.0
@@ -333,13 +343,16 @@ rapid_slash_dash_distance = 2000.0
 rapid_slash_sound = ExtResource("9_kkuim")
 parry_window = 0.4
 parry_sound = ExtResource("10_oiasy")
-attack_sound = ExtResource("10_0a2ul")
+attack1_sound = ExtResource("13_3daug")
+attack2_sound = ExtResource("14_3daug")
+attack3_sound = ExtResource("13_hg06u")
+attack4_sound = ExtResource("16_hpnsr")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=845510891]
 position = Vector2(-1, -73)
 scale = Vector2(0.374, 0.32)
 sprite_frames = SubResource("SpriteFrames_onrkg")
-animation = &"rapid_slash"
+animation = &"s3"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1706790958]
 position = Vector2(0.5, 0.5)
