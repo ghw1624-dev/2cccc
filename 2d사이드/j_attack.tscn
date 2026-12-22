@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://c214056mmq3mt"]
+
+[ext_resource type="Texture2D" uid="uid://ckrcev2exa1km" path="res://asat/jinbang/찐빵공격/1000000473.png" id="1_1y0qm"]
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_va6aq"]
+[ext_resource type="Texture2D" uid="uid://ba4eyriegg4yw" path="res://asat/jinbang/찐빵공격/1000000476.png" id="2_va6aq"]
+[ext_resource type="Texture2D" uid="uid://blfq7jc7oqpe0" path="res://asat/jinbang/찐빵공격/1000000477.png" id="3_81t3s"]
+[ext_resource type="Texture2D" uid="uid://bpmjgyekf4n1j" path="res://asat/jinbang/찐빵공격/1000000478.png" id="4_bc2q8"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2e2l5"]
+animations = [{
+"frames": [{
+"duration": 1.5,
+"texture": ExtResource("1_1y0qm")
+}, {
+"duration": 1.2,
+"texture": ExtResource("2_va6aq")
+}, {
+"duration": 2.0,
+"texture": ExtResource("3_81t3s")
+}, {
+"duration": 1.3,
+"texture": ExtResource("4_bc2q8")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 14.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1y0qm"]
+size = Vector2(736, 268)
+
+[node name="j-attack" type="Node2D" unique_id=1264008195]
+script = ExtResource("1_va6aq")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1826347394]
+modulate = Color(2.454227, 2.454227, 2.454227, 1)
+position = Vector2(69.00001, -3.9999962)
+scale = Vector2(0.40722656, 0.3851318)
+sprite_frames = SubResource("SpriteFrames_2e2l5")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1618814614]
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=2114375773]
+position = Vector2(41, 19)
+shape = SubResource("RectangleShape2D_1y0qm")

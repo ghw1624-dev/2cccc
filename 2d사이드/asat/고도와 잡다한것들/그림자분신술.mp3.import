@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bcnkcfx5anohb"
+path="res://.godot/imported/그림자분신술.mp3-58d164f957f20d1773f366880680fddf.mp3str"
+
+[deps]
+
+source_file="res://asat/고도와 잡다한것들/그림자분신술.mp3"
+dest_files=["res://.godot/imported/그림자분신술.mp3-58d164f957f20d1773f366880680fddf.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

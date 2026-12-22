@@ -79,13 +79,36 @@ func _physics_process(delta: float) -> void:
 		_explode()  # 충돌 신호 안이 아니라 물리 처리 시간에 폭발 범위를 검사함
 		return
 	velocity.y += fall_gravity * delta
+	var from_pos: Vector2 = global_position
 	global_position += velocity * delta
+	if _check_ground_hit(from_pos, global_position):
+		return  # 바닥/벽에 닿았으면 그 자리에서 폭발 예약
 	rotation += spin_speed * delta
 	if _trail != null:
 		_update_trail()
 	_age += delta
 	if _age >= max_lifetime:
 		_pending_explode = true
+
+
+# 한 프레임에 이동한 선(이전 위치 -> 현재 위치)에 바닥/벽이 있는지 검사함.
+# 폭탄이 빨라서 얇은 바닥을 통째로 뚫고 지나가는 것을 막고, 닿은 지점에서 정확히 폭발시킴.
+func _check_ground_hit(from_pos: Vector2, to_pos: Vector2) -> bool:
+	var space := get_world_2d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	for i in 6:
+		var q := PhysicsRayQueryParameters2D.create(from_pos, to_pos, hit_mask, exclude)
+		q.collide_with_areas = false
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty():
+			return false
+		var c = hit.get("collider")
+		if c is Node and not c.is_in_group(&"enemy"):
+			global_position = hit.get("position", to_pos)
+			_pending_explode = true
+			return true
+		exclude.append(hit.get("rid"))  # 보스 자신 등은 건너뛰고 다시 검사
+	return false
 
 
 func _draw() -> void:

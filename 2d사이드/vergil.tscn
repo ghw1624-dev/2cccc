@@ -24,7 +24,7 @@
 [ext_resource type="Texture2D" uid="uid://bkbt5ukh0t87m" path="res://asat/vergil/1000002914.png" id="7_jjngp"]
 [ext_resource type="Texture2D" uid="uid://cmtle260mg6u0" path="res://asat/vergil/1000002915.png" id="8_e5nb3"]
 [ext_resource type="Texture2D" uid="uid://cvclgkkxggeep" path="res://asat/vergil/v.png" id="8_pfb43"]
-[ext_resource type="AudioStream" uid="uid://cxjwx3brjqne6" path="res://vergil-judgement-cut-end-made-with-Voicemod.mp3" id="9_2p5sb"]
+[ext_resource type="AudioStream" uid="uid://bsftjfsxwf4q4" path="res://vergil-judgement-cut-end-made-with-Voicemod_[cut_3sec].mp3" id="9_hg06u"]
 [ext_resource type="AudioStream" uid="uid://cs1a3y8qij67f" path="res://rapier-slash-made-with-Voicemod.mp3" id="9_kkuim"]
 [ext_resource type="Texture2D" uid="uid://c8227exvfup3a" path="res://asat/vergil/1000002916.png" id="9_kqcdg"]
 [ext_resource type="Texture2D" uid="uid://byxsd5e8lnbvr" path="res://asat/vergil/1000002997.png" id="9_oiasy"]
@@ -126,18 +126,12 @@ animations = [{
 "texture": ExtResource("6_4xqqt")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_oiasy")
-}, {
-"duration": 1.0,
 "texture": ExtResource("10_fvww4")
 }, {
 "duration": 1.0,
 "texture": ExtResource("6_4xqqt")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_oiasy")
-}, {
-"duration": 2.5,
 "texture": ExtResource("23_j4o1r")
 }, {
 "duration": 3.0,
@@ -305,6 +299,15 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("25_8joym")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_8joym")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_8joym")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_8joym")
 }],
 "loop": 0,
 "name": &"s3",
@@ -324,21 +327,21 @@ speed = 1000.0
 dash_distance = 2000.0
 dash_duration = 0.0
 dash_cooldown = 0.1
-max_health = 100000.0
 attack1_effect = ExtResource("2_dnfyt")
 attack2_effect = ExtResource("3_sb2sx")
 attack3_effect = ExtResource("4_458i1")
 attack4_effect = ExtResource("5_4xqqt")
+attack_cooldown = 5.0
 judgement_cut_scene = ExtResource("2_r7j0s")
-judgement_range = 1000.0
-judgement_cooldown = 0.2
+judgement_range = 1500.0
+judgement_cooldown = 0.1
 judgement_sound = ExtResource("7_fvww4")
 judgement_end_scene = ExtResource("7_4xqqt")
-judgement_end_damage = 1000.0
-judgement_end_sound = ExtResource("9_2p5sb")
+judgement_end_damage = 200.0
+judgement_end_sound = ExtResource("9_hg06u")
 rapid_slash_scene = ExtResource("7_458i1")
-rapid_slash_damage = 500.0
-rapid_slash_cooldown = 5.0
+rapid_slash_damage = 100.0
+rapid_slash_cooldown = 7.0
 rapid_slash_dash_distance = 2000.0
 rapid_slash_sound = ExtResource("9_kkuim")
 parry_window = 0.4

@@ -4,10 +4,12 @@
 [ext_resource type="Script" uid="uid://65o0ywsb7ugl" path="res://stranger.gd" id="1_i0tb7"]
 [ext_resource type="Texture2D" uid="uid://di523c38id0fu" path="res://asat/빗길 속 이방인/1000002970.png" id="1_wqvu5"]
 [ext_resource type="Texture2D" uid="uid://b073yug7ek5b4" path="res://asat/빗길 속 이방인/1000002960.png" id="2_25rqo"]
+[ext_resource type="PackedScene" uid="uid://bgfa3m5y8junj" path="res://str_attack.tscn" id="2_p2eji"]
 [ext_resource type="PackedScene" uid="uid://ch506rsm7bjo1" path="res://w_b.tscn" id="2_u8yj1"]
 [ext_resource type="Texture2D" uid="uid://w7gl54wwudno" path="res://asat/빗길 속 이방인/1000002971.png" id="2_uxrvb"]
 [ext_resource type="PackedScene" uid="uid://da83halj5ol6u" path="res://w_boom.tscn" id="2_vkeau"]
 [ext_resource type="Texture2D" uid="uid://c0umvaqb2i6nm" path="res://asat/빗길 속 이방인/1000002961.png" id="3_a580g"]
+[ext_resource type="AudioStream" uid="uid://ctdsyy1rfyma1" path="res://asat/빗길 속 이방인/물 발사.mp3" id="3_cvg14"]
 [ext_resource type="Texture2D" uid="uid://8k8n0hyj2j5w" path="res://asat/빗길 속 이방인/1000002972.png" id="3_oxhko"]
 [ext_resource type="PackedScene" uid="uid://c1f4a58qm2f1e" path="res://w_explosion_effect.tscn" id="3_u8yj1"]
 [ext_resource type="Texture2D" uid="uid://810uhsqft6cn" path="res://asat/빗길 속 이방인/1000002973.png" id="4_jpyqm"]
@@ -15,12 +17,16 @@
 [ext_resource type="Texture2D" uid="uid://cbiue1yntst5u" path="res://asat/빗길 속 이방인/1000002974.png" id="5_g7iby"]
 [ext_resource type="Texture2D" uid="uid://dt7tg1kes48ph" path="res://asat/빗길 속 이방인/1000002963.png" id="5_qyrwd"]
 [ext_resource type="PackedScene" uid="uid://b33lv6ld7saa3" path="res://w_boom_u.tscn" id="5_sl0fw"]
+[ext_resource type="AudioStream" uid="uid://ciuuqmobsuurx" path="res://asat/빗길 속 이방인/일반 물 폭발.mp3" id="6_2pobw"]
 [ext_resource type="Texture2D" uid="uid://dvsn8dgwo0s8n" path="res://asat/빗길 속 이방인/1000002964.png" id="6_bqgh4"]
 [ext_resource type="Texture2D" uid="uid://nup3wa81f66p" path="res://asat/빗길 속 이방인/1000002975.png" id="6_eh6qt"]
+[ext_resource type="AudioStream" uid="uid://ckuym444nqxvl" path="res://asat/빗길 속 이방인/우산ㅇ_[cut_2sec].mp3" id="6_p2eji"]
 [ext_resource type="PackedScene" uid="uid://c5a55f1kuqse4" path="res://w_explosion_effect_U.tscn" id="6_pe05n"]
 [ext_resource type="Script" uid="uid://c5vvwo5rgyffg" path="res://Status effect manager.gd" id="7_25rqo"]
+[ext_resource type="AudioStream" uid="uid://ciq54prgewl66" path="res://asat/빗길 속 이방인/물튀기기_[cut_3sec].mp3" id="7_p2eji"]
 [ext_resource type="Texture2D" uid="uid://ba8hjstvtt13q" path="res://asat/빗길 속 이방인/1000002976.png" id="7_tl0dl"]
 [ext_resource type="Texture2D" uid="uid://b6tpue01hx2gb" path="res://asat/빗길 속 이방인/1000002982.png" id="9_g7iby"]
+[ext_resource type="AudioStream" uid="uid://bschlgocj4s4f" path="res://asat/빗길 속 이방인/물 차징.mp3" id="10_bo7p7"]
 [ext_resource type="Texture2D" uid="uid://dhijbolyhr0mw" path="res://asat/빗길 속 이방인/1000002977.png" id="15_86qar"]
 [ext_resource type="Texture2D" uid="uid://cmv5c2ruabsj" path="res://asat/빗길 속 이방인/1000002985.png" id="15_eh6qt"]
 [ext_resource type="Texture2D" uid="uid://deynbugl1ivo7" path="res://asat/빗길 속 이방인/1000002967.png" id="15_krvtq"]
@@ -188,15 +194,21 @@ script = ExtResource("1_i0tb7")
 move_speed = 500.0
 max_health = 3000.0
 attack_range = 1500.0
+thrust_effect = ExtResource("2_p2eji")
 bullet_speed = 3000.0
 bullet_scene = ExtResource("2_u8yj1")
+shoot_sound = ExtResource("3_cvg14")
 bomb_scene = ExtResource("2_vkeau")
 explosion_effect = ExtResource("3_u8yj1")
+umbrella_open_sound = ExtResource("6_p2eji")
+explosion_sound = ExtResource("6_2pobw")
 big_bomb_damage = 60.0
 big_bomb_radius = 600.0
 big_bomb_trail_width = 300.0
 big_bomb_scene = ExtResource("5_sl0fw")
 big_explosion_effect = ExtResource("6_pe05n")
+big_explosion_sound = ExtResource("7_p2eji")
+big_throw_sound = ExtResource("10_bo7p7")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1399886626]
 sprite_frames = SubResource("SpriteFrames_jneew")

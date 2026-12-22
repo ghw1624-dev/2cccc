@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ciq54prgewl66"
+path="res://.godot/imported/물튀기기_[cut_3sec].mp3-41b910860306ca2ddabf94f85c52910f.mp3str"
+
+[deps]
+
+source_file="res://asat/빗길 속 이방인/물튀기기_[cut_3sec].mp3"
+dest_files=["res://.godot/imported/물튀기기_[cut_3sec].mp3-41b910860306ca2ddabf94f85c52910f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

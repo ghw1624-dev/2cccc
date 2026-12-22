@@ -1,0 +1,105 @@
+[gd_scene format=3 uid="uid://du1hbjplsc7p5"]
+
+[ext_resource type="Texture2D" uid="uid://bd34diyjxg8m3" path="res://asat/jinbang/기본 찐빵/무제11_20250416142756.png" id="1_4gkhg"]
+[ext_resource type="Texture2D" uid="uid://1n3c1ic4ohim" path="res://asat/jinbang/찐빵베기.png" id="1_i3mpr"]
+[ext_resource type="Script" uid="uid://c2m326wwrqycq" path="res://Jjinppang.gd" id="1_tlg82"]
+[ext_resource type="PackedScene" uid="uid://c214056mmq3mt" path="res://j_attack.tscn" id="2_4r2ys"]
+[ext_resource type="Texture2D" uid="uid://cedtftfn7uai4" path="res://asat/jinbang/기본 찐빵/무제11_20250416142804.png" id="2_o8ncd"]
+[ext_resource type="Texture2D" uid="uid://b62tddii0hwpm" path="res://asat/jinbang/기본 찐빵/무제11_20250416142814.png" id="3_odger"]
+[ext_resource type="PackedScene" uid="uid://c1pf4kdsq6j36" path="res://parry_effect.tscn" id="3_rgscd"]
+[ext_resource type="AudioStream" uid="uid://cvahle4oqnmip" path="res://parry_uL0Ifrr.mp3" id="4_gmthu"]
+[ext_resource type="Texture2D" uid="uid://dl6ajbq5opt6g" path="res://asat/jinbang/기본 찐빵/무제11_20250416142851.png" id="4_msxna"]
+[ext_resource type="Texture2D" uid="uid://csjdjrr3kthma" path="res://asat/jinbang/걷기/찐빵걷기1.png" id="5_hp7ap"]
+[ext_resource type="Texture2D" uid="uid://bart6du6ljf7v" path="res://asat/jinbang/걷기/찐빵걷기2.png" id="6_liruw"]
+[ext_resource type="Texture2D" uid="uid://c84crp338380k" path="res://asat/jinbang/걷기/찐빵걷기3.png" id="7_i3mpr"]
+[ext_resource type="Texture2D" uid="uid://bmxtaw0k0gvkt" path="res://asat/jinbang/걷기/찐빵걷기4.png" id="8_tlg82"]
+[ext_resource type="Texture2D" uid="uid://pi7p866vf6u6" path="res://asat/jinbang/무제11_20250528144927.png" id="10_tlg82"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hp7ap"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_i3mpr")
+}],
+"loop": 1,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_i3mpr")
+}],
+"loop": 1,
+"name": &"block",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_4gkhg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_o8ncd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_odger")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_msxna")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_hp7ap")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_liruw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_i3mpr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_tlg82")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_tlg82")
+}],
+"loop": 1,
+"name": &"thrust",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_i3mpr")
+}],
+"loop": 1,
+"name": &"thrust_ready",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i3mpr"]
+size = Vector2(159.5, 257)
+
+[node name="Jjinppang" type="CharacterBody2D" unique_id=506272130]
+script = ExtResource("1_tlg82")
+speed = 600.0
+attack_effect = ExtResource("2_4r2ys")
+block_chance = 0.508
+block_effect = ExtResource("3_rgscd")
+block_sound = ExtResource("4_gmthu")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1116371799]
+scale = Vector2(0.225, 0.225)
+sprite_frames = SubResource("SpriteFrames_hp7ap")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1340325746]
+position = Vector2(-0.75, -82.5)
+shape = SubResource("RectangleShape2D_i3mpr")

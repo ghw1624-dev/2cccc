@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://of5rk4smmduq"]
+
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_rlrhp"]
+[ext_resource type="Texture2D" uid="uid://ce05kflnways5" path="res://asat/고도와 잡다한것들/1000003027.png" id="1_uekjs"]
+
+[resource]
+script = ExtResource("1_rlrhp")
+id = &"고기"
+display_name = "만화에서보던 그"
+description = "어느 만화의 해적이 즐겨먹었다죠. 체력이 30증가하고, 초당 2%hp를 회복합니다."
+icon = ExtResource("1_uekjs")
+regen_percent_per_second = 1.0
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

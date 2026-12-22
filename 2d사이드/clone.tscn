@@ -1,17 +1,47 @@
 [gd_scene format=3 uid="uid://dtsa2o4t4rkja"]
 
 [ext_resource type="Script" uid="uid://1lhb87c3m747" path="res://ShadowClone.gd" id="1_cqhld"]
-[ext_resource type="Texture2D" uid="uid://slo80hyymo1" path="res://asat/고도와 잡다한것들/1000003038.png" id="2_cqhld"]
+[ext_resource type="Texture2D" uid="uid://bthlveruyl3y5" path="res://asat/고도와 잡다한것들/1000003035.png" id="2_tli6u"]
+[ext_resource type="Texture2D" uid="uid://bg8pp8vl1bmkl" path="res://asat/고도와 잡다한것들/1000003028.png" id="3_duh3d"]
+[ext_resource type="Texture2D" uid="uid://dcnvtawn0wwr6" path="res://asat/고도와 잡다한것들/1000003029.png" id="4_0mylo"]
+[ext_resource type="Texture2D" uid="uid://252qe5cljks6" path="res://asat/고도와 잡다한것들/1000003030.png" id="5_cxtup"]
+[ext_resource type="Texture2D" uid="uid://oqu573wj0h28" path="res://asat/고도와 잡다한것들/1000003031.png" id="6_x6hxp"]
+[ext_resource type="Texture2D" uid="uid://lqv73ms6nnyu" path="res://asat/고도와 잡다한것들/1000003032.png" id="7_d3hru"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jneew"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_cqhld")
+"texture": ExtResource("2_tli6u")
 }],
 "loop": 1,
-"name": &"default",
+"name": &"attack",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_duh3d")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_0mylo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_cxtup")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_x6hxp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_d3hru")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 29.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ujbdx"]
@@ -26,9 +56,10 @@ script = ExtResource("1_cqhld")
 electric_tint = Color(0.75126946, 1.0182375, 1.353256, 1)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1154285206]
-position = Vector2(14, -145.00002)
-scale = Vector2(0.7636719, 0.6640625)
+position = Vector2(17, -151)
+scale = Vector2(0.5527344, 0.47460938)
 sprite_frames = SubResource("SpriteFrames_jneew")
+animation = &"attack"
 
 [node name="DetectionArea" type="Area2D" parent="." unique_id=1684525693]
 

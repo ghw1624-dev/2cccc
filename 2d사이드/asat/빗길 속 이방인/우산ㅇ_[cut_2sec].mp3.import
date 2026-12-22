@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ckuym444nqxvl"
+path="res://.godot/imported/우산ㅇ_[cut_2sec].mp3-d51acb54dfa09b94144995381ac97925.mp3str"
+
+[deps]
+
+source_file="res://asat/빗길 속 이방인/우산ㅇ_[cut_2sec].mp3"
+dest_files=["res://.godot/imported/우산ㅇ_[cut_2sec].mp3-d51acb54dfa09b94144995381ac97925.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

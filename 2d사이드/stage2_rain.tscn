@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bfysnuv2ye0r3" path="res://main.gd" id="1_n5ja4"]
 [ext_resource type="Texture2D" uid="uid://diwjnaq7ll0u0" path="res://asat/배경/b빗길.png" id="2_6p823"]
+[ext_resource type="AudioStream" uid="uid://croqc63gxmnf7" path="res://asat/빗길 속 이방인/비소리.mp3" id="2_effbh"]
+[ext_resource type="AudioStream" uid="uid://ciuuqmobsuurx" path="res://asat/빗길 속 이방인/일반 물 폭발.mp3" id="3_n5ja4"]
 [ext_resource type="Script" uid="uid://dlncrerpbb5vj" path="res://follow_camera.gd" id="4_qnfb2"]
 [ext_resource type="Script" uid="uid://b6qa2a5clis4u" path="res://Health bar.gd" id="5_25rv5"]
 [ext_resource type="Script" uid="uid://bbh1xckon5jjm" path="res://boss_health_bar.gd" id="6_w5u05"]
@@ -39,6 +41,8 @@ glow_strength = 1.04
 
 [node name="main" type="Node2D" unique_id=91948102]
 script = ExtResource("1_n5ja4")
+music = ExtResource("2_effbh")
+phase2_music = ExtResource("3_n5ja4")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=598315557]
 

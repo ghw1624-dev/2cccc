@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dyu66deabs0li"]
+
+[ext_resource type="Texture2D" uid="uid://ccn6e2e052h66" path="res://asat/jinbang/고용증명서.png" id="1_87dnc"]
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_qsd6t"]
+[ext_resource type="PackedScene" uid="uid://du1hbjplsc7p5" path="res://jjinppang.tscn" id="3_yd0ib"]
+
+[resource]
+script = ExtResource("1_qsd6t")
+id = &"고용증명서"
+display_name = "고용증명서"
+description = "먼 과거에 체결됬던 계약서입니다. 찐빵이를 소환합니다."
+icon = ExtResource("1_87dnc")
+summon_helper = true
+summon_scene = ExtResource("3_yd0ib")
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

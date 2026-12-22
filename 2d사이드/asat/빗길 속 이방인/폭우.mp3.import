@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ci05ffwbsxqeb"
+path="res://.godot/imported/폭우.mp3-15e330a8176a576d885b76c2ffbfac64.mp3str"
+
+[deps]
+
+source_file="res://asat/빗길 속 이방인/폭우.mp3"
+dest_files=["res://.godot/imported/폭우.mp3-15e330a8176a576d885b76c2ffbfac64.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

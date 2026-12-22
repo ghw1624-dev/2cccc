@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b6v4rinl1435w"]
+
+[ext_resource type="Texture2D" uid="uid://bdersioum0ggk" path="res://asat/jinbang/무제32_20251126144234.png" id="1_qhqdc"]
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_wqxje"]
+
+[resource]
+script = ExtResource("1_wqxje")
+id = &"방패"
+display_name = "진액방패"
+description = "무언가를 막는데 용이합니다. 체력이 100 상승합니다."
+icon = ExtResource("1_qhqdc")
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

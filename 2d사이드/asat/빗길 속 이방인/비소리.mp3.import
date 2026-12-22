@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://croqc63gxmnf7"
+path="res://.godot/imported/비소리.mp3-65877558b081b700658526da159dfde7.mp3str"
+
+[deps]
+
+source_file="res://asat/빗길 속 이방인/비소리.mp3"
+dest_files=["res://.godot/imported/비소리.mp3-65877558b081b700658526da159dfde7.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

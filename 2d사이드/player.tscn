@@ -5,8 +5,13 @@
 [ext_resource type="PackedScene" uid="uid://t7olrexgsg17" path="res://shuriken.tscn" id="3_u1c27"]
 [ext_resource type="PackedScene" uid="uid://pp6vhkfx2q3c" path="res://bungay.tscn" id="4_op7ga"]
 [ext_resource type="PackedScene" uid="uid://dtsa2o4t4rkja" path="res://clone.tscn" id="5_q13i1"]
+[ext_resource type="AudioStream" uid="uid://d2qxwqqq1slk0" path="res://asat/효과음/휘익소리2.mp3" id="6_pbfsw"]
 [ext_resource type="PackedScene" uid="uid://c1pf4kdsq6j36" path="res://parry_effect.tscn" id="6_pylmc"]
+[ext_resource type="AudioStream" uid="uid://bcnkcfx5anohb" path="res://asat/고도와 잡다한것들/그림자분신술.mp3" id="6_q13i1"]
+[ext_resource type="AudioStream" uid="uid://cqw4t0seyfyvg" path="res://asat/효과음/휘익소리.mp3" id="7_7ahtn"]
 [ext_resource type="AudioStream" uid="uid://dfwp10i54fwpa" path="res://asat/효과음/mixkit-heavy-sword-hit-2794.wav" id="7_pbfsw"]
+[ext_resource type="AudioStream" uid="uid://dm6xihtu22y4w" path="res://asat/효과음/피격.mp3" id="8_5tmop"]
+[ext_resource type="AudioStream" uid="uid://bmnu3tnu3qwwm" path="res://asat/효과음/번개.mp3" id="8_7lmhl"]
 [ext_resource type="Texture2D" uid="uid://bthlveruyl3y5" path="res://asat/고도와 잡다한것들/1000003035.png" id="8_op7ga"]
 [ext_resource type="Texture2D" uid="uid://b6pb5eqib7sc5" path="res://asat/고도와 잡다한것들/1000003034.png" id="9_q13i1"]
 [ext_resource type="Texture2D" uid="uid://bcfinnwj7g8y5" path="res://asat/고도와 잡다한것들/1000003050.png" id="10_q13i1"]
@@ -148,6 +153,12 @@ electric_tint = Color(1.0212406, 1.3776001, 1.8247963, 1)
 clone_scene = ExtResource("5_q13i1")
 clone_tint = Color(1.0182375, 1.1543388, 1.353256, 0.85490197)
 ultimate_cooldown = 15.0
+dash_sound = ExtResource("6_pbfsw")
+attack_sound = ExtResource("6_pbfsw")
+skill1_sound = ExtResource("7_7ahtn")
+skill2_sound = ExtResource("8_7lmhl")
+ultimate_sound = ExtResource("6_q13i1")
+hit_sound = ExtResource("8_5tmop")
 parry_window = 0.4
 parry_effect = ExtResource("6_pylmc")
 parry_sound = ExtResource("7_pbfsw")

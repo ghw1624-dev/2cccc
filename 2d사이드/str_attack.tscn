@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://bgfa3m5y8junj"]
+
+[ext_resource type="Texture2D" uid="uid://d18h41p8eqbui" path="res://asat/jinbang/찌르기용/1000001531.png" id="1_7psmd"]
+[ext_resource type="Script" uid="uid://dj8hjjd6ortw7" path="res://skill_effect.gd" id="1_bbln4"]
+[ext_resource type="Texture2D" uid="uid://dfpqtpr1mfqxd" path="res://asat/jinbang/찌르기용/1000001532.png" id="2_bbln4"]
+[ext_resource type="Texture2D" uid="uid://djwhx77klpmec" path="res://asat/jinbang/찌르기용/1000001533.png" id="3_fk5rm"]
+[ext_resource type="Texture2D" uid="uid://btr5v1bc24uij" path="res://asat/jinbang/찌르기용/1000001534.png" id="4_v548r"]
+[ext_resource type="Texture2D" uid="uid://c5qmtet1s5tbd" path="res://asat/jinbang/찌르기용/1000001535.png" id="5_ohok5"]
+[ext_resource type="Texture2D" uid="uid://kse8exsn0chh" path="res://asat/jinbang/찌르기용/1000001536.png" id="6_3ihfq"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_h1onp"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_7psmd")
+}, {
+"duration": 1.3,
+"texture": ExtResource("2_bbln4")
+}, {
+"duration": 1.6,
+"texture": ExtResource("3_fk5rm")
+}, {
+"duration": 1.9,
+"texture": ExtResource("4_v548r")
+}, {
+"duration": 2.1,
+"texture": ExtResource("5_ohok5")
+}, {
+"duration": 1.2,
+"texture": ExtResource("6_3ihfq")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 21.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bbln4"]
+size = Vector2(894, 291)
+
+[node name="str-attack" type="Node2D" unique_id=1484158922]
+script = ExtResource("1_bbln4")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=644924375]
+modulate = Color(0.8965989, 2.454227, 2.3889372, 1)
+position = Vector2(30.00003, -7)
+scale = Vector2(0.7133789, 0.49609375)
+sprite_frames = SubResource("SpriteFrames_h1onp")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=987638094]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=249997581]
+position = Vector2(258, -35)
+shape = SubResource("RectangleShape2D_bbln4")

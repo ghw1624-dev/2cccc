@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://culpbwd7lxhdn"]
+
+[ext_resource type="Texture2D" uid="uid://dbflm6uylkxkc" path="res://asat/아이템/v-팬던트.png" id="1_4a2tl"]
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_4i73i"]
+
+[resource]
+script = ExtResource("1_4i73i")
+id = &"아뮬렛"
+display_name = "아뮬렛"
+description = "아뮬렛입니다. 초당 4%의 hp를 회복합니다."
+icon = ExtResource("1_4a2tl")
+regen_percent_per_second = 4.0
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"
