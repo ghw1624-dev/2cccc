@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://0sqg2wdi4hth"]
+
+[ext_resource type="Texture2D" uid="uid://dqhd8tbjjkf6r" path="res://asat/아이템/v-퀸시검같이생긴거.png" id="1_b768e"]
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_mcrcx"]
+[ext_resource type="PackedScene" uid="uid://bkgc6q0t7obyj" path="res://venom_vortex.tscn" id="3_r1tx2"]
+
+[resource]
+script = ExtResource("1_mcrcx")
+id = &"미라지 블레이드"
+icon = ExtResource("1_b768e")
+spin_interval = 0.5
+spin_damage = 1.0
+spin_blade_count = 1
+spin_scene = ExtResource("3_r1tx2")
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

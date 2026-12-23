@@ -16,9 +16,9 @@ const CHARACTERS: Dictionary = {
 # 위에서부터 순서대로 < > 버튼으로 넘겨 볼 수 있어요. 새 스테이지를 만들면 한 줄만 추가하세요.
 # 각 맵 씬은 main.gd 를 붙인 메인 씬과 같은 구조(PlayerSpawn 등)로 만들면 돼요.
 const MAPS: Dictionary = {
-	"Stage1": {"name": "스테이지 1", "scene": "res://main.tscn"},
-	"Stage2": {"name": "스테이지 2 - 빗길", "scene": "res://stage2_rain.tscn"},
-	# 새 스테이지를 만들면 위처럼 한 줄 추가하세요
+	"Stage2": {"name": "빗길", "scene": "res://stage2_rain.tscn"},
+	"Stage1": {"name": "쥐들의 왕", "scene": "res://main.tscn"},
+	# 새 맵을 만들면 위처럼 한 줄 추가하세요 (위에 적은 것이 먼저 나옵니다)
 }
 
 # 선택 내용

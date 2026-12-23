@@ -139,6 +139,7 @@ position = Vector2(-2, 82)
 scale = Vector2(1.1933594, 0.4550781)
 sprite_frames = SubResource("SpriteFrames_jneew")
 animation = &"stage1"
+frame_progress = 0.2579498
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1259589927]
 collision_mask = 6

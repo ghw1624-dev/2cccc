@@ -57,6 +57,21 @@ enum ConsumableEffect { HEAL, ADD_STACK }
 @export var summon_count: int = 1                   # 한 번에 소환하는 수 (같은 아이템 효과)
 @export var summon_spacing: float = 60.0            # 여러 명일 때 서로 떨어지는 간격(px)
 
+@export_group("주기적 회전 공격 (아무 종류에나 가능)")
+@export var spin_interval: float = 0.0              # 이 시간(초)마다 회전 공격을 만듦 (0이면 효과 없음). 게임을 시작하고 이 시간이 지난 뒤 첫 발동
+@export var spin_damage: float = 10.0               # 회전 공격이 한 번 맞을 때 주는 피해 (주인의 공격력 배율, 속성 부여가 같이 적용됨)
+@export var spin_duration: float = 3.0              # 회전 공격이 유지되는 시간(초)
+@export var spin_radius: float = 130.0              # 회전 공격의 범위(반지름, px)
+@export var spin_blade_count: int = 3               # 기본 모양일 때 날의 개수
+@export var spin_speed_degrees: float = 540.0       # 초당 회전 각도 (360 = 1초에 한 바퀴)
+@export var spin_tick_interval: float = 0.3         # 범위 안의 적에게 피해를 주는 간격(초)
+@export var spin_target_range: float = 900.0        # 플레이어에게서 이 거리 안의 가장 가까운 적에게 생김 (적이 없으면 건너뜀)
+@export var spin_follow_enemy: bool = true          # true 면 그 적을 따라다니며 회전, false 면 생긴 자리에 그대로 있음
+@export var spin_at_player: bool = false            # true 면 적 대신 플레이어 주위를 도는 회전 공격 (적 탐색 없이 항상 발동)
+@export var spin_scene: PackedScene                 # 직접 그린 회전 모양 씬 (비우면 코드가 기본 칼날을 그림). 이 씬은 회전 속도에 맞춰 돌아감
+@export var spin_hit_reaction: Dictionary = {}      # 맞은 적에게 줄 반응. 예) {"launch": 100, "stun": 0.15} (비우면 없음)
+@export var spin_sound: AudioStream                 # 회전 공격이 생길 때 소리 (선택)
+
 @export_group("시너지 (재료 쪽)")
 @export var synergy_tags: Array[StringName] = []        # 이 아이템이 속한 시너지 계열 이름. 예) [&"cthulhu"]. 같은 계열을 N개 모으면 시너지 아이템이 추가됨
 

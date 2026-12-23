@@ -52,6 +52,17 @@ enum S { NORMAL, THRUST_WINDUP, THRUST_DASH, BLOCK }
 @export var thrust_hit_size: Vector2 = Vector2(110, 90)    # 찌르기 판정 크기
 @export var thrust_hit_offset: Vector2 = Vector2(60, -35)  # 판정 위치 (오른쪽을 볼 때 기준, 찐빵이 위치에서)
 
+@export_group("애니메이션 위치 조정")
+# 그림이 몸 위치와 안 맞아 어색할 때, 동작별로 그림(스프라이트)을 옮겨서 맞추는 값입니다. (오른쪽을 볼 때 기준, 왼쪽을 보면 x 가 자동으로 뒤집힘)
+# 값은 px, x+ = 앞쪽, y- = 위쪽. 게임을 실행한 채로 인스펙터에서 바꿔가며 맞추면 편해요.
+@export var idle_anim_offset: Vector2 = Vector2.ZERO          # 가만히 / 걷기 / 점프 (기본 동작)
+@export var attack_anim_offset: Vector2 = Vector2.ZERO        # attack
+@export var thrust_ready_anim_offset: Vector2 = Vector2.ZERO  # thrust_ready (돌진 준비)
+@export var thrust_anim_offset: Vector2 = Vector2.ZERO        # thrust (돌진)
+@export var block_anim_offset: Vector2 = Vector2.ZERO         # block (대신 막기)
+@export var anim_offsets: Dictionary = {}                     # 그 밖의 애니메이션 이름별로 따로 정할 때. 예) {"run": Vector2(0, 4)}  (위 값보다 우선)
+@export var attack_effect_offset: Vector2 = Vector2.ZERO      # 공격 이펙트(attack_effect)가 나타나는 위치 조정 (오른쪽을 볼 때 기준)
+
 @export_group("대신 막아주기")
 @export_range(0.0, 1.0) var block_chance: float = 0.35  # 플레이어가 피해를 입을 때 대신 막아줄 확률 (1 = 항상)
 @export var block_cooldown: float = 3.0           # 한 번 막은 뒤 다시 막을 수 있을 때까지(초)
@@ -63,6 +74,7 @@ enum S { NORMAL, THRUST_WINDUP, THRUST_DASH, BLOCK }
 var player: Node2D = null
 var slot_offset: float = -60.0
 var sprite: AnimatedSprite2D = null
+var _sprite_base_pos: Vector2 = Vector2.ZERO  # 씬에서 정한 스프라이트의 원래 위치
 
 var _state: S = S.NORMAL
 var _state_left: float = 0.0
@@ -94,6 +106,8 @@ func _ready() -> void:
 		add_to_group(g)
 	add_to_group(&"damage_blocker")  # 플레이어가 피해를 입을 때 이 그룹에게 대신 막아줄지 물어봄
 	sprite = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite != null:
+		_sprite_base_pos = sprite.position
 	var has_shape := false
 	for ch in get_children():
 		if ch is CollisionShape2D:
@@ -122,6 +136,35 @@ func _draw() -> void:
 	var look: float = 1.0 if _facing_right else -1.0
 	draw_circle(c + Vector2(look * w * 0.3 - 5.0, -2.0), 2.5, Color(0.2, 0.15, 0.1))
 	draw_circle(c + Vector2(look * w * 0.3 + 5.0, -2.0), 2.5, Color(0.2, 0.15, 0.1))
+
+
+func _process(_delta: float) -> void:
+	_apply_anim_offset()
+
+
+# 지금 재생 중인 애니메이션에 맞춰 스프라이트 위치를 옮김 (왼쪽을 보면 x 방향을 뒤집음)
+func _apply_anim_offset() -> void:
+	if sprite == null:
+		return
+	var off: Vector2
+	var a: StringName = sprite.animation
+	if anim_offsets.has(a):
+		off = anim_offsets[a]
+	elif anim_offsets.has(String(a)):
+		off = anim_offsets[String(a)]
+	else:
+		match a:
+			&"attack":
+				off = attack_anim_offset
+			&"thrust_ready":
+				off = thrust_ready_anim_offset
+			&"thrust":
+				off = thrust_anim_offset
+			&"block":
+				off = block_anim_offset
+			_:
+				off = idle_anim_offset
+	sprite.position = _sprite_base_pos + Vector2(off.x * (1.0 if _facing_right else -1.0), off.y)
 
 
 func _physics_process(delta: float) -> void:
@@ -228,6 +271,7 @@ func _do_hit() -> void:
 		add_child(effect)
 		if effect is Node2D:
 			effect.scale.x *= _facing()
+			effect.position += Vector2(attack_effect_offset.x * _facing(), attack_effect_offset.y)
 		return
 	# 이펙트 씬이 없으면 지금도 범위 안이면 바로 피해를 줌
 	var t: Node2D = _pending_target

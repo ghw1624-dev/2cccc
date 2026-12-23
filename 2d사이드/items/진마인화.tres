@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://lpmiyq8q16gs"]
+
+[ext_resource type="Texture2D" uid="uid://cbvllficuv71t" path="res://asat/아이템/v-진마화.png" id="1_51atv"]
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_uh7yl"]
+
+[resource]
+script = ExtResource("1_uh7yl")
+id = &"진 마인"
+icon = ExtResource("1_51atv")
+damage_bonus_percent = 100.0
+synergy_requires = Array[StringName]([&"아뮬렛", &"야마토", &"미라지 블레이드", &"베오울프"])
+synergy_tag = &"진마인"
+synergy_tag_count = 4
+element_status = &"bleed"
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"

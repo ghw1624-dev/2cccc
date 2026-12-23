@@ -38,6 +38,7 @@ var _final_flat_damage: float = 0.0          # 모든 직접 공격에 마지막
 var _weaken_rules: Array[Dictionary] = []    # 독을 걸 때 약화를 거는 규칙들 {chance, bonus_percent, duration}
 var _vortex_rules: Array[Dictionary] = []    # 독을 걸 때 독 와류 장판을 만드는 규칙들 {scene, chance, cooldown, left}
 var _summon_rules: Array[Dictionary] = []    # 조력자 소환 규칙들 {scene, count, spacing} (고용증명서 등)
+var _spin_rules: Array[Dictionary] = []      # 주기적 회전 공격 규칙들 {item, left}
 var _summons: Array = []                     # 지금 소환돼 있는 조력자들 (다시 적용할 때 정리)
 
 
@@ -55,6 +56,7 @@ func _process(delta: float) -> void:
 		t["cooldown_left"] = maxf(float(t["cooldown_left"]) - delta, 0.0)
 	for v in _vortex_rules:
 		v["left"] = maxf(float(v["left"]) - delta, 0.0)
+	_process_spin(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -222,6 +224,7 @@ func apply_loadout_to(player: Node) -> void:
 	_weaken_rules.clear()
 	_vortex_rules.clear()
 	_summon_rules.clear()
+	_spin_rules.clear()
 	_update_synergies()
 
 	var bonus_health: float = 0.0
@@ -239,6 +242,8 @@ func apply_loadout_to(player: Node) -> void:
 			_weaken_rules.append({"chance": item.poison_weaken_chance, "bonus_percent": item.poison_weaken_bonus_percent, "duration": item.poison_weaken_duration})
 		if item.summon_helper or item.summon_scene != null:
 			_summon_rules.append({"scene": item.summon_scene, "count": maxi(item.summon_count, 1), "spacing": item.summon_spacing})
+		if item.spin_interval > 0.0:
+			_spin_rules.append({"item": item, "left": item.spin_interval})
 		if item.vortex_scene != null:
 			_vortex_rules.append({"scene": item.vortex_scene, "chance": item.vortex_chance, "cooldown": item.vortex_cooldown, "left": 0.0})
 		# 종류별 if 로 각각 검사하므로, 한 아이템에 여러 효과를 합칠 수 있음 (STAT 수치는 0이면 영향 없음)
@@ -290,6 +295,73 @@ func _spawn_summons(player: Node) -> void:
 				h.global_position = (player as Node2D).global_position + Vector2(offset_x, 0.0)
 			_summons.append(h)
 			slot += 1
+
+
+# ---------- 주기적 회전 공격 ----------
+func _process_spin(delta: float) -> void:
+	if _spin_rules.is_empty() or not is_instance_valid(_player) or not _player.is_in_group("player"):
+		return
+	for r in _spin_rules:
+		r["left"] = float(r["left"]) - delta
+		if float(r["left"]) > 0.0:
+			continue
+		var item: ItemData = r["item"]
+		if _spawn_spin(item):
+			r["left"] = item.spin_interval
+		else:
+			r["left"] = 0.5  # 주변에 적이 없으면 잠깐 뒤에 다시 찾음
+
+
+# 가장 가까운 적(또는 플레이어)에게 회전 공격을 만듦. 만들었으면 true
+func _spawn_spin(item: ItemData) -> bool:
+	var player := _player as Node2D
+	if player == null or player.get_parent() == null:
+		return false
+	var target: Node2D = player
+	if not item.spin_at_player:
+		target = _nearest_enemy(player.global_position, item.spin_target_range)
+		if target == null:
+			return false
+	var spin = null  # SpinAttack (또는 spin_attack.gd 를 붙인 씬)
+	if item.spin_scene != null:
+		spin = item.spin_scene.instantiate() as Node2D
+		if spin != null and not ("blade_count" in spin):
+			push_warning("spin_scene 의 루트에 spin_attack.gd 를 붙여야 해요. 기본 모양으로 대신 만듭니다.")
+			spin.queue_free()
+			spin = null
+	if spin == null:
+		spin = SpinAttack.new()
+	spin.damage = item.spin_damage * (float(player.get("item_damage_multiplier")) if "item_damage_multiplier" in player else 1.0)
+	spin.duration = item.spin_duration
+	spin.radius = item.spin_radius
+	spin.blade_count = item.spin_blade_count
+	spin.spin_speed_degrees = item.spin_speed_degrees
+	spin.tick_interval = item.spin_tick_interval
+	spin.hit_reaction = item.spin_hit_reaction
+	spin.elements = player.get("attack_elements") if "attack_elements" in player else []
+	spin.follow = target if (item.spin_follow_enemy or item.spin_at_player) else null
+	player.get_parent().add_child(spin)
+	spin.global_position = target.global_position
+	if item.spin_sound != null:
+		var sfx := AudioStreamPlayer.new()
+		sfx.stream = item.spin_sound
+		player.get_parent().add_child(sfx)
+		sfx.finished.connect(sfx.queue_free)
+		sfx.play()
+	return true
+
+
+func _nearest_enemy(from: Vector2, max_dist: float) -> Node2D:
+	var best: Node2D = null
+	var best_d: float = max_dist
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if not (e is Node2D) or e.is_queued_for_deletion():
+			continue
+		var d: float = (e as Node2D).global_position.distance_to(from)
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
 
 
 # ---------- 조건 발동 ----------

@@ -323,10 +323,9 @@ radius = 133.015
 [node name="player" type="CharacterBody2D" unique_id=33638708]
 collision_layer = 2
 script = ExtResource("1_e5nb3")
-speed = 1000.0
-dash_distance = 2000.0
-dash_duration = 0.0
-dash_cooldown = 0.1
+speed = 700.0
+friction = 8000.0
+dash_distance = 1000.0
 attack1_effect = ExtResource("2_dnfyt")
 attack2_effect = ExtResource("3_sb2sx")
 attack3_effect = ExtResource("4_458i1")

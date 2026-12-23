@@ -98,7 +98,7 @@ block_sound = ExtResource("4_gmthu")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1116371799]
 scale = Vector2(0.225, 0.225)
 sprite_frames = SubResource("SpriteFrames_hp7ap")
-animation = &"idle"
+animation = &"attack"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1340325746]
 position = Vector2(-0.75, -82.5)

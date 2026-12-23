@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://buijffdwd7f0h"]
+
+[ext_resource type="Texture2D" uid="uid://fdoxs2hfs0ay" path="res://asat/아이템/v- 염마도.png" id="1_dfsab"]
+[ext_resource type="Script" uid="uid://bw1fx1allvnd5" path="res://Item data.gd" id="1_il2yt"]
+
+[resource]
+script = ExtResource("1_il2yt")
+id = &"야마토"
+icon = ExtResource("1_dfsab")
+bonus_max_health = 70.0
+move_speed_bonus_percent = 70.0
+metadata/_custom_type_script = "uid://bw1fx1allvnd5"
