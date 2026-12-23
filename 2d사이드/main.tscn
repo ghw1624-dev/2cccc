@@ -19,6 +19,15 @@
 [ext_resource type="Script" uid="uid://tglmelvni7c8" path="res://Skill_cooldown_ui.gd" id="15_vivmo"]
 [ext_resource type="Script" uid="uid://dpf0bmelyhpyn" path="res://game_over_screen.gd" id="16_2cqfq"]
 [ext_resource type="Script" uid="uid://th4vqu5l610e" path="res://stage_dimmer.gd" id="17_yaehf"]
+[ext_resource type="Texture2D" uid="uid://chmgnbydqumwa" path="res://asat/고도와 잡다한것들/1000003040.png" id="20_xuqvo"]
+[ext_resource type="Texture2D" uid="uid://dni5q6eu8b1y7" path="res://asat/고도와 잡다한것들/1000003041.png" id="21_qsp4k"]
+[ext_resource type="Texture2D" uid="uid://ds67cmm8fqdqf" path="res://asat/고도와 잡다한것들/1000003042.png" id="22_kq58d"]
+[ext_resource type="Texture2D" uid="uid://dm45rlfqqj5d1" path="res://asat/고도와 잡다한것들/1000003043.png" id="23_seu75"]
+[ext_resource type="Texture2D" uid="uid://c3pmim3tgwvm1" path="res://asat/고도와 잡다한것들/1000003044.png" id="24_htxhm"]
+[ext_resource type="Texture2D" uid="uid://dvexnastehasf" path="res://asat/고도와 잡다한것들/1000003045.png" id="25_jq2sk"]
+[ext_resource type="Texture2D" uid="uid://bbod5yelss5d" path="res://asat/고도와 잡다한것들/1000003046.png" id="26_4k2k6"]
+[ext_resource type="Texture2D" uid="uid://dmfx4c6jbi0cq" path="res://asat/고도와 잡다한것들/1000003047.png" id="27_0rl1p"]
+[ext_resource type="Texture2D" uid="uid://cxbrwo4of3ewv" path="res://asat/고도와 잡다한것들/1000003049.png" id="28_ok6jj"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1bvp3"]
 
@@ -471,3 +480,45 @@ scale = Vector2(1, 4.39)
 texture = ExtResource("8_5vw27")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=406195078]
+
+[node name="1000003040" type="Sprite2D" parent="." unique_id=1296634008]
+position = Vector2(-892, -38)
+texture = ExtResource("20_xuqvo")
+
+[node name="1000003041" type="Sprite2D" parent="." unique_id=2112569926]
+position = Vector2(-66, -83)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("21_qsp4k")
+
+[node name="1000003042" type="Sprite2D" parent="." unique_id=1551034629]
+position = Vector2(290.0001, -72)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("22_kq58d")
+
+[node name="1000003043" type="Sprite2D" parent="." unique_id=1086781809]
+position = Vector2(648.0001, -56.00003)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("23_seu75")
+
+[node name="1000003044" type="Sprite2D" parent="." unique_id=81473236]
+position = Vector2(-1670.9999, -297.99994)
+scale = Vector2(0.615, 0.615)
+texture = ExtResource("24_htxhm")
+
+[node name="1000003045" type="Sprite2D" parent="." unique_id=643188661]
+position = Vector2(-1763, 304)
+texture = ExtResource("25_jq2sk")
+
+[node name="1000003046" type="Sprite2D" parent="." unique_id=305394176]
+position = Vector2(1027, 78.00001)
+scale = Vector2(0.6845703, 0.72753906)
+texture = ExtResource("26_4k2k6")
+
+[node name="1000003047" type="Sprite2D" parent="." unique_id=2104986904]
+position = Vector2(1571, 74)
+scale = Vector2(0.6796875, 0.6748047)
+texture = ExtResource("27_0rl1p")
+
+[node name="1000003049" type="Sprite2D" parent="." unique_id=374613297]
+position = Vector2(107, 443)
+texture = ExtResource("28_ok6jj")
